@@ -1,0 +1,3682 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ops Hub</title>
+  <meta name="theme-color" content="#0B1220" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --panel: #ffffff;
+      --panel-soft: #f6f8ff;
+      --line: #dbe3f3;
+      --text: #111827;
+      --muted: #5f6b86;
+      --accent: #2f8cff;
+      --accent-2: #27d3ff;
+      --ok: #22c55e;
+      --warn: #fbbf24;
+      --err: #ef4444;
+      --shadow: 0 10px 26px rgba(15, 23, 42, .07);
+    }
+    html[data-theme="dark"] {
+      --bg: #111523;
+      --panel: #1a2033;
+      --panel-soft: #202842;
+      --line: #2b3554;
+      --text: #edf2ff;
+      --muted: #9eadd2;
+      --accent: #2f8cff;
+      --accent-2: #27d3ff;
+      --ok: #22c55e;
+      --warn: #fbbf24;
+      --err: #ef4444;
+      --shadow: 0 12px 28px rgba(0, 0, 0, .32);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: var(--panel);
+      padding: 18px 14px;
+    }
+    .brand { font-weight: 700; font-size: 1rem; }
+    .brandSub { color: var(--muted); font-size: .78rem; margin-top: 2px; }
+    .menu { margin-top: 16px; display: grid; gap: 6px; }
+    .menuSection {
+      color: var(--muted);
+      font-size: .75rem;
+      font-weight: 600;
+      padding: 6px 10px 2px;
+      letter-spacing: .02em;
+    }
+    .menuItem {
+      padding: 9px 10px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-size: .86rem;
+      border: 1px solid transparent;
+      transition: all .15s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .menuItemIcon {
+      width: 16px;
+      text-align: center;
+      opacity: .85;
+    }
+    .menuItem:hover {
+      border-color: color-mix(in oklab, var(--accent), var(--line) 70%);
+      color: var(--text);
+    }
+    .menuItem.active {
+      color: #fff;
+      background: linear-gradient(90deg, color-mix(in oklab, var(--accent), #ffffff 0%), color-mix(in oklab, var(--accent-2), #ffffff 8%));
+      border-color: color-mix(in oklab, var(--accent), var(--line) 58%);
+      font-weight: 600;
+    }
+    .menuItem.agent.active {
+      background: linear-gradient(90deg, color-mix(in oklab, var(--accent), #ffffff 0%), color-mix(in oklab, var(--accent-2), #ffffff 8%));
+      border-color: color-mix(in oklab, var(--accent), var(--line) 58%);
+      color: #ffffff;
+    }
+
+    .main {
+      padding: 8px 12px 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .dashboardStack {
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 12px;
+      min-width: 0;
+      transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+    }
+    .card:hover {
+      border-color: color-mix(in oklab, var(--accent), var(--line) 68%);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 34px rgba(20, 33, 62, .16);
+    }
+
+    .topBar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+    }
+    .topBadges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .topBadge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--panel-soft);
+      padding: 6px 12px;
+      font-size: .82rem;
+      color: var(--text);
+    }
+    .topBadgeDot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 0 2px rgba(34,197,94,.16);
+      flex: 0 0 auto;
+    }
+    .themeGroup { display:flex; gap:6px; flex-shrink:0; }
+    .themeBtn {
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: .76rem;
+      cursor: pointer;
+      transition: all .15s ease;
+    }
+    .themeBtn:hover {
+      border-color: color-mix(in oklab, var(--accent), var(--line) 65%);
+      box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent), transparent 88%);
+    }
+    .themeBtn.active {
+      border-color: var(--accent);
+      background: color-mix(in oklab, var(--accent), var(--panel) 85%);
+      color: var(--text);
+      font-weight: 700;
+    }
+    .themeBtn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      filter: grayscale(.15);
+    }
+    .themeSwitch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid color-mix(in oklab, var(--accent), var(--line) 74%);
+      background: color-mix(in oklab, #1f140d, var(--panel) 66%);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+      overflow: hidden;
+    }
+    html[data-theme="light"] .themeSwitch {
+      background: var(--bg);
+    }
+    .themeSwitchHighlight {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, color-mix(in oklab, var(--accent), #7dd3fc 18%), var(--accent));
+      box-shadow: 0 5px 14px color-mix(in oklab, var(--accent), transparent 55%);
+      transform: translateX(0);
+      transition: transform .22s cubic-bezier(.2,.8,.2,1), background .22s ease, box-shadow .22s ease;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .themeModeBtn {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: color-mix(in oklab, var(--text), #f5e8d6 40%);
+      font-size: .88rem;
+      line-height: 1;
+      cursor: pointer;
+      transition: color .18s ease, transform .16s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+    .themeModeBtn:hover { transform: translateY(-1px); }
+    .themeModeBtn.active {
+      color: #f3f9ff;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(140px, 1fr));
+      gap: 8px;
+    }
+    .metric {
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .ccDeck {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .ccPanel {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-soft);
+      padding: 10px;
+      min-height: 102px;
+    }
+    .ccTitle {
+      color: var(--muted);
+      font-size: .72rem;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .ccRows { display: grid; gap: 8px; }
+    .ccRow {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+    .ccIcon {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .74rem;
+      border: 1px solid rgba(255,255,255,.2);
+      color: #fff;
+      font-weight: 700;
+    }
+    .ccIcon.balance { background: #2563eb; }
+    .ccIcon.history { background: #9333ea; }
+    .ccIcon.req { background: #16a34a; }
+    .ccIcon.stats { background: #06b6d4; }
+    .ccIcon.volume { background: #eab308; color: #111827; }
+    .ccIcon.tokens { background: #ec4899; }
+    .ccIcon.rpm { background: #6366f1; }
+    .ccIcon.tpm { background: #f97316; }
+    .ccLabel { color: var(--muted); font-size: .7rem; line-height: 1.1; }
+    .ccValue { font-size: 1.05rem; font-weight: 700; line-height: 1.1; margin-top: 1px; }
+
+    .gmnDeck {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(145px, 1fr));
+      gap: 8px;
+    }
+    .gmnStat {
+      border: 1px solid color-mix(in oklab, var(--accent), var(--line) 70%);
+      border-radius: 10px;
+      padding: 8px;
+      background: linear-gradient(180deg, color-mix(in oklab, var(--accent), var(--panel) 86%), color-mix(in oklab, var(--accent-2), var(--panel) 90%));
+      min-height: 70px;
+    }
+    html[data-theme="light"] .gmnStat {
+      background: linear-gradient(180deg, #edf4ff, #e8f1ff);
+    }
+    html[data-theme="dark"] .gmnStat {
+      background: linear-gradient(180deg, #0f1f3f, #123062);
+    }
+    .gmnHead { display: flex; gap: 8px; align-items: flex-start; }
+    .gmnIcon {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      border: 1px solid rgba(255,255,255,.18);
+      flex-shrink: 0;
+    }
+    .gmnIcon.balance { background: rgba(34,197,94,.22); }
+    .gmnIcon.keys { background: rgba(99,102,241,.24); }
+    .gmnIcon.req { background: rgba(16,185,129,.24); }
+    .gmnIcon.cost { background: rgba(168,85,247,.24); }
+    .gmnIcon.tok { background: rgba(245,158,11,.24); }
+    .gmnIcon.total { background: rgba(99,102,241,.24); }
+    .gmnIcon.perf { background: rgba(139,92,246,.24); }
+    .gmnIcon.resp { background: rgba(244,63,94,.24); }
+    .gmnLabel { color: var(--muted); font-size: .68rem; }
+    .gmnValue { font-size: 1.06rem; font-weight: 700; line-height: 1.05; margin-top: 1px; }
+    .gmnSub { color: var(--muted); font-size: .66rem; margin-top: 2px; }
+
+    .gmnHistory {
+      margin-top: 0;
+      border: 1px solid color-mix(in oklab, var(--accent), var(--line) 72%);
+      border-radius: 10px;
+      background: var(--panel-soft);
+      padding: 6px 8px;
+      margin-left: auto;
+    }
+    .gmnHistoryHead {
+      color: var(--muted);
+      font-size: .74rem;
+      font-weight: 600;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .usageChipBtn {
+      border: 1px solid color-mix(in oklab, var(--accent), var(--line) 65%);
+      background: color-mix(in oklab, var(--accent), var(--panel) 88%);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: .72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .usageRows { display: grid; gap: 8px; margin-top: 8px; }
+    .usageRow {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel);
+      padding: 8px 10px;
+      font-size: .78rem;
+      display: grid;
+      grid-template-columns: 88px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    .usageRow.muted {
+      opacity: .56;
+      filter: saturate(.75);
+    }
+    .usageLabel { color: var(--muted); font-weight: 600; }
+    .usageVals { color: var(--text); }
+
+    .k { color: var(--muted); font-size: .72rem; }
+    .v { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+
+    .meter { margin-top: 6px; height: 7px; width: 100%; border-radius: 999px; background: rgba(148,163,184,.25); overflow: hidden; }
+    .fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+    .fill.warn { background: linear-gradient(90deg, var(--warn), #f97316); }
+    .fill.err {
+      background: linear-gradient(90deg, #ef4444 0%, #f05252 45%, #fb7185 100%);
+      box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.18);
+    }
+    .rowHead { margin-top: 4px; display: flex; justify-content: space-between; color: var(--muted); font-size: .7rem; }
+
+    .syncRow { display:flex; gap:8px; flex-wrap:nowrap; white-space:nowrap; }
+    .syncInline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
+    .chip {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 4px 7px;
+      background: var(--panel-soft);
+      color: var(--muted);
+      font-size: .72rem;
+      line-height: 1.2;
+    }
+    .chip.ok { color: var(--ok); }
+    .chip.err { color: var(--err); }
+
+    .ccRowMain {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topupInlineBtn {
+      border: 1px solid var(--line);
+      background: color-mix(in oklab, var(--panel), var(--line) 20%);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: .74rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all .15s ease;
+    }
+    .topupInlineBtn:hover {
+      border-color: color-mix(in oklab, var(--accent), var(--line) 55%);
+      box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent), transparent 88%);
+    }
+
+    .topupModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, .45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .topupModal[hidden] { display: none; }
+    .topupDialog {
+      width: min(460px, 100%);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--panel);
+      box-shadow: 0 18px 44px rgba(15, 23, 42, .28);
+      padding: 12px;
+    }
+    .topupDialogHead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .topupTitle {
+      font-size: .9rem;
+      color: var(--text);
+      font-weight: 700;
+    }
+    .topupCloseBtn {
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+      color: var(--muted);
+      border-radius: 8px;
+      width: 28px;
+      height: 28px;
+      cursor: pointer;
+      font-size: .9rem;
+      line-height: 1;
+    }
+    .topupInput {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: .86rem;
+    }
+    .topupModalActions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .topupBtn {
+      border: 1px solid color-mix(in oklab, var(--accent), var(--line) 60%);
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: .82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .topupBtn.ghost {
+      background: var(--panel-soft);
+      color: var(--text);
+      border-color: var(--line);
+    }
+    .topupBtn:disabled {
+      opacity: .65;
+      cursor: not-allowed;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 12px;
+    }
+    .grid3 {
+      display: grid;
+      grid-template-columns: 1.2fr .9fr 1fr;
+      gap: 12px;
+    }
+    .mrow {
+      display: grid;
+      grid-template-columns: 1.6fr .45fr .45fr .6fr;
+      gap: 8px;
+      align-items: center;
+      font-size: .76rem;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      background: var(--panel-soft);
+    }
+    .mono { color: var(--muted); font-size: .72rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .77rem;
+      table-layout: fixed;
+    }
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 7px 6px;
+      vertical-align: top;
+      text-align: left;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .pill { padding: 2px 7px; border-radius: 999px; font-size: .66rem; display: inline-block; }
+    .running { background: rgba(45,212,191,.2); color: var(--ok); }
+    .idle { background: rgba(148,163,184,.2); color: var(--muted); }
+    .error { background: rgba(239,68,68,.18); color: var(--err); }
+
+    .event {
+      border-left: 2px solid var(--accent);
+      background: var(--panel-soft);
+      border-radius: 8px;
+      padding: 7px 8px;
+      margin-bottom: 6px;
+      font-size: .74rem;
+    }
+    .et { color: var(--muted); font-size: .68rem; margin-top: 2px; }
+
+    .ls-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(140px, 1fr));
+      gap: 8px;
+    }
+    .ls-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(160px, 1fr));
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .ls-webshare-grid {
+      display: grid;
+      grid-template-columns: 1fr 180px;
+      gap: 8px;
+    }
+    .ls-request-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(100px, 1fr));
+      gap: 8px;
+    }
+    .ls-table-wrap {
+      overflow-x: auto;
+    }
+    .ls-table {
+      min-width: 980px;
+      table-layout: auto;
+    }
+    .ls-log {
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 240px;
+      overflow: auto;
+      white-space: pre-wrap;
+      line-height: 1.35;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: .74rem;
+    }
+    .ls-tabbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .ls-tabbtn {
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: .82rem;
+      cursor: pointer;
+    }
+    .ls-tabbtn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .ls-start-btn {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .ls-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(120px, 1fr));
+      gap: 8px;
+    }
+    .ls-stat {
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .ls-stat .k {
+      font-size: .72rem;
+      color: var(--muted);
+    }
+    .ls-stat .v {
+      font-size: .95rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .lsTop {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .lsStatusLine { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .lsSummaryGrid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .lsSummaryCard {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel-soft);
+      padding: 10px;
+    }
+    .lsSummaryCard .k {
+      font-size: .72rem;
+      color: var(--muted);
+    }
+    .lsSummaryCard .v {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    .lsActionBar {
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: color-mix(in oklab, var(--panel), var(--panel-soft) 45%);
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+    .lsChip {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: .72rem;
+      color: var(--muted);
+      background: var(--panel-soft);
+    }
+    .lsChip.ok { color: #22c55e; }
+    .lsChip.warn { color: #f59e0b; }
+    .lsChip.err { color: #ef4444; }
+
+    .api-eye-btn {
+      width: 42px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--panel-soft);
+      font-size: 16px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .skillsList {
+      display: grid;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .skillRow {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: color-mix(in oklab, var(--panel-soft), var(--panel) 35%);
+      padding: 10px 12px;
+      display: grid;
+      gap: 6px;
+    }
+    .skillHead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .skillTitle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .skillIcon {
+      width: 18px;
+      text-align: center;
+      opacity: .95;
+    }
+    .skillMeta {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .skillTag {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: .68rem;
+      color: var(--muted);
+      background: var(--panel-soft);
+    }
+    .skillTag.ok {
+      color: #22c55e;
+      border-color: rgba(34,197,94,.35);
+      background: rgba(34,197,94,.11);
+    }
+
+    @media (max-width: 1400px) {
+      .app { grid-template-columns: 200px 1fr; }
+      .metrics { grid-template-columns: repeat(2, minmax(140px, 1fr)); }
+      .ccDeck { grid-template-columns: repeat(2, minmax(180px, 1fr)); }
+      .gmnDeck { grid-template-columns: repeat(4, minmax(145px, 1fr)); }
+      .grid2 { grid-template-columns: 1fr; }
+      .grid3 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 1050px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar {
+        display: block;
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+        padding: 10px 10px 8px;
+      }
+      .brand, .brandSub { display: none; }
+      .menu {
+        margin-top: 0;
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding-bottom: 2px;
+      }
+      .menuItem {
+        white-space: nowrap;
+        flex: 0 0 auto;
+      }
+      .menuItem:not([data-tab]) { display: none; }
+      .ccDeck { grid-template-columns: 1fr; }
+      .gmnDeck { grid-template-columns: 1fr; }
+      .dashboardStack { gap: 12px; }
+      .ls-grid-3 { grid-template-columns: 1fr 1fr; }
+      .ls-request-grid { grid-template-columns: repeat(3, minmax(120px, 1fr)); }
+    }
+
+    @media (max-width: 700px) {
+      .main { padding: 6px; }
+      .topBar {
+        justify-content: flex-end;
+      }
+      .syncInline {
+        flex-wrap: wrap;
+        overflow-x: visible;
+        white-space: normal;
+      }
+      .syncRow {
+        flex-wrap: wrap;
+        white-space: normal;
+      }
+      .card { padding: 10px; }
+      .usageRow {
+        grid-template-columns: 1fr;
+        gap: 5px;
+      }
+      .topupModalActions {
+        flex-direction: column-reverse;
+      }
+      .topupModalActions .topupBtn {
+        width: 100%;
+      }
+      .ls-grid-2,
+      .ls-grid-3,
+      .ls-webshare-grid,
+      .ls-request-grid {
+        grid-template-columns: 1fr;
+      }
+      .lsSummaryGrid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">Ops Hub</div>
+      <div class="brandSub">Realtime observability</div>
+      <div class="menu">
+        <div class="menuSection">Control</div>
+        <div class="menuItem active" data-tab="dashboard"><span class="menuItemIcon">▮</span><span>Overview</span></div>
+        <div class="menuItem" data-tab="local-scraper"><span class="menuItemIcon">▦</span><span>Local Scraper</span></div>
+
+        <div class="menuSection">Agent</div>
+        <div class="menuItem agent" data-tab="skills"><span class="menuItemIcon">⚡</span><span>Skills</span></div>
+        <div class="menuItem agent"><span class="menuItemIcon">🖥</span><span>Nodes</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div id="dashboardView" class="dashboardStack">
+      <section class="topBar card">
+        <div class="topBadges">
+          <div class="topBadge"><span class="topBadgeDot"></span><span id="openclawVersionBadge">Version -</span></div>
+          <div class="topBadge"><span class="topBadgeDot"></span><span id="openclawHealthBadge">Health -</span></div>
+          <div class="topBadge" id="openclawUpdateBadgeWrap" style="display:none; cursor:pointer;" title="Open OpenClaw dashboard"><span class="topBadgeDot"></span><span id="openclawUpdateBadge">Update -</span></div>
+        </div>
+        <div class="themeGroup themeSwitch">
+          <span id="themeSwitchHighlight" class="themeSwitchHighlight"></span>
+          <button id="themeAutoBtn" class="themeModeBtn" title="Auto mode">🖥</button>
+          <button id="themeLightBtn" class="themeModeBtn" title="Light mode">☀</button>
+          <button id="themeDarkBtn" class="themeModeBtn" title="Dark mode">☾</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div style="font-weight:600; margin-bottom:8px;">Codex Metrics</div>
+        <div class="metrics" id="kpis"></div>
+        <div class="mono" id="issuesLine" style="margin-top:8px"></div>
+      </section>
+
+      <section class="card">
+        <div style="font-weight:600; margin-bottom:8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div><a href="https://cc.580ai.net/console" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:none;">Claude Code Console Mirror ↗</a> <span class="mono" id="cc580SyncTime"></span> <span class="mono" id="claudeSyncTime"></span></div>
+          <div class="syncRow" id="claudeSyncRow"></div>
+        </div>
+        <div class="ccDeck" id="cc580Cards"></div>
+        <div class="mono" id="cc580Error" style="margin-top:8px"></div>
+
+        <div style="font-weight:600; margin:12px 0 8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div><a href="https://gmn.chuangzuoli.com/dashboard" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:none;">GMN + Codex Mirror ↗</a> <span class="mono" id="gmnSyncTime"></span></div>
+          <div class="gmnHistory" id="gmnUsageHistory"></div>
+        </div>
+        <div class="gmnDeck" id="gmnCards"></div>
+        <div class="mono" id="gmnError" style="margin-top:8px"></div>
+
+      </section>
+
+      <section class="grid3">
+        <article class="card">
+          <div style="font-weight:600; margin-bottom:8px;">Model Consumption</div>
+          <div id="modelRows"></div>
+        </article>
+        <article class="card">
+          <div style="font-weight:600; margin-bottom:8px;">Tasks & Queue</div>
+          <div id="overviewTasks"></div>
+        </article>
+        <article class="card">
+          <div style="font-weight:600; margin-bottom:8px;">Events</div>
+          <div id="events"></div>
+          <div class="mono" id="alertCount" style="margin-top:8px"></div>
+        </article>
+      </section>
+
+      <section class="card">
+        <div style="font-weight:600; margin-bottom:8px;">Sessions</div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:20%">Session</th>
+              <th style="width:34%">Task / Prompt</th>
+              <th style="width:13%">Action</th>
+              <th style="width:16%">Tools</th>
+              <th style="width:17%">Usage</th>
+            </tr>
+          </thead>
+          <tbody id="sessionRows"></tbody>
+        </table>
+        <div id="gmnSessionDetails" class="syncRow" style="margin-top:8px"></div>
+      </section>
+      </div>
+
+      <div id="localScraperView" style="display:none;">
+        <section class="card" style="margin-bottom:12px;">
+          <div class="lsTop">
+            <div style="font-weight:600;">Local Scraper Settings</div>
+            <div class="mono" id="localScraperSaveStatus">Ready.</div>
+          </div>
+          <div id="localScraperRunState" class="lsStatusLine"></div>
+          <div style="margin:8px 0 10px; border:1px solid var(--line); border-radius:10px; padding:10px; background:var(--panel-soft);">
+            <div style="font-weight:600; margin-bottom:6px;">Quick Start (Beginner)</div>
+            <div class="mono" style="line-height:1.6;">
+              1) Set Proxy + Test Proxies<br/>
+              2) Add Keywords + Addresses<br/>
+              3) Click Start Scraping
+            </div>
+          </div>
+          <div class="lsSummaryGrid">
+            <div class="lsSummaryCard"><div class="k">Run Status</div><div id="lsSummaryStatus" class="v">Idle</div></div>
+            <div class="lsSummaryCard"><div class="k">Success Rate</div><div id="lsSummarySuccess" class="v">--</div></div>
+            <div class="lsSummaryCard"><div class="k">Completed Jobs</div><div id="lsSummaryJobs" class="v">--</div></div>
+            <div class="lsSummaryCard"><div class="k">Avg Duration</div><div id="lsSummaryDuration" class="v">--</div></div>
+          </div>
+        </section>
+
+        <div class="ls-tabbar">
+          <button id="lsTabSniper" class="ls-tabbtn active">Sniper</button>
+          <button id="lsTabResults" class="ls-tabbtn">Results</button>
+          <button id="lsTabStats" class="ls-tabbtn">Stats</button>
+        </div>
+
+        <section class="grid2 ls-pane ls-pane-sniper">
+          <article class="card" style="display:none;">
+            <div style="font-weight:600; margin-bottom:8px;">Google Maps Full Profile (hidden default settings)</div>
+            <div style="display:grid; gap:8px;">
+              <input id="targetMode" type="text" value="google-maps-full" readonly style="border:1px solid var(--line); background:var(--panel-soft); color:var(--muted); border-radius:10px; padding:10px; font-size:.85rem;" />
+              <div class="ls-grid-2">
+                <select id="executionMode" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;">
+                  <option value="http">HTTP mode (fast)</option>
+                  <option value="browser">Browser automation mode</option>
+                </select>
+                <input id="browserExecutablePath" type="text" placeholder="Chromium path (optional)" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
+              </div>
+              <div class="ls-grid-2">
+                <label class="mono" style="display:flex; align-items:center; gap:8px;">
+                  <input id="browserHeadless" type="checkbox" checked />
+                  Headless browser
+                </label>
+                <input id="browserWaitForSelector" type="text" placeholder="Wait selector (optional)" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
+              </div>
+              <div class="ls-grid-2">
+                <input id="browserPageWaitMs" type="number" min="0" placeholder="Page settle wait ms" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
+                <select id="browserNavigationWaitUntil" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;">
+                  <option value="domcontentloaded">Wait: domcontentloaded</option>
+                  <option value="load">Wait: load</option>
+                  <option value="networkidle">Wait: networkidle</option>
+                </select>
+              </div>
+              <input id="urlTemplate" type="text" placeholder="https://www.google.com/maps/search/{keyword}+{address}" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
+              <div class="ls-grid-2">
+                <input id="titleSelector" type="text" placeholder="title selector" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
+                <input id="itemsSelector" type="text" placeholder="items selector" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
+              </div>
+              <div class="mono">Use placeholders: <code>{keyword}</code> and <code>{address}</code></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div style="font-weight:600; margin-bottom:8px;">Run Controls</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <button id="applySafePresetBtn" class="themeBtn" style="padding:8px 12px;">Apply Safe Browser Preset</button>
+              <button id="saveLocalScraperBtn" class="themeBtn" style="padding:8px 12px;">Save Settings</button>
+              <button id="startLocalScraperBtn" class="themeBtn ls-start-btn" style="padding:8px 12px;">Start Scraping</button>
+              <button id="pauseLocalScraperBtn" class="themeBtn" style="padding:8px 12px;">Pause</button>
+              <button id="resumeLocalScraperBtn" class="themeBtn" style="padding:8px 12px;">Resume</button>
+              <button id="stopLocalScraperBtn" class="themeBtn" style="padding:8px 12px;">Stop</button>
+              <button id="refreshLocalScraperBtn" class="themeBtn" style="padding:8px 12px;">Refresh</button>
+            </div>
+            <div class="mono" id="proxyStatus"></div>
+          </article>
+        </section>
+
+        <div id="safePresetModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.42); z-index:50; align-items:center; justify-content:center; padding:16px;">
+          <div style="width:min(460px, 96vw); background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); padding:12px;">
+            <div style="font-weight:600; margin-bottom:8px;">Safe Browser Preset</div>
+            <div class="mono" style="margin-bottom:8px;">Adjust values, then Apply. Use Reset Defaults to restore recommended values.</div>
+            <div class="ls-grid-2" style="margin-bottom:10px;">
+              <label class="mono" style="display:grid; gap:4px;"><span>Threads</span><input id="safePresetThreads" type="number" min="1" max="20" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:8px; padding:8px;" /></label>
+              <label class="mono" style="display:grid; gap:4px;"><span>Max Listings</span><input id="safePresetMaxListings" type="number" min="1" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:8px; padding:8px;" /></label>
+              <label class="mono" style="display:grid; gap:4px;"><span>Gap (sec)</span><input id="safePresetGapSec" type="number" min="0" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:8px; padding:8px;" /></label>
+              <label class="mono" style="display:grid; gap:4px;"><span>Retry Delay (ms)</span><input id="safePresetRetryDelay" type="number" min="0" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:8px; padding:8px;" /></label>
+            </div>
+            <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+              <button id="safePresetResetBtn" class="themeBtn" style="padding:7px 10px;">Reset Defaults</button>
+              <button id="safePresetCancelBtn" class="themeBtn" style="padding:7px 10px;">Cancel</button>
+              <button id="safePresetApplyBtn" class="themeBtn" style="padding:7px 10px;">Apply</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="localScraperHiddenFields" style="display:none;" aria-hidden="true" hidden>
+          <textarea id="keywords"></textarea>
+          <textarea id="addresses"></textarea>
+          <textarea id="nicheKeywords"></textarea>
+          <input id="geminiApiKey" type="password" />
+          <input id="geminiChatUrl" type="text" />
+          <button id="saveGeminiApiKeyBtn" type="button">Save Key</button>
+          <button id="generateNicheKeywordsBtn" type="button">Ask Gemini + Parse</button>
+          <button id="fetchGeminiUrlBtn" type="button">Fetch from URL + Parse</button>
+          <div id="geminiKeywordStatus"></div>
+        </div>
+
+        <section class="card ls-pane ls-pane-sniper" style="margin-top:8px;">
+          <div style="font-weight:600; margin-bottom:8px;">Keyword/City/ZIP Parser</div>
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; align-items:start;">
+            <div>
+              <textarea id="kcZipInput" placeholder="Paste keywords and ZIPs (one per line). Example: plumber | 10001" style="width:100%; min-height:90px; border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;"></textarea>
+              <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+                <button id="parseKcZipBtn" class="themeBtn" style="padding:8px 10px;">Parse</button>
+                <button id="saveKcZipInputBtn" class="themeBtn" style="padding:8px 10px;">Save Input</button>
+                <button id="selectAllKcZipBtn" class="themeBtn" style="padding:8px 10px;">Select All</button>
+                <button id="applySelectedKcZipBtn" class="themeBtn" style="padding:8px 10px;">Apply Selected</button>
+                <span class="mono" id="kcZipStatus">No parsed rows yet.</span>
+              </div>
+            </div>
+            <div style="border:1px solid var(--line); border-radius:8px; overflow:auto; max-height:210px;">
+              <table class="ls-table" style="min-width:520px;">
+                <thead><tr><th>Use</th><th>Keyword</th><th>ZIP</th></tr></thead>
+                <tbody id="kcZipRows"><tr><td colspan="3" class="mono">No parsed rows.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="card ls-pane ls-pane-sniper" style="margin-top:8px;">
+          <div style="font-weight:600; margin-bottom:6px;">Proxy Settings (required to scrape)</div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+            <label class="mono" style="display:flex; align-items:center; gap:8px; min-width:130px;">
+              <input id="proxyEnabled" type="checkbox" />
+              Use Proxies
+            </label>
+            <select id="proxySource" style="width:170px; border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:8px; font-size:.84rem;">
+              <option value="webshare">Webshare API</option>
+              <option value="list">Manual Proxy List</option>
+              <option value="none">No Proxies</option>
+            </select>
+            <input id="webshareApiKey" type="password" placeholder="Paste Webshare API key" style="width:280px; border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:8px 10px; font-size:.84rem;" />
+            <button id="toggleWebshareApiKeyBtn" class="themeBtn api-eye-btn" type="button" title="Show/Hide API key">🙈</button>
+            <button id="saveWebshareApiKeyBtn" class="themeBtn" style="padding:8px 10px; white-space:nowrap;">Save API Key</button>
+            <button id="loadProxiesBtn" class="themeBtn" style="padding:8px 10px; white-space:nowrap;">Load Proxies</button>
+            <button id="testProxyBtn" class="themeBtn" style="padding:7px 10px;">Test Proxies</button>
+          </div>
+
+          <div id="webshareFields" style="display:grid; gap:6px; margin-bottom:8px;">
+
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <span class="mono">Country filter:</span>
+              <div id="proxyCountryFilters" class="syncInline"></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+              <button id="removeFailedAnonymousBtn" class="themeBtn" style="padding:7px 10px;">Keep Passed Anonymous</button>
+              <button id="removeFailedGoogleBtn" class="themeBtn" style="padding:7px 10px;">Keep Passed Google/Custom</button>
+              <button id="removeFailedBothBtn" class="themeBtn" style="padding:7px 10px;">Keep Passed Anonymous+Google</button>
+              <button id="undoRemoveProxyBtn" class="themeBtn" style="padding:7px 10px;">Undo</button>
+            </div>
+
+            <div style="border:1px solid var(--line); border-radius:8px; overflow:auto; max-height:130px;">
+              <table class="ls-table" style="min-width:980px;">
+                <thead><tr><th>#</th><th>Type</th><th>Proxy Address</th><th>Port</th><th>Anonymous Test</th><th>Google Test Result</th><th>Speed</th><th>Status</th><th>Country</th><th>City</th></tr></thead>
+                <tbody id="proxyPreviewRows"><tr><td colspan="10" class="mono">No proxies loaded yet.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="manualProxyFields" style="display:none; gap:8px;">
+            <textarea id="proxyListText" placeholder="1.2.3.4:9000\n5.6.7.8:9000" style="width:100%; min-height:100px; border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;"></textarea>
+            <div class="ls-grid-2">
+              <input id="proxyUsername" type="text" placeholder="Proxy username (optional)" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
+              <input id="proxyPassword" type="password" placeholder="Proxy password (optional)" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
+            </div>
+          </div>
+        </section>
+
+        <section class="grid2 ls-pane ls-pane-sniper" style="margin-top:8px;">
+          <article class="card">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:4px;">
+              <div style="font-weight:600;">Request and Output</div>
+              <button id="resetRequestDefaultsBtn" class="themeBtn" style="padding:4px 8px; font-size:.74rem;">Reset default</button>
+            </div>
+            <div class="mono" style="margin-bottom:8px;">Hover any field to see what it controls.</div>
+            <div class="ls-request-grid">
+              <label class="mono" style="display:grid; gap:4px;">
+                <span style="font-size:.72rem;">Timeout (ms) — per request limit</span>
+                <input id="timeoutMs" type="number" min="1000" placeholder="Timeout (ms)" title="Max time to wait for one request before failing it." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
+              </label>
+              <label class="mono" style="display:grid; gap:4px;">
+                <span style="font-size:.72rem;">Attempts — retry count</span>
+                <input id="maxAttempts" type="number" min="1" placeholder="Attempts" title="How many retries per job before marking failed." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
+              </label>
+              <label class="mono" style="display:grid; gap:4px;">
+                <span style="font-size:.72rem;">Threads — parallel jobs</span>
+                <input id="maxThreads" type="number" min="1" placeholder="Threads" title="How many jobs run in parallel. 1 is safest." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
+              </label>
+              <label class="mono" style="display:grid; gap:4px;">
+                <span style="font-size:.72rem;">Max listings — cap per job</span>
+                <input id="maxListings" type="number" min="0" placeholder="Max listings" title="Limit listings to extract per job (0 = no limit)." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
+              </label>
+              <label class="mono" style="display:grid; gap:4px;">
+                <span style="font-size:.72rem;">Retry delay (ms) — wait before retry</span>
+                <input id="retryDelayMs" type="number" min="0" placeholder="Retry delay (ms)" title="Wait time before retrying failed request." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
+              </label>
+              <label class="mono" style="display:grid; gap:4px;">
+                <span style="font-size:.72rem;">Gap (sec) — pause between jobs</span>
+                <input id="waitTimeSec" type="number" min="0" placeholder="Gap (sec)" title="Pause between jobs to reduce detection risk." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
+              </label>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:8px; align-items:center;">
+              <input id="saveDir" type="text" placeholder="Save directory (optional, e.g. C:\\Users\\Administrator\\Desktop\\Local Scraper Output)" style="flex:1; border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
+              <button id="saveDirOnlyBtn" class="themeBtn" style="padding:6px 9px; font-size:.74rem; white-space:nowrap;">Save Dir</button>
+            </div>
+          </article>
+
+          <article class="card">
+            <div style="font-weight:600; margin-bottom:8px;">Reoon Email Verifier</div>
+            <div class="ls-grid-2" style="margin-bottom:8px;">
+              <label class="mono" style="display:flex; align-items:center; gap:8px;">
+                <input id="reoonEnabled" type="checkbox" checked />
+                Verify found emails (default ON)
+              </label>
+              <div class="mono" style="display:flex; align-items:center;">Mode: Power (fixed)</div>
+            </div>
+            <div style="display:grid; gap:6px; margin-bottom:8px;">
+              <div style="display:grid; grid-template-columns: 1fr auto auto; gap:6px; align-items:center;">
+                <input id="reoonApiKey" type="password" placeholder="Paste Reoon API key" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
+                <button id="toggleReoonApiKeyBtn" class="themeBtn api-eye-btn" type="button" title="Show/Hide API key">🙈</button>
+                <button id="saveReoonApiKeyBtn" class="themeBtn" style="padding:8px 10px; white-space:nowrap;">Save API Key</button>
+              </div>
+              <div class="mono">Output filter: Safe + Role (fixed)</div>
+            </div>
+            <div class="mono" id="reoonStatus">Reoon verifier idle (Power mode, Safe+Role export).</div>
+          </article>
+        </section>
+
+        <section class="card ls-pane ls-pane-stats" style="margin-top:12px; display:none;">
+          <div style="font-weight:600; margin-bottom:8px;">Run Stats</div>
+          <div id="localScraperStats" class="ls-stats-grid"></div>
+        </section>
+
+        <section class="card ls-pane ls-pane-results" style="margin-top:12px; display:none;">
+          <div style="font-weight:600; margin-bottom:8px;">Run Logs</div>
+          <div id="localScraperLog" class="ls-log mono">No logs yet.</div>
+        </section>
+
+        <section class="card ls-pane ls-pane-results" style="margin-top:12px; display:none;">
+          <div style="font-weight:600; margin-bottom:8px;">Latest Run</div>
+          <div class="ls-table-wrap">
+            <table class="ls-table">
+              <thead>
+                <tr>
+                  <th>Keyword</th>
+                  <th>Address</th>
+                  <th>Status</th>
+                  <th>Items</th>
+                  <th>Emails</th>
+                  <th>Verifier</th>
+                  <th>Duration</th>
+                  <th>Error</th>
+                </tr>
+              </thead>
+              <tbody id="localScraperRows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div id="skillsView" style="display:none;">
+        <section class="card" style="margin-bottom:12px;">
+          <div class="lsTop">
+            <div style="font-weight:600;">Skills</div>
+            <button id="refreshSkillsBtn" class="themeBtn" style="padding:8px 12px;">Refresh Skills</button>
+          </div>
+          <div class="mono" id="skillsStatus" style="margin-top:8px;">Loading skills...</div>
+          <div id="skillsList" class="skillsList"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="cc580TopupModal" class="topupModal" hidden>
+    <div class="topupDialog" role="dialog" aria-modal="true" aria-labelledby="cc580TopupModalTitle">
+      <div class="topupDialogHead">
+        <div id="cc580TopupModalTitle" class="topupTitle">🎁 Please enter the redemption code</div>
+        <button id="cc580TopupCloseBtn" class="topupCloseBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <input id="cc580TopupCode" class="topupInput" type="text" placeholder="Please enter the redemption code" autocomplete="off" />
+      <div class="mono" id="cc580TopupStatus" style="margin-top:8px;"></div>
+      <div class="topupModalActions">
+        <button id="cc580TopupSubmitBtn" class="topupBtn" type="button">Redeem Balance</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="gmnRedeemModal" class="topupModal" hidden>
+    <div class="topupDialog" role="dialog" aria-modal="true" aria-labelledby="gmnRedeemModalTitle">
+      <div class="topupDialogHead">
+        <div id="gmnRedeemModalTitle" class="topupTitle">🎁 Please enter the redemption code</div>
+        <button id="gmnRedeemCloseBtn" class="topupCloseBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <input id="gmnRedeemCode" class="topupInput" type="text" placeholder="Please enter the redemption code" autocomplete="off" />
+      <div class="mono" id="gmnRedeemStatus" style="margin-top:8px;"></div>
+      <div class="topupModalActions">
+        <button id="gmnRedeemSubmitBtn" class="topupBtn" type="button">Redeem Balance</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="gmnUsageModal" class="topupModal" hidden>
+    <div class="topupDialog" role="dialog" aria-modal="true" aria-labelledby="gmnUsageModalTitle">
+      <div class="topupDialogHead">
+        <div id="gmnUsageModalTitle" class="topupTitle">📊 GMN Usage Totals</div>
+        <button id="gmnUsageCloseBtn" class="topupCloseBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="usageRows" id="gmnUsageSummaryRows"></div>
+    </div>
+  </div>
+
+  <script>
+    const kpisEl = document.getElementById('kpis');
+    const modelRowsEl = document.getElementById('modelRows');
+    const sessionRowsEl = document.getElementById('sessionRows');
+    const gmnSessionDetailsEl = document.getElementById('gmnSessionDetails');
+    const eventsEl = document.getElementById('events');
+    const overviewTasksEl = document.getElementById('overviewTasks');
+    const liveStampEl = document.getElementById('liveStamp');
+    const alertCountEl = document.getElementById('alertCount');
+    const openclawVersionBadgeEl = document.getElementById('openclawVersionBadge');
+    const openclawHealthBadgeEl = document.getElementById('openclawHealthBadge');
+    const openclawUpdateBadgeEl = document.getElementById('openclawUpdateBadge');
+    const openclawUpdateBadgeWrapEl = document.getElementById('openclawUpdateBadgeWrap');
+    const themeSwitchHighlight = document.getElementById('themeSwitchHighlight');
+    const themeAutoBtn = document.getElementById('themeAutoBtn');
+    const themeLightBtn = document.getElementById('themeLightBtn');
+    const themeDarkBtn = document.getElementById('themeDarkBtn');
+    const claudeSyncRowEl = document.getElementById('claudeSyncRow');
+    const claudeSyncTimeEl = document.getElementById('claudeSyncTime');
+    const cc580CardsEl = document.getElementById('cc580Cards');
+    const cc580SyncTimeEl = document.getElementById('cc580SyncTime');
+    const cc580ErrorEl = document.getElementById('cc580Error');
+    const cc580TopupModalEl = document.getElementById('cc580TopupModal');
+    const cc580TopupCodeEl = document.getElementById('cc580TopupCode');
+    const cc580TopupSubmitBtn = document.getElementById('cc580TopupSubmitBtn');
+    const cc580TopupCloseBtn = document.getElementById('cc580TopupCloseBtn');
+    const cc580TopupStatusEl = document.getElementById('cc580TopupStatus');
+    const gmnRedeemModalEl = document.getElementById('gmnRedeemModal');
+    const gmnRedeemCodeEl = document.getElementById('gmnRedeemCode');
+    const gmnRedeemSubmitBtn = document.getElementById('gmnRedeemSubmitBtn');
+    const gmnRedeemCloseBtn = document.getElementById('gmnRedeemCloseBtn');
+    const gmnRedeemStatusEl = document.getElementById('gmnRedeemStatus');
+    const gmnUsageModalEl = document.getElementById('gmnUsageModal');
+    const gmnUsageCloseBtn = document.getElementById('gmnUsageCloseBtn');
+    const gmnUsageSummaryRowsEl = document.getElementById('gmnUsageSummaryRows');
+    const gmnCardsEl = document.getElementById('gmnCards');
+    const gmnUsageHistoryEl = document.getElementById('gmnUsageHistory');
+    const gmnSyncTimeEl = document.getElementById('gmnSyncTime');
+    const gmnErrorEl = document.getElementById('gmnError');
+
+    const issuesLineEl = document.getElementById('issuesLine');
+    const dashboardViewEl = document.getElementById('dashboardView');
+    const localScraperViewEl = document.getElementById('localScraperView');
+    const skillsViewEl = document.getElementById('skillsView');
+    const skillsListEl = document.getElementById('skillsList');
+    const skillsStatusEl = document.getElementById('skillsStatus');
+    const refreshSkillsBtn = document.getElementById('refreshSkillsBtn');
+    const tabMenuItems = Array.from(document.querySelectorAll('.menuItem[data-tab]'));
+
+    const targetModeEl = document.getElementById('targetMode');
+    const executionModeEl = document.getElementById('executionMode');
+    const browserExecutablePathEl = document.getElementById('browserExecutablePath');
+    const browserHeadlessEl = document.getElementById('browserHeadless');
+    const browserWaitForSelectorEl = document.getElementById('browserWaitForSelector');
+    const browserPageWaitMsEl = document.getElementById('browserPageWaitMs');
+    const browserNavigationWaitUntilEl = document.getElementById('browserNavigationWaitUntil');
+    const webshareApiKeyEl = document.getElementById('webshareApiKey');
+    const toggleWebshareApiKeyBtn = document.getElementById('toggleWebshareApiKeyBtn');
+    const websharePageSizeEl = document.getElementById('websharePageSize');
+    const saveWebshareApiKeyBtn = document.getElementById('saveWebshareApiKeyBtn');
+    const loadProxiesBtn = document.getElementById('loadProxiesBtn');
+    const proxyEnabledEl = document.getElementById('proxyEnabled');
+    const proxySourceEl = document.getElementById('proxySource');
+    const proxyListTextEl = document.getElementById('proxyListText');
+    const proxyUsernameEl = document.getElementById('proxyUsername');
+    const proxyPasswordEl = document.getElementById('proxyPassword');
+    const webshareFieldsEl = document.getElementById('webshareFields');
+    const manualProxyFieldsEl = document.getElementById('manualProxyFields');
+    const urlTemplateEl = document.getElementById('urlTemplate');
+    const keywordsEl = document.getElementById('keywords');
+    const nicheKeywordsEl = document.getElementById('nicheKeywords');
+    const geminiApiKeyEl = document.getElementById('geminiApiKey');
+    const geminiChatUrlEl = document.getElementById('geminiChatUrl');
+    const saveGeminiApiKeyBtn = document.getElementById('saveGeminiApiKeyBtn');
+    const generateNicheKeywordsBtn = document.getElementById('generateNicheKeywordsBtn');
+    const fetchGeminiUrlBtn = document.getElementById('fetchGeminiUrlBtn');
+    const geminiKeywordStatusEl = document.getElementById('geminiKeywordStatus');
+    const addressesEl = document.getElementById('addresses');
+    const kcZipInputEl = document.getElementById('kcZipInput');
+    const parseKcZipBtn = document.getElementById('parseKcZipBtn');
+    const saveKcZipInputBtn = document.getElementById('saveKcZipInputBtn');
+    const selectAllKcZipBtn = document.getElementById('selectAllKcZipBtn');
+    const applySelectedKcZipBtn = document.getElementById('applySelectedKcZipBtn');
+    const kcZipStatusEl = document.getElementById('kcZipStatus');
+    const kcZipRowsEl = document.getElementById('kcZipRows');
+    const titleSelectorEl = document.getElementById('titleSelector');
+    const itemsSelectorEl = document.getElementById('itemsSelector');
+    const timeoutMsEl = document.getElementById('timeoutMs');
+    const maxAttemptsEl = document.getElementById('maxAttempts');
+    const maxThreadsEl = document.getElementById('maxThreads');
+    const maxListingsEl = document.getElementById('maxListings');
+    const retryDelayMsEl = document.getElementById('retryDelayMs');
+    const waitTimeSecEl = document.getElementById('waitTimeSec');
+    const saveDirEl = document.getElementById('saveDir');
+    const saveDirOnlyBtn = document.getElementById('saveDirOnlyBtn');
+    const resetRequestDefaultsBtn = document.getElementById('resetRequestDefaultsBtn');
+    const reoonEnabledEl = document.getElementById('reoonEnabled');
+    const reoonApiKeyEl = document.getElementById('reoonApiKey');
+    const toggleReoonApiKeyBtn = document.getElementById('toggleReoonApiKeyBtn');
+    const saveReoonApiKeyBtn = document.getElementById('saveReoonApiKeyBtn');
+
+    const applySafePresetBtn = document.getElementById('applySafePresetBtn');
+    const safePresetModalEl = document.getElementById('safePresetModal');
+    const safePresetThreadsEl = document.getElementById('safePresetThreads');
+    const safePresetMaxListingsEl = document.getElementById('safePresetMaxListings');
+    const safePresetGapSecEl = document.getElementById('safePresetGapSec');
+    const safePresetRetryDelayEl = document.getElementById('safePresetRetryDelay');
+    const safePresetResetBtn = document.getElementById('safePresetResetBtn');
+    const safePresetCancelBtn = document.getElementById('safePresetCancelBtn');
+    const safePresetApplyBtn = document.getElementById('safePresetApplyBtn');
+    const saveLocalScraperBtn = document.getElementById('saveLocalScraperBtn');
+    const testProxyBtn = document.getElementById('testProxyBtn');
+    const testProxyBtn2 = document.getElementById('testProxyBtn2');
+    const testReoonBtn = document.getElementById('testReoonBtn');
+    const startLocalScraperBtn = document.getElementById('startLocalScraperBtn');
+    const pauseLocalScraperBtn = document.getElementById('pauseLocalScraperBtn');
+    const resumeLocalScraperBtn = document.getElementById('resumeLocalScraperBtn');
+    const stopLocalScraperBtn = document.getElementById('stopLocalScraperBtn');
+    const refreshLocalScraperBtn = document.getElementById('refreshLocalScraperBtn');
+
+    const localScraperSaveStatusEl = document.getElementById('localScraperSaveStatus');
+    const localScraperRunStateEl = document.getElementById('localScraperRunState');
+    const lsSummaryStatusEl = document.getElementById('lsSummaryStatus');
+    const lsSummarySuccessEl = document.getElementById('lsSummarySuccess');
+    const lsSummaryJobsEl = document.getElementById('lsSummaryJobs');
+    const lsSummaryDurationEl = document.getElementById('lsSummaryDuration');
+    const localScraperRowsEl = document.getElementById('localScraperRows');
+    const localScraperLogEl = document.getElementById('localScraperLog');
+    const localScraperStatsEl = document.getElementById('localScraperStats');
+    const lsTabSniperBtn = document.getElementById('lsTabSniper');
+    const lsTabResultsBtn = document.getElementById('lsTabResults');
+    const lsTabStatsBtn = document.getElementById('lsTabStats');
+    const proxyStatusEl = document.getElementById('proxyStatus');
+    const reoonStatusEl = document.getElementById('reoonStatus');
+    const apiTestResultsEl = document.getElementById('apiTestResults');
+
+    const lastSavedApiKeys = {
+      webshare: '',
+      gemini: '',
+      reoon: ''
+    };
+    const proxyPreviewRowsEl = document.getElementById('proxyPreviewRows');
+    const proxyCountryFiltersEl = document.getElementById('proxyCountryFilters');
+    const removeFailedAnonymousBtn = document.getElementById('removeFailedAnonymousBtn');
+    const removeFailedGoogleBtn = document.getElementById('removeFailedGoogleBtn');
+    const removeFailedBothBtn = document.getElementById('removeFailedBothBtn');
+    const undoRemoveProxyBtn = document.getElementById('undoRemoveProxyBtn');
+
+    const money = (n) => `$${Number(n || 0).toFixed(2)}`;
+    const pct = (n, max) => max > 0 ? Math.min(100, Math.round((n / max) * 100)) : 0;
+    let gatewayRestartBusy = false;
+    let lastHealthMeta = { health: 'UNKNOWN', gatewayOk: false, gatewayLatencyMs: 0 };
+
+    async function restartOpenclawGateway() {
+      if (gatewayRestartBusy) return;
+      gatewayRestartBusy = true;
+      const btn = document.getElementById('restartGatewayBtn');
+      const status = document.getElementById('claudeStatusLine');
+      if (btn) btn.disabled = true;
+      if (status) status.innerHTML = `<span class="pill idle">Restarting OpenClaw gateway...</span>`;
+      try {
+        const res = await fetch('/api/openclaw/gateway/restart', { method: 'POST' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || 'restart failed');
+        if (status) status.innerHTML = `<span class="pill running">Gateway restart sent successfully</span>`;
+        setTimeout(() => {
+          refreshHealthMeta().catch(() => {});
+          fetchSnapshot();
+        }, 2500);
+      } catch (err) {
+        if (status) status.innerHTML = `<span class="pill error">Restart failed: ${escapeHtml(err.message || 'unknown error')}</span>`;
+      } finally {
+        gatewayRestartBusy = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    const getAutoTheme = () => {
+      const h = new Date().getHours();
+      return (h >= 7 && h < 19) ? 'light' : 'dark';
+    };
+
+    const setActiveThemeButton = (mode) => {
+      [themeAutoBtn, themeLightBtn, themeDarkBtn].forEach((b) => b?.classList.remove('active'));
+      if (mode === 'auto') themeAutoBtn?.classList.add('active');
+      if (mode === 'light') themeLightBtn?.classList.add('active');
+      if (mode === 'dark') themeDarkBtn?.classList.add('active');
+
+      if (themeSwitchHighlight) {
+        const index = mode === 'light' ? 1 : (mode === 'dark' ? 2 : 0);
+        themeSwitchHighlight.style.transform = `translateX(${index * 33}px)`;
+      }
+    };
+
+    const applyTheme = (mode) => {
+      const resolved = mode === 'auto' ? getAutoTheme() : mode;
+      document.documentElement.setAttribute('data-theme', resolved);
+      setActiveThemeButton(mode);
+    };
+
+    let themeMode = localStorage.getItem('opsHubThemeMode') || 'auto';
+    applyTheme(themeMode);
+
+    themeAutoBtn.onclick = () => {
+      themeMode = 'auto';
+      localStorage.setItem('opsHubThemeMode', themeMode);
+      applyTheme(themeMode);
+    };
+
+    themeLightBtn.onclick = () => {
+      themeMode = 'light';
+      localStorage.setItem('opsHubThemeMode', themeMode);
+      applyTheme(themeMode);
+    };
+
+    themeDarkBtn.onclick = () => {
+      themeMode = 'dark';
+      localStorage.setItem('opsHubThemeMode', themeMode);
+      applyTheme(themeMode);
+    };
+
+    openclawUpdateBadgeWrapEl?.addEventListener('click', () => {
+      window.open('http://127.0.0.1:18789/', '_blank', 'noopener,noreferrer');
+    });
+
+    // Auto mode (default) follows local timezone unless user picks manual light/dark.
+    setInterval(() => {
+      if (themeMode === 'auto') applyTheme('auto');
+    }, 60000);
+
+    function fillClass(p) {
+      if (p > 85) return 'fill err';
+      if (p > 70) return 'fill warn';
+      return 'fill';
+    }
+
+    const OPS_TAB_KEY = 'opsHubActiveTab';
+    const OPS_LOCAL_SCRAPER_TAB_KEY = 'opsHubLocalScraperTab';
+    const OPS_KCZIP_INPUT_KEY = 'opsHubKcZipInput';
+
+    function setTab(tab, opts = {}) {
+      const { persist = true } = opts;
+      const selectedTab = tab === 'local-scraper' || tab === 'skills' ? tab : 'dashboard';
+      const isLocal = selectedTab === 'local-scraper';
+      const isSkills = selectedTab === 'skills';
+      dashboardViewEl.style.display = (!isLocal && !isSkills) ? '' : 'none';
+      localScraperViewEl.style.display = isLocal ? '' : 'none';
+      skillsViewEl.style.display = isSkills ? '' : 'none';
+      tabMenuItems.forEach((el) => el.classList.toggle('active', el.dataset.tab === selectedTab));
+
+      if (persist) {
+        localStorage.setItem(OPS_TAB_KEY, selectedTab);
+        if (location.hash !== `#${selectedTab}`) {
+          history.replaceState(null, '', `#${selectedTab}`);
+        }
+      }
+
+      if (isLocal) {
+        const savedLocalTab = localStorage.getItem(OPS_LOCAL_SCRAPER_TAB_KEY) || 'sniper';
+        setLocalScraperTab(savedLocalTab, { persist: false });
+        if (!localScraperConfigLoaded) {
+          loadLocalScraperConfig().catch((err) => {
+            localScraperSaveStatusEl.textContent = `Config load failed: ${err.message}`;
+          });
+        }
+        refreshLocalScraperStatus().catch((err) => {
+          localScraperSaveStatusEl.textContent = `Status load failed: ${err.message}`;
+        });
+      }
+
+      if (isSkills && !skillsLoaded) {
+        refreshSkillsList().catch((err) => {
+          skillsStatusEl.textContent = `Skills load failed: ${err.message}`;
+        });
+      }
+    }
+
+    tabMenuItems.forEach((el) => {
+      el.addEventListener('click', () => setTab(el.dataset.tab));
+    });
+
+    const initTabFromState = () => {
+      const hashTab = String(location.hash || '').replace(/^#/, '').trim();
+      const savedTab = localStorage.getItem(OPS_TAB_KEY) || 'dashboard';
+      const preferred = hashTab || savedTab;
+      setTab(preferred, { persist: true });
+    };
+
+    window.addEventListener('hashchange', () => {
+      const hashTab = String(location.hash || '').replace(/^#/, '').trim();
+      if (!hashTab) return;
+      setTab(hashTab, { persist: true });
+    });
+
+    let localScraperConfigLoaded = false;
+    let skillsLoaded = false;
+
+    const esc = (value) => String(value || '')
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;');
+
+    const lineSplit = (value) => String(value || '')
+      .split(/\r?\n/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const pushApiTestResult = (text) => {
+      if (!apiTestResultsEl) return;
+      const stamp = new Date().toLocaleTimeString();
+      apiTestResultsEl.textContent = `[${stamp}] ${text}`;
+    };
+
+    const generateKeywordsLocalFallback = (mainKeywords = [], locationHints = [], maxKeywords = 80) => {
+      const uniq = (arr) => Array.from(new Set((arr || []).map((v) => String(v || '').trim()).filter(Boolean)));
+      const base = uniq(mainKeywords);
+      const locations = uniq(locationHints);
+      const modifiers = ['near me','reviews','best','top rated','open now','free consultation','emergency','same day','specialist','affordable','with financing','walk in'];
+      const out = [];
+      for (const k of base) {
+        out.push(k, `${k} service`, `${k} company`);
+        for (const m of modifiers) out.push(`${k} ${m}`);
+      }
+      for (const loc of locations) {
+        for (const k of base) {
+          out.push(`${k} ${loc}`, `${k} in ${loc}`, `${k} ${loc} reviews`, `best ${k} ${loc}`);
+        }
+      }
+      return uniq(out).slice(0, Math.max(10, Number(maxKeywords) || 80));
+    };
+
+    const normalizeGeneratedKeywords = (items = []) => {
+      const stopPhrases = [/these are keywords/i, /for search/i, /postal addresses/i, /to scrape/i];
+      const out = [];
+      for (const raw of (items || [])) {
+        const txt = String(raw || '');
+        const parts = txt
+          .split(/\r?\n|[;,]+/)
+          .map((p) => p.replace(/\s+/g, ' ').trim())
+          .filter(Boolean)
+          .map((p) => {
+            let v = p;
+            for (const re of stopPhrases) v = v.replace(re, '').trim();
+            return v;
+          })
+          .filter((p) => p && p.length >= 3);
+        out.push(...parts);
+      }
+      return Array.from(new Set(out));
+    };
+
+    const refreshApiSaveButtons = () => {
+      const webshareNow = String(webshareApiKeyEl?.value || '').trim();
+      const geminiNow = String(geminiApiKeyEl?.value || '').trim();
+      const reoonNow = String(reoonApiKeyEl?.value || '').trim();
+
+      if (saveWebshareApiKeyBtn) saveWebshareApiKeyBtn.disabled = (webshareNow === lastSavedApiKeys.webshare);
+      if (saveGeminiApiKeyBtn) saveGeminiApiKeyBtn.disabled = (geminiNow === lastSavedApiKeys.gemini);
+      if (saveReoonApiKeyBtn) saveReoonApiKeyBtn.disabled = (reoonNow === lastSavedApiKeys.reoon);
+    };
+
+    let loadProxyProgressTimer = null;
+    let loadProxyProgressValue = 0;
+    let testProxyProgressTimer = null;
+    let testProxyProgressValue = 0;
+
+    const setLoadProxyButton = (text, disabled = false) => {
+      if (!loadProxiesBtn) return;
+      loadProxiesBtn.textContent = text;
+      loadProxiesBtn.disabled = disabled;
+    };
+
+    const setTestProxyButtons = (text, disabled = false) => {
+      if (testProxyBtn) {
+        testProxyBtn.textContent = text;
+        testProxyBtn.disabled = disabled;
+      }
+      if (testProxyBtn2) {
+        testProxyBtn2.textContent = text;
+        testProxyBtn2.disabled = disabled;
+      }
+    };
+
+    const startTestProxyProgress = () => {
+      testProxyProgressValue = 1;
+      setTestProxyButtons(`Testing ${testProxyProgressValue}%`, true);
+      proxyStatusEl.textContent = `Testing proxies... ${testProxyProgressValue}%`;
+      if (testProxyProgressTimer) clearInterval(testProxyProgressTimer);
+      testProxyProgressTimer = setInterval(() => {
+        testProxyProgressValue = Math.min(95, testProxyProgressValue + Math.floor(Math.random() * 7 + 2));
+        setTestProxyButtons(`Testing ${testProxyProgressValue}%`, true);
+        proxyStatusEl.textContent = `Testing proxies... ${testProxyProgressValue}%`;
+      }, 450);
+    };
+
+    const finishTestProxyProgress = () => {
+      if (testProxyProgressTimer) clearInterval(testProxyProgressTimer);
+      testProxyProgressTimer = null;
+      setTestProxyButtons('Testing 100%', true);
+      setTimeout(() => setTestProxyButtons('Test Proxies', false), 700);
+    };
+
+    const resetTestProxyProgress = () => {
+      if (testProxyProgressTimer) clearInterval(testProxyProgressTimer);
+      testProxyProgressTimer = null;
+      setTestProxyButtons('Test Proxies', false);
+    };
+
+    let parsedKcZipRows = [];
+    let parsedStandaloneKeywords = [];
+    let parsedStandaloneZips = [];
+
+    const restoreKcZipInput = () => {
+      if (!kcZipInputEl) return;
+      const saved = localStorage.getItem(OPS_KCZIP_INPUT_KEY);
+      if (typeof saved === 'string') kcZipInputEl.value = saved;
+    };
+
+    const saveKcZipInput = () => {
+      localStorage.setItem(OPS_KCZIP_INPUT_KEY, String(kcZipInputEl?.value || ''));
+      if (kcZipStatusEl) kcZipStatusEl.textContent = `Input saved (${new Date().toLocaleTimeString()})`;
+    };
+
+    const renderKcZipRows = () => {
+      if (!kcZipRowsEl) return;
+      if (!parsedKcZipRows.length) {
+        kcZipRowsEl.innerHTML = '<tr><td colspan="3" class="mono">No parsed rows.</td></tr>';
+        return;
+      }
+      kcZipRowsEl.innerHTML = parsedKcZipRows.map((r, i) => `<tr><td><input type="checkbox" data-kczip-idx="${i}" ${r.selected ? 'checked' : ''}></td><td>${escapeHtml(r.keyword)}</td><td>${escapeHtml(r.zip)}</td></tr>`).join('');
+    };
+
+    let proxyRowsAll = [];
+    let proxyCountriesSelected = new Set();
+    let proxyAllCountriesMode = true;
+    const proxyUndoStack = [];
+
+    const isProxyFail = (text) => /fail|error|blocked|denied|not anonymous|timeout/i.test(String(text || ''));
+
+    const applyProxyRemoval = (mode) => {
+      if (!Array.isArray(proxyRowsAll) || !proxyRowsAll.length) return;
+      const before = proxyRowsAll.map((r) => ({ ...r }));
+      let filtered = proxyRowsAll;
+
+      if (mode === 'anonymous') {
+        filtered = proxyRowsAll.filter((r) => !isProxyFail(r?.anonymousTest));
+      } else if (mode === 'google') {
+        filtered = proxyRowsAll.filter((r) => !isProxyFail(r?.googleTestResult));
+      } else if (mode === 'both') {
+        filtered = proxyRowsAll.filter((r) => !isProxyFail(r?.anonymousTest) && !isProxyFail(r?.googleTestResult));
+      }
+
+      if (filtered.length === proxyRowsAll.length) {
+        proxyStatusEl.textContent = 'No failed proxies matched selected remove rule.';
+        return;
+      }
+
+      proxyUndoStack.push(before);
+      proxyRowsAll = filtered.map((r) => ({ ...r }));
+      renderProxyPreview(proxyRowsAll);
+      proxyStatusEl.textContent = `Removed ${before.length - filtered.length} failed proxies. Left: ${filtered.length}.`;
+    };
+
+    const undoProxyRemoval = () => {
+      const prev = proxyUndoStack.pop();
+      if (!prev) {
+        proxyStatusEl.textContent = 'Nothing to undo.';
+        return;
+      }
+      proxyRowsAll = prev.map((r) => ({ ...r }));
+      renderProxyPreview(proxyRowsAll);
+      proxyStatusEl.textContent = `Undo applied. Restored proxies: ${proxyRowsAll.length}.`;
+    };
+
+    const renderProxyCountryFilters = () => {
+      if (!proxyCountryFiltersEl) return;
+      const countries = Array.from(new Set(proxyRowsAll.map((r) => String(r?.country || '').trim().toUpperCase()).filter(Boolean))).sort();
+      if (!countries.length) {
+        setHtmlIfChanged(proxyCountryFiltersEl, '<span class="mono">all</span>');
+        return;
+      }
+
+      const allSelected = countries.length > 0 && proxyAllCountriesMode;
+      const chips = [
+        `<label class="lsChip" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" data-country="__ALL__" ${allSelected ? 'checked' : ''}/> All</label>`,
+        ...countries.map((code) => `<label class="lsChip" style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;"><input type="checkbox" data-country="${escapeHtml(code)}" ${proxyCountriesSelected.has(code) ? 'checked' : ''}/> ${escapeHtml(code)}</label>`)
+      ];
+      setHtmlIfChanged(proxyCountryFiltersEl, chips.join(''));
+    };
+
+    const renderProxyPreview = (rows = []) => {
+      if (!proxyPreviewRowsEl) return;
+      proxyRowsAll = Array.isArray(rows) ? rows : [];
+
+      const countries = Array.from(new Set(proxyRowsAll.map((r) => String(r?.country || '').trim().toUpperCase()).filter(Boolean)));
+      if (!countries.length) {
+        proxyCountriesSelected = new Set();
+        proxyAllCountriesMode = false;
+      } else {
+        proxyCountriesSelected = new Set([...proxyCountriesSelected].filter((c) => countries.includes(c)));
+        if (proxyAllCountriesMode) {
+          proxyCountriesSelected = new Set(countries);
+        } else if (proxyCountriesSelected.size === 0) {
+          proxyCountriesSelected = new Set(countries);
+          proxyAllCountriesMode = true;
+        }
+      }
+
+      renderProxyCountryFilters();
+
+      const list = proxyRowsAll.filter((row) => {
+        const code = String(row?.country || '').trim().toUpperCase();
+        if (!code) return true;
+        return proxyAllCountriesMode ? true : proxyCountriesSelected.has(code);
+      });
+
+      if (!list.length) {
+        proxyPreviewRowsEl.innerHTML = '<tr><td colspan="10" class="mono">No proxies match selected countries.</td></tr>';
+        return;
+      }
+
+      proxyPreviewRowsEl.innerHTML = list.slice(0, 30).map((row, idx) => {
+        const type = escapeHtml(row?.type || 'HTTP');
+        const ip = escapeHtml(row?.ip || row?.host || '-');
+        const port = escapeHtml(String(row?.port || '-'));
+        const anonTest = escapeHtml(row?.anonymousTest || 'Pending');
+        const googleTest = escapeHtml(row?.googleTestResult || 'Pending');
+        const speed = escapeHtml(row?.speed || '-');
+        const status = escapeHtml(row?.status || 'Working');
+        const statusClass = /processing/i.test(status) ? 'lsChip warn' : 'lsChip ok';
+        const country = escapeHtml(row?.country || '-');
+        const city = escapeHtml(row?.city || '-');
+        return `<tr><td>${idx + 1}</td><td>${type}</td><td>${ip}</td><td>${port}</td><td>${anonTest}</td><td>${googleTest}</td><td>${speed}</td><td><span class="${statusClass}">${status}</span></td><td>${country}</td><td>${city}</td></tr>`;
+      }).join('');
+    };
+
+
+    const localScraperApi = async (path, method = 'GET', body = null) => {
+      const res = await fetch(path, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined,
+        cache: 'no-store'
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || `request failed (${res.status})`);
+      }
+      return data;
+    };
+
+    const refreshHealthMeta = async () => {
+      if (!openclawVersionBadgeEl || !openclawHealthBadgeEl || !openclawUpdateBadgeEl || !openclawUpdateBadgeWrapEl) return;
+      try {
+        const res = await fetch('/api/health', { cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.ok === false) throw new Error(data.error || `health request failed (${res.status})`);
+
+        const latency = Number(data.gatewayLatencyMs || 0);
+        lastHealthMeta = {
+          health: String(data.health || 'UNKNOWN'),
+          gatewayOk: Boolean(data.gatewayOk),
+          gatewayLatencyMs: latency
+        };
+        openclawVersionBadgeEl.textContent = `Version ${data.openclawVersion || '-'}`;
+        openclawHealthBadgeEl.textContent = `Health ${data.health || 'OK'}${latency ? ` · ${latency}ms` : ''}`;
+        if (data.health !== 'OK' || latency > 1500) {
+          openclawHealthBadgeEl.style.color = 'var(--err)';
+        } else if (latency > 800) {
+          openclawHealthBadgeEl.style.color = 'var(--warn)';
+        } else {
+          openclawHealthBadgeEl.style.color = '';
+        }
+
+        if (data.updateAvailable && data.update) {
+          openclawUpdateBadgeEl.textContent = `Update ${data.update}`;
+          openclawUpdateBadgeWrapEl.style.display = 'inline-flex';
+        } else {
+          openclawUpdateBadgeWrapEl.style.display = 'none';
+          openclawUpdateBadgeEl.textContent = 'Update -';
+        }
+      } catch (_err) {
+        lastHealthMeta = { health: 'ERROR', gatewayOk: false, gatewayLatencyMs: 0 };
+        openclawHealthBadgeEl.textContent = 'Health ERROR';
+        openclawUpdateBadgeWrapEl.style.display = 'none';
+      }
+    };
+
+    const refreshSkillsList = async () => {
+      if (!skillsListEl || !skillsStatusEl) return;
+      skillsStatusEl.textContent = 'Loading skills...';
+      const res = await fetch('/api/skills', { cache: 'no-store' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || `skills request failed (${res.status})`);
+      }
+
+      const items = Array.isArray(data.skills) ? data.skills : [];
+      const iconForSkill = (name) => {
+        const key = String(name || '').toLowerCase();
+        if (key.includes('coding')) return '🧩';
+        if (key.includes('health')) return '🛡';
+        if (key.includes('ui')) return '🎨';
+        if (key.includes('weather')) return '☁';
+        if (key.includes('video')) return '🎬';
+        if (key.includes('github') || key.includes('git')) return '🐙';
+        if (key.includes('slack') || key.includes('discord') || key.includes('telegram')) return '💬';
+        return '⚙';
+      };
+
+      const listHtml = items.map((s) => `
+        <div class="skillRow">
+          <div class="skillHead">
+            <div class="skillTitle"><span class="skillIcon">${escapeHtml(iconForSkill(s.name))}</span><span>${escapeHtml(s.name || 'unknown')}</span></div>
+            <span class="pill running">installed</span>
+          </div>
+          <div class="mono">${escapeHtml(s.description || 'No description')}</div>
+          <div class="skillMeta">
+            <span class="skillTag">openclaw-bundled</span>
+            <span class="skillTag ok">eligible</span>
+          </div>
+        </div>
+      `).join('') || '<div class="mono">No skills found.</div>';
+
+      setHtmlIfChanged(skillsListEl, listHtml);
+      skillsStatusEl.textContent = `${items.length} skills loaded · ${new Date().toLocaleTimeString()}`;
+      skillsLoaded = true;
+    };
+
+    const toggleProxyFields = () => {
+      let enabled = Boolean(proxyEnabledEl.checked);
+      const source = String(proxySourceEl.value || 'webshare');
+
+      if ((source === 'list' || source === 'webshare') && !enabled) {
+        proxyEnabledEl.checked = true;
+        enabled = true;
+      }
+
+      if (source === 'none' && enabled) {
+        proxyEnabledEl.checked = false;
+        enabled = false;
+      }
+
+      webshareFieldsEl.style.display = 'grid';
+
+      if (!enabled || source === 'none') {
+        manualProxyFieldsEl.style.display = 'none';
+        return;
+      }
+
+      manualProxyFieldsEl.style.display = source === 'list' ? 'grid' : 'none';
+    };
+
+    const SAFE_PRESET_DEFAULTS = {
+      threads: 1,
+      maxListings: 80,
+      gapSec: 4,
+      retryDelayMs: 4000
+    };
+
+    const resetSafePresetModalToDefaults = () => {
+      if (safePresetThreadsEl) safePresetThreadsEl.value = SAFE_PRESET_DEFAULTS.threads;
+      if (safePresetMaxListingsEl) safePresetMaxListingsEl.value = SAFE_PRESET_DEFAULTS.maxListings;
+      if (safePresetGapSecEl) safePresetGapSecEl.value = SAFE_PRESET_DEFAULTS.gapSec;
+      if (safePresetRetryDelayEl) safePresetRetryDelayEl.value = SAFE_PRESET_DEFAULTS.retryDelayMs;
+    };
+
+    const openSafePresetModal = () => {
+      if (!safePresetModalEl) return;
+      if (safePresetThreadsEl) safePresetThreadsEl.value = Number(maxThreadsEl?.value || SAFE_PRESET_DEFAULTS.threads);
+      if (safePresetMaxListingsEl) safePresetMaxListingsEl.value = Number(maxListingsEl?.value || SAFE_PRESET_DEFAULTS.maxListings);
+      if (safePresetGapSecEl) safePresetGapSecEl.value = Number(waitTimeSecEl?.value || SAFE_PRESET_DEFAULTS.gapSec);
+      if (safePresetRetryDelayEl) safePresetRetryDelayEl.value = Number(retryDelayMsEl?.value || SAFE_PRESET_DEFAULTS.retryDelayMs);
+      safePresetModalEl.style.display = 'flex';
+    };
+
+    const closeSafePresetModal = () => {
+      if (safePresetModalEl) safePresetModalEl.style.display = 'none';
+    };
+
+    const applySafeBrowserPreset = (overrides = {}) => {
+      executionModeEl.value = 'browser';
+      browserHeadlessEl.checked = true;
+      browserPageWaitMsEl.value = 4000;
+      browserNavigationWaitUntilEl.value = 'networkidle';
+      browserWaitForSelectorEl.value = 'h1';
+
+      timeoutMsEl.value = 30000;
+      maxAttemptsEl.value = 2;
+      retryDelayMsEl.value = Number(overrides.retryDelayMs ?? SAFE_PRESET_DEFAULTS.retryDelayMs);
+      waitTimeSecEl.value = Number(overrides.gapSec ?? SAFE_PRESET_DEFAULTS.gapSec);
+      maxThreadsEl.value = Number(overrides.threads ?? SAFE_PRESET_DEFAULTS.threads);
+      maxListingsEl.value = Number(overrides.maxListings ?? SAFE_PRESET_DEFAULTS.maxListings);
+
+      proxyEnabledEl.checked = true;
+      if (proxySourceEl.value === 'none') {
+        proxySourceEl.value = 'webshare';
+      }
+
+      toggleProxyFields();
+      localScraperSaveStatusEl.textContent = 'Safe browser preset applied. You can still edit any field.';
+    };
+
+    const setLocalScraperForm = (config) => {
+      const target = config?.target || {};
+      const proxy = config?.proxy || {};
+      const search = config?.search || {};
+      const extraction = config?.extraction || {};
+      const execution = config?.execution || {};
+      const browser = config?.browser || {};
+      const request = config?.request || {};
+      const output = config?.output || {};
+      const reoon = config?.reoon || {};
+
+      targetModeEl.value = target.mode || 'google-maps-full';
+      executionModeEl.value = execution.mode || 'http';
+      browserExecutablePathEl.value = browser.executablePath || '';
+      browserHeadlessEl.checked = browser.headless !== false;
+      browserWaitForSelectorEl.value = browser.waitForSelector || '';
+      browserPageWaitMsEl.value = browser.pageWaitMs ?? 2500;
+      browserNavigationWaitUntilEl.value = browser.navigationWaitUntil || 'domcontentloaded';
+
+      proxyEnabledEl.checked = proxy.enabled !== false;
+      proxySourceEl.value = proxy.source || 'webshare';
+      webshareApiKeyEl.value = proxy.webshareApiKey || '';
+      if (websharePageSizeEl) websharePageSizeEl.value = proxy.websharePageSize ?? 25;
+      proxyListTextEl.value = '';
+      proxyUsernameEl.value = proxy.username || '';
+      proxyPasswordEl.value = proxy.password || '';
+
+      urlTemplateEl.value = search.urlTemplate || '';
+      keywordsEl.value = '';
+      nicheKeywordsEl.value = '';
+      geminiApiKeyEl.value = search.geminiApiKey || '';
+      addressesEl.value = '';
+
+      lastSavedApiKeys.webshare = String(proxy.webshareApiKey || '').trim();
+      lastSavedApiKeys.gemini = String(search.geminiApiKey || '').trim();
+      lastSavedApiKeys.reoon = String(reoon.apiKey || '').trim();
+
+      titleSelectorEl.value = extraction.titleSelector || 'h1';
+      itemsSelectorEl.value = extraction.itemsSelector || '[role="article"]';
+
+      timeoutMsEl.value = request.timeoutMs ?? 20000;
+      maxAttemptsEl.value = request.maxAttempts ?? 2;
+      maxThreadsEl.value = request.maxThreads ?? 1;
+      maxListingsEl.value = request.maxListings ?? 0;
+      retryDelayMsEl.value = request.retryDelayMs ?? 1500;
+      waitTimeSecEl.value = request.waitTimeSec ?? 1;
+
+      saveDirEl.value = output.saveDir || '';
+
+      reoonEnabledEl.checked = true;
+      reoonApiKeyEl.value = reoon.apiKey || '';
+
+      toggleProxyFields();
+      refreshApiSaveButtons();
+    };
+
+    const getLocalScraperForm = () => {
+      const apiKey = (webshareApiKeyEl.value || '').trim();
+      const mainKeywords = lineSplit(keywordsEl.value);
+      const nicheKeywords = lineSplit(nicheKeywordsEl.value);
+      const combinedKeywords = Array.from(new Set([...mainKeywords, ...nicheKeywords].map((v) => v.trim()).filter(Boolean)));
+
+      return {
+        target: {
+          mode: 'google-maps-full'
+        },
+        execution: {
+          mode: String(executionModeEl.value || 'http')
+        },
+        browser: {
+          headless: Boolean(browserHeadlessEl.checked),
+          executablePath: (browserExecutablePathEl.value || '').trim(),
+          pageWaitMs: Number(browserPageWaitMsEl.value || 2500),
+          navigationWaitUntil: String(browserNavigationWaitUntilEl.value || 'domcontentloaded'),
+          waitForSelector: (browserWaitForSelectorEl.value || '').trim()
+        },
+        proxy: {
+          enabled: Boolean(proxyEnabledEl.checked),
+          source: proxyEnabledEl.checked ? String(proxySourceEl.value || 'webshare') : 'none',
+          webshareApiKey: apiKey,
+          websharePageSize: Number(websharePageSizeEl?.value || 0),
+          listText: proxyListTextEl.value || '',
+          username: (proxyUsernameEl.value || '').trim(),
+          password: (proxyPasswordEl.value || '').trim()
+        },
+        search: {
+          urlTemplate: (urlTemplateEl.value || '').trim(),
+          mainKeywords,
+          nicheKeywords,
+          keywords: combinedKeywords,
+          geminiApiKey: (geminiApiKeyEl.value || '').trim(),
+          addresses: lineSplit(addressesEl.value)
+        },
+        extraction: {
+          titleSelector: (titleSelectorEl.value || '').trim(),
+          itemsSelector: (itemsSelectorEl.value || '').trim()
+        },
+        request: {
+          timeoutMs: Number(timeoutMsEl.value || 20000),
+          maxAttempts: Number(maxAttemptsEl.value || 2),
+          maxThreads: Number(maxThreadsEl.value || 1),
+          maxListings: Number(maxListingsEl.value || 0),
+          retryDelayMs: Number(retryDelayMsEl.value || 1500),
+          waitTimeSec: Number(waitTimeSecEl.value || 1)
+        },
+        output: {
+          saveDir: (saveDirEl.value || '').trim()
+        },
+        reoon: {
+          enabled: true,
+          apiKey: (reoonApiKeyEl.value || '').trim(),
+          mode: 'power',
+          maxEmailsPerJob: 10,
+          timeoutMs: 15000
+        }
+      };
+    };
+
+    const setLocalScraperTab = (tab, opts = {}) => {
+      const { persist = true } = opts;
+      const selected = tab === 'results' || tab === 'stats' ? tab : 'sniper';
+      document.querySelectorAll('.ls-pane').forEach((el) => {
+        const show = el.classList.contains(`ls-pane-${selected}`);
+        el.style.display = show ? '' : 'none';
+      });
+
+      lsTabSniperBtn?.classList.toggle('active', selected === 'sniper');
+      lsTabResultsBtn?.classList.toggle('active', selected === 'results');
+      lsTabStatsBtn?.classList.toggle('active', selected === 'stats');
+
+      if (persist) {
+        localStorage.setItem(OPS_LOCAL_SCRAPER_TAB_KEY, selected);
+      }
+    };
+
+    const renderLocalScraperStats = ({ runState, latest }) => {
+      const meta = latest?.meta || {};
+      const success = Number(meta.successCount || 0);
+      const jobs = Number(meta.jobCount || 0);
+      const failed = Number(meta.failureCount || Math.max(0, jobs - success));
+      const successRate = jobs > 0 ? `${Math.round((success / jobs) * 100)}%` : '--';
+      const reoonChecked = Number(meta.reoonCheckedCount || 0);
+      const reoonValid = Number(meta.reoonValidCount || 0);
+
+      const cards = [
+        ['Status', runState?.running ? (runState.paused ? 'Paused' : 'Running') : 'Idle'],
+        ['Jobs', jobs ? `${success}/${jobs} ok` : '--'],
+        ['Success Rate', successRate],
+        ['Failed', String(failed)],
+        ['Avg Duration', jobs ? `${Math.round(Number(meta.durationMs || 0) / jobs)} ms` : '--'],
+        ['Reoon Valid', reoonChecked ? `${reoonValid}/${reoonChecked}` : '--']
+      ];
+
+      localScraperStatsEl.innerHTML = cards
+        .map(([k, v]) => `<div class="ls-stat"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div></div>`)
+        .join('');
+    };
+
+    const renderLocalScraperRows = (latest) => {
+      const rows = latest?.results || [];
+      if (!rows.length) {
+        localScraperRowsEl.innerHTML = '<tr><td colspan="8" class="mono">No run data yet</td></tr>';
+        return;
+      }
+
+      localScraperRowsEl.innerHTML = rows.slice(0, 120).map((row) => {
+        const status = row.ok ? '<span class="pill running">ok</span>' : '<span class="pill error">failed</span>';
+        const summary = row?.reoonSummary || null;
+        const verifier = summary
+          ? `v:${Number(summary.valid || 0)} i:${Number(summary.invalid || 0)} r:${Number(summary.risky || 0)} u:${Number(summary.unknown || 0)} e:${Number(summary.error || 0)}`
+          : '';
+
+        return `
+          <tr>
+            <td>${esc(row.keyword)}</td>
+            <td>${esc(row.address)}</td>
+            <td>${status}</td>
+            <td>${Number(row.items?.length || 0)}</td>
+            <td>${Number(row.emails?.length || 0)}</td>
+            <td class="mono">${esc(verifier)}</td>
+            <td>${Number(row.durationMs || 0)} ms</td>
+            <td class="mono">${esc(row.error || '')}</td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    const renderLocalScraperLogs = (runState) => {
+      const logs = Array.isArray(runState?.logs) ? runState.logs : [];
+      if (!logs.length) {
+        localScraperLogEl.textContent = 'No logs yet.';
+        return;
+      }
+
+      const lines = logs
+        .slice(-120)
+        .map((entry) => {
+          const ts = entry?.ts ? new Date(entry.ts).toLocaleTimeString() : '--:--:--';
+          const level = String(entry?.level || 'info').toUpperCase();
+          const message = String(entry?.message || '').trim();
+          let metaText = '';
+          if (entry?.meta && typeof entry.meta === 'object') {
+            try {
+              const compact = JSON.stringify(entry.meta);
+              if (compact && compact !== '{}') {
+                metaText = ` ${compact}`;
+              }
+            } catch {
+              metaText = '';
+            }
+          }
+          return `[${ts}] ${level} ${message}${metaText}`;
+        });
+
+      localScraperLogEl.textContent = lines.join('\n');
+      localScraperLogEl.scrollTop = localScraperLogEl.scrollHeight;
+    };
+
+    const renderLocalScraperState = ({ runState, latest }) => {
+      if (!runState) {
+        setHtmlIfChanged(localScraperRunStateEl, '<span class="lsChip">No run state yet</span>');
+        setTextIfChanged(lsSummaryStatusEl, 'IDLE');
+        setTextIfChanged(lsSummarySuccessEl, '--');
+        setTextIfChanged(lsSummaryJobsEl, '--');
+        setTextIfChanged(lsSummaryDurationEl, '--');
+        renderLocalScraperLogs(null);
+        renderLocalScraperStats({ runState: null, latest });
+        return;
+      }
+
+      const stateLabel = runState.running
+        ? (runState.paused ? 'paused' : (runState.stopRequested ? 'stopping' : 'running'))
+        : 'idle';
+      const stateCls = stateLabel === 'running' ? 'ok' : (stateLabel === 'paused' || stateLabel === 'stopping' ? 'warn' : '');
+
+      const chips = [];
+      chips.push(`<span class="lsChip ${stateCls}">status: ${escapeHtml(stateLabel)}</span>`);
+      if (runState.total) chips.push(`<span class="lsChip">progress: ${escapeHtml(`${runState.completed}/${runState.total}`)}</span>`);
+      if (runState.lastMessage) chips.push(`<span class="lsChip">step: ${escapeHtml(runState.lastMessage)}</span>`);
+      if (runState.lastError) chips.push(`<span class="lsChip err">error: ${escapeHtml(runState.lastError)}</span>`);
+
+      if (latest?.meta) {
+        chips.push(`<span class="lsChip">latest: ${escapeHtml(`${latest.meta.successCount}/${latest.meta.jobCount} ok`)}</span>`);
+        chips.push(`<span class="lsChip">mode: ${escapeHtml(latest.meta.executionMode || 'http')}</span>`);
+        chips.push(`<span class="lsChip">proxy: ${escapeHtml(`${latest.meta.proxySource || 'none'} (${latest.meta.proxyPoolSize || 0})`)}</span>`);
+
+        if (latest.meta.reoonEnabled) {
+          chips.push(`<span class="lsChip">reoon: ${escapeHtml(`${latest.meta.reoonValidCount || 0} valid / ${latest.meta.reoonInvalidCount || 0} invalid / ${latest.meta.reoonCheckedCount || 0} checked`)}</span>`);
+        }
+      }
+
+      setHtmlIfChanged(localScraperRunStateEl, chips.join(''));
+
+      const meta = latest?.meta || {};
+      const success = Number(meta.successCount || 0);
+      const jobs = Number(meta.jobCount || 0);
+      const successRate = jobs > 0 ? `${Math.round((success / jobs) * 100)}%` : '--';
+      const avgDuration = jobs > 0 && Number.isFinite(Number(meta.durationMs))
+        ? `${Math.round(Number(meta.durationMs) / jobs)} ms`
+        : '--';
+      setTextIfChanged(lsSummaryStatusEl, stateLabel.toUpperCase());
+      setTextIfChanged(lsSummarySuccessEl, successRate);
+      setTextIfChanged(lsSummaryJobsEl, jobs > 0 ? `${success}/${jobs}` : '--');
+      setTextIfChanged(lsSummaryDurationEl, avgDuration);
+
+      renderLocalScraperLogs(runState);
+      renderLocalScraperStats({ runState, latest });
+    };
+
+    const loadLocalScraperConfig = async () => {
+      const data = await localScraperApi('/api/local-scraper/config');
+      setLocalScraperForm(data.config || {});
+      localScraperConfigLoaded = true;
+      localScraperSaveStatusEl.textContent = `Config loaded (${new Date().toLocaleTimeString()})`;
+    };
+
+    const saveLocalScraperConfig = async () => {
+      const data = await localScraperApi('/api/local-scraper/config', 'POST', getLocalScraperForm());
+      setLocalScraperForm(data.config || {});
+      localScraperSaveStatusEl.textContent = `Saved (${new Date().toLocaleTimeString()})`;
+    };
+
+    const saveWebshareApiKeyOnly = async () => {
+      const apiKey = (webshareApiKeyEl.value || '').trim();
+      if (!apiKey) {
+        throw new Error('API key is empty. Paste key first.');
+      }
+
+      const current = await localScraperApi('/api/local-scraper/config');
+      const config = current.config || {};
+      config.target = config.target || { mode: 'google-maps-full' };
+      config.proxy = {
+        ...(config.proxy || {}),
+        enabled: true,
+        source: 'webshare',
+        webshareApiKey: apiKey,
+        websharePageSize: Number(websharePageSizeEl?.value || 0)
+      };
+
+      const saved = await localScraperApi('/api/local-scraper/config', 'POST', config);
+      setLocalScraperForm(saved.config || {});
+      const msg = `API key saved (${new Date().toLocaleTimeString()})`;
+      localScraperSaveStatusEl.textContent = msg;
+      proxyStatusEl.textContent = 'Webshare API key saved successfully.';
+      pushApiTestResult(msg);
+    };
+
+    const refreshLocalScraperStatus = async () => {
+      const data = await localScraperApi('/api/local-scraper/status');
+      renderLocalScraperState(data);
+      renderLocalScraperRows(data.latest);
+    };
+
+    proxyEnabledEl?.addEventListener('change', toggleProxyFields);
+    proxySourceEl?.addEventListener('change', toggleProxyFields);
+
+    proxyCountryFiltersEl?.addEventListener('change', (event) => {
+      const input = event.target;
+      if (!input || input.tagName !== 'INPUT') return;
+      const country = String(input.getAttribute('data-country') || '');
+      const countries = Array.from(new Set(proxyRowsAll.map((r) => String(r?.country || '').trim().toUpperCase()).filter(Boolean)));
+      if (!countries.length) return;
+
+      if (country === '__ALL__') {
+        proxyAllCountriesMode = Boolean(input.checked);
+        proxyCountriesSelected = proxyAllCountriesMode ? new Set(countries) : new Set();
+      } else {
+        proxyAllCountriesMode = false;
+        if (input.checked) proxyCountriesSelected.add(country);
+        else proxyCountriesSelected.delete(country);
+      }
+
+      renderProxyPreview(proxyRowsAll);
+    });
+
+    removeFailedAnonymousBtn?.addEventListener('click', () => applyProxyRemoval('anonymous'));
+    removeFailedGoogleBtn?.addEventListener('click', () => applyProxyRemoval('google'));
+    removeFailedBothBtn?.addEventListener('click', () => applyProxyRemoval('both'));
+    undoRemoveProxyBtn?.addEventListener('click', () => undoProxyRemoval());
+
+    toggleWebshareApiKeyBtn?.addEventListener('click', () => {
+      const isHidden = webshareApiKeyEl.type === 'password';
+      webshareApiKeyEl.type = isHidden ? 'text' : 'password';
+      toggleWebshareApiKeyBtn.textContent = isHidden ? '👁' : '🙈';
+    });
+
+    toggleReoonApiKeyBtn?.addEventListener('click', () => {
+      const isHidden = reoonApiKeyEl.type === 'password';
+      reoonApiKeyEl.type = isHidden ? 'text' : 'password';
+      toggleReoonApiKeyBtn.textContent = isHidden ? '👁' : '🙈';
+    });
+
+    applySafePresetBtn?.addEventListener('click', applySafeBrowserPreset);
+
+    saveWebshareApiKeyBtn?.addEventListener('click', async () => {
+      try {
+        const key = String(webshareApiKeyEl.value || '').trim();
+        if (!key) {
+          proxyStatusEl.style.color = 'var(--err)';
+          proxyStatusEl.textContent = '❌ Missing Webshare API key. Paste key before saving.';
+          return;
+        }
+        proxyStatusEl.style.color = 'var(--muted)';
+        proxyStatusEl.textContent = 'Validating Webshare key...';
+        await localScraperApi('/api/local-scraper/proxies/test', 'POST', {
+          source: 'webshare',
+          apiKey: key,
+          pageSize: 1,
+          safeProfile: true
+        });
+
+        await saveWebshareApiKeyOnly();
+        lastSavedApiKeys.webshare = key;
+        refreshApiSaveButtons();
+        proxyStatusEl.style.color = 'var(--ok)';
+        proxyStatusEl.textContent = 'Webshare API key validated and saved.';
+      } catch (err) {
+        proxyStatusEl.style.color = 'var(--err)';
+        localScraperSaveStatusEl.textContent = `API key save failed: ${err.message}`;
+      }
+    });
+
+    loadProxiesBtn?.addEventListener('click', async () => {
+      try {
+        const apiKey = (webshareApiKeyEl.value || '').trim();
+        if (!apiKey) {
+          throw new Error('Missing Webshare API key');
+        }
+
+        proxyEnabledEl.checked = true;
+        proxySourceEl.value = 'webshare';
+        toggleProxyFields();
+
+        await saveWebshareApiKeyOnly();
+
+        loadProxyProgressValue = 1;
+        setLoadProxyButton(`Loading ${loadProxyProgressValue}%`, true);
+        if (loadProxyProgressTimer) clearInterval(loadProxyProgressTimer);
+        loadProxyProgressTimer = setInterval(() => {
+          loadProxyProgressValue = Math.min(95, loadProxyProgressValue + Math.floor(Math.random() * 8 + 2));
+          setLoadProxyButton(`Loading ${loadProxyProgressValue}%`, true);
+        }, 450);
+
+        await runProxyTest();
+
+        if (loadProxyProgressTimer) clearInterval(loadProxyProgressTimer);
+        loadProxyProgressTimer = null;
+        setLoadProxyButton('Loading 100%', true);
+        setTimeout(() => setLoadProxyButton('Load Proxies', false), 700);
+      } catch (err) {
+        if (loadProxyProgressTimer) clearInterval(loadProxyProgressTimer);
+        loadProxyProgressTimer = null;
+        setLoadProxyButton('Load Proxies', false);
+        proxyStatusEl.textContent = `Load proxies failed: ${err.message}`;
+        pushApiTestResult(`Load proxies FAILED: ${err.message}`);
+      }
+    });
+
+    webshareApiKeyEl?.addEventListener('input', refreshApiSaveButtons);
+    geminiApiKeyEl?.addEventListener('input', refreshApiSaveButtons);
+    reoonApiKeyEl?.addEventListener('input', refreshApiSaveButtons);
+
+    parseKcZipBtn?.addEventListener('click', () => {
+      const lines = String(kcZipInputEl?.value || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const directRows = [];
+      const keywordPool = [];
+      const zipPool = [];
+
+      for (const lineRaw of lines) {
+        // Keep ZIP-only lines intact; only strip bullets/numbered prefixes like "1) " or "- "
+        const line = lineRaw
+          .replace(/^[-*•\s]+/, '')
+          .replace(/^\d+[.)]\s+/, '')
+          .trim();
+        if (!line) continue;
+        if (/^plaintext$/i.test(line) || /^box\s*\d+/i.test(line) || /copy\s+and\s+paste/i.test(line)) continue;
+
+        const parts = line.split('|').map((p) => p.trim()).filter(Boolean);
+        if (parts.length >= 4) {
+          directRows.push({ keyword: parts[0], city: parts[1], state: parts[2], zip: parts[3], selected: true });
+          continue;
+        }
+
+        // Keyword + ZIP only (preferred format)
+        if (parts.length === 2 && /^\d{5}(?:-\d{4})?$/.test(parts[1])) {
+          directRows.push({ keyword: parts[0], city: '', state: '', zip: parts[1], selected: true });
+          keywordPool.push(parts[0]);
+          zipPool.push(parts[1]);
+          continue;
+        }
+
+        if (/^\d{5}(?:-\d{4})?$/.test(line)) {
+          zipPool.push(line);
+          continue;
+        }
+
+        const zip = (line.match(/\b\d{5}(?:-\d{4})?\b/) || [''])[0];
+        const cleaned = line.replace(zip, '').replace(/[|,\-]+$/,'').trim();
+        const bits = cleaned.split(',').map((b) => b.trim()).filter(Boolean);
+        const keyword = bits[0] || cleaned || '';
+
+        if (keyword && zip) {
+          directRows.push({ keyword, city: '', state: '', zip, selected: true });
+          keywordPool.push(keyword);
+          zipPool.push(zip);
+        } else if (keyword && keyword.length >= 2 && keyword.length <= 120) {
+          keywordPool.push(keyword);
+        }
+      }
+
+      const uniqKeywords = Array.from(new Set(keywordPool.map((k) => String(k || '').trim()).filter(Boolean)));
+      const uniqZips = Array.from(new Set(zipPool.map((z) => String(z || '').trim()).filter(Boolean)));
+      const matrixRows = [];
+      if (uniqKeywords.length && uniqZips.length) {
+        for (const k of uniqKeywords) {
+          for (const z of uniqZips) {
+            matrixRows.push({ keyword: k, city: '', state: '', zip: z, selected: true });
+          }
+        }
+      }
+
+      const finalRows = matrixRows.length ? matrixRows : directRows;
+      parsedKcZipRows = finalRows;
+      parsedStandaloneKeywords = uniqKeywords;
+      parsedStandaloneZips = uniqZips;
+      renderKcZipRows();
+      if (kcZipStatusEl) kcZipStatusEl.textContent = `Parsed rows: ${finalRows.length} · keywords: ${uniqKeywords.length} · zips: ${uniqZips.length}`;
+    });
+
+    saveKcZipInputBtn?.addEventListener('click', () => {
+      saveKcZipInput();
+    });
+
+    selectAllKcZipBtn?.addEventListener('click', () => {
+      parsedKcZipRows = parsedKcZipRows.map((r) => ({ ...r, selected: true }));
+      renderKcZipRows();
+    });
+
+    kcZipRowsEl?.addEventListener('change', (event) => {
+      const input = event.target;
+      if (!input || input.tagName !== 'INPUT') return;
+      const idx = Number(input.getAttribute('data-kczip-idx'));
+      if (!Number.isFinite(idx) || !parsedKcZipRows[idx]) return;
+      parsedKcZipRows[idx].selected = Boolean(input.checked);
+    });
+
+    applySelectedKcZipBtn?.addEventListener('click', () => {
+      const selected = parsedKcZipRows.filter((r) => r.selected);
+
+      const zippedRows = selected.filter((r) => String(r.zip || '').trim());
+      const keywordOnlyRows = selected.filter((r) => !String(r.zip || '').trim());
+
+      const keywordsFromRows = zippedRows.map((r) => String(r.keyword || '').trim()).filter(Boolean);
+      const zipsFromRows = zippedRows.map((r) => String(r.zip || '').trim()).filter(Boolean);
+
+      const keywords = Array.from(new Set([
+        ...keywordsFromRows,
+        ...keywordOnlyRows.map((r) => String(r.keyword || '').trim()).filter(Boolean),
+        ...parsedStandaloneKeywords
+      ]));
+
+      const zips = Array.from(new Set([
+        ...zipsFromRows,
+        ...parsedStandaloneZips
+      ])).filter(Boolean);
+
+      // Build keyword × zip combinations when both sides exist.
+      const addresses = [];
+      if (keywords.length && zips.length) {
+        for (const k of keywords) {
+          for (const z of zips) {
+            addresses.push(`${k} ${z}`.trim());
+          }
+        }
+      } else if (zips.length) {
+        addresses.push(...zips);
+      }
+
+      if (keywords.length) keywordsEl.value = keywords.join('\n');
+      if (addresses.length) addressesEl.value = addresses.join('\n');
+      if (kcZipStatusEl) kcZipStatusEl.textContent = `Applied rows: ${selected.length} · keywords: ${keywords.length} · combos: ${addresses.length}`;
+    });
+
+    webshareApiKeyEl?.addEventListener('change', async () => {
+      const key = (webshareApiKeyEl.value || '').trim();
+      if (!key) {
+        refreshApiSaveButtons();
+        return;
+      }
+
+      proxyEnabledEl.checked = true;
+      proxySourceEl.value = 'webshare';
+      toggleProxyFields();
+
+      try { await runProxyTest(); } catch {}
+      try { await saveWebshareApiKeyOnly(); } catch {}
+      refreshApiSaveButtons();
+    });
+
+    websharePageSizeEl?.addEventListener('change', async () => {
+      if ((webshareApiKeyEl.value || '').trim()) {
+        try { await runProxyTest(); } catch {}
+      }
+    });
+
+    proxyListTextEl?.addEventListener('change', async () => {
+      if (!(proxyListTextEl.value || '').trim()) return;
+      proxyEnabledEl.checked = true;
+      proxySourceEl.value = 'list';
+      toggleProxyFields();
+      try { await runProxyTest(); } catch {}
+    });
+
+    resetRequestDefaultsBtn?.addEventListener('click', () => {
+      timeoutMsEl.value = 30000;
+      maxAttemptsEl.value = 2;
+      maxThreadsEl.value = 1;
+      maxListingsEl.value = 80;
+      retryDelayMsEl.value = 4000;
+      waitTimeSecEl.value = 4;
+      saveDirEl.value = '';
+      localScraperSaveStatusEl.textContent = `Request/output reset to defaults (${new Date().toLocaleTimeString()})`;
+    });
+
+    saveDirOnlyBtn?.addEventListener('click', async () => {
+      try {
+        const current = await localScraperApi('/api/local-scraper/config');
+        const config = current.config || {};
+        config.output = {
+          ...(config.output || {}),
+          saveDir: String(saveDirEl?.value || '').trim()
+        };
+        const saved = await localScraperApi('/api/local-scraper/config', 'POST', config);
+        setLocalScraperForm(saved.config || {});
+        localScraperSaveStatusEl.textContent = `Save directory saved (${new Date().toLocaleTimeString()})`;
+      } catch (err) {
+        localScraperSaveStatusEl.textContent = `Save directory failed: ${err.message}`;
+      }
+    });
+
+    saveLocalScraperBtn?.addEventListener('click', async () => {
+      try {
+        await saveLocalScraperConfig();
+        proxyStatusEl.textContent = 'Settings saved successfully.';
+        pushApiTestResult('Settings saved successfully.');
+      } catch (err) {
+        localScraperSaveStatusEl.textContent = `Save failed: ${err.message}`;
+      }
+    });
+
+    const runProxyTest = async () => {
+      try {
+        startTestProxyProgress();
+        const proxyEnabled = Boolean(proxyEnabledEl.checked);
+        const source = proxyEnabled ? String(proxySourceEl.value || 'webshare') : 'none';
+
+        const data = await localScraperApi('/api/local-scraper/proxies/test', 'POST', {
+          source,
+          apiKey: (webshareApiKeyEl.value || '').trim(),
+          pageSize: Number(websharePageSizeEl?.value || 0),
+          listText: proxyListTextEl.value || '',
+          username: (proxyUsernameEl.value || '').trim(),
+          password: (proxyPasswordEl.value || '').trim()
+        });
+
+        finishTestProxyProgress();
+        const fetched = Number(data.fetchedCount ?? data.proxyCount ?? 0);
+        const tested = Number(data.testedCount ?? (Array.isArray(data.rows) ? data.rows.length : 0));
+        proxyUndoStack.length = 0;
+        proxyAllCountriesMode = true;
+        proxyCountriesSelected = new Set();
+        proxyStatusEl.textContent = `Proxies fetched from API: ${fetched} (tested: ${tested})`;
+        renderProxyPreview(Array.isArray(data.rows) ? data.rows : []);
+        pushApiTestResult(`Proxy API OK · fetched=${fetched}, tested=${tested}`);
+      } catch (err) {
+        resetTestProxyProgress();
+        proxyStatusEl.textContent = `Proxy test failed: ${err.message}`;
+        renderProxyPreview([]);
+        pushApiTestResult(`Proxy API FAILED: ${err.message}`);
+      }
+    };
+
+    testProxyBtn?.addEventListener('click', runProxyTest);
+    testProxyBtn2?.addEventListener('click', runProxyTest);
+
+    saveReoonApiKeyBtn?.addEventListener('click', async () => {
+      try {
+        const key = String(reoonApiKeyEl.value || '').trim();
+        if (!key) {
+          reoonStatusEl.style.color = 'var(--err)';
+          reoonStatusEl.textContent = '❌ Missing Reoon API key. Paste key before saving.';
+          return;
+        }
+
+        reoonStatusEl.style.color = 'var(--muted)';
+        reoonStatusEl.textContent = 'Validating Reoon key...';
+        await localScraperApi('/api/local-scraper/reoon/test', 'POST', {
+          apiKey: key,
+          email: 'test@gmail.com',
+          mode: 'power',
+          timeoutMs: 15000
+        });
+
+        const current = await localScraperApi('/api/local-scraper/config');
+        const config = current.config || {};
+        config.reoon = {
+          ...(config.reoon || {}),
+          enabled: true,
+          apiKey: key,
+          mode: 'power'
+        };
+
+        await localScraperApi('/api/local-scraper/config', 'POST', config);
+        lastSavedApiKeys.reoon = key;
+        refreshApiSaveButtons();
+        reoonStatusEl.style.color = 'var(--ok)';
+        reoonStatusEl.textContent = 'Reoon API key validated and saved.';
+      } catch (err) {
+        reoonStatusEl.style.color = 'var(--err)';
+        reoonStatusEl.textContent = `Save key failed: ${err.message}`;
+      }
+    });
+
+    testReoonBtn?.addEventListener('click', async () => {
+      try {
+        const apiKey = (reoonApiKeyEl.value || '').trim();
+        if (!apiKey) {
+          throw new Error('Missing Reoon API key');
+        }
+
+        reoonStatusEl.textContent = 'Testing Reoon API...';
+        const data = await localScraperApi('/api/local-scraper/reoon/test', 'POST', {
+          apiKey,
+          email: 'test@gmail.com',
+          mode: 'power',
+          timeoutMs: 15000
+        });
+
+        const status = data?.verification?.status || data?.verification?.category || 'ok';
+        reoonStatusEl.textContent = `Reoon test ok (${status})`;
+        pushApiTestResult(`Reoon API OK (${status})`);
+      } catch (err) {
+        reoonStatusEl.textContent = `Reoon test failed: ${err.message}`;
+        pushApiTestResult(`Reoon API FAILED: ${err.message}`);
+      }
+    });
+
+    saveGeminiApiKeyBtn?.addEventListener('click', async () => {
+      try {
+        const key = String(geminiApiKeyEl.value || '').trim();
+        if (!key) {
+          geminiKeywordStatusEl.style.color = 'var(--err)';
+          geminiKeywordStatusEl.textContent = '❌ Missing Gemini API key. Paste key before saving.';
+          return;
+        }
+        geminiKeywordStatusEl.style.color = 'var(--muted)';
+        geminiKeywordStatusEl.textContent = 'Validating Gemini key...';
+        await localScraperApi('/api/local-scraper/gemini/validate', 'POST', { apiKey: key });
+
+        const current = await localScraperApi('/api/local-scraper/config');
+        const config = current.config || {};
+        config.search = {
+          ...(config.search || {}),
+          geminiApiKey: key
+        };
+        await localScraperApi('/api/local-scraper/config', 'POST', config);
+        lastSavedApiKeys.gemini = key;
+        refreshApiSaveButtons();
+        geminiKeywordStatusEl.style.color = 'var(--ok)';
+        geminiKeywordStatusEl.textContent = 'Gemini API key validated and saved.';
+      } catch (err) {
+        geminiKeywordStatusEl.style.color = 'var(--err)';
+        geminiKeywordStatusEl.textContent = `Save key failed: ${err.message}`;
+      }
+    });
+
+    const applyResearchResult = (generated = [], rows = [], sourceMode = 'local') => {
+      const normalizedGenerated = normalizeGeneratedKeywords(generated);
+      const existing = lineSplit(nicheKeywordsEl.value);
+      const merged = Array.from(new Set([...existing, ...normalizedGenerated].map((v) => String(v || '').trim()).filter(Boolean)));
+      nicheKeywordsEl.value = merged.join('\n');
+
+      if (rows.length && kcZipInputEl) {
+        kcZipInputEl.value = rows.map((r) => {
+          const k = String(r.keyword || '').trim();
+          const z = String(r.zip || '').trim();
+          return z ? `${k} | ${z}` : k;
+        }).filter(Boolean).join('\n');
+        parseKcZipBtn?.click();
+      }
+
+      geminiKeywordStatusEl.style.color = 'var(--ok)';
+      const via = sourceMode === 'google-api' ? 'Google API' : (sourceMode === 'gemini-url' ? 'Gemini URL Parse' : 'No Google API');
+      geminiKeywordStatusEl.textContent = `Generated ${Number(normalizedGenerated.length || 0)} niche keywords · ${via}.`;
+      pushApiTestResult(`Keyword generation source: ${via}`);
+    };
+
+    generateNicheKeywordsBtn?.addEventListener('click', async () => {
+      try {
+        const mainKeywords = lineSplit(keywordsEl.value);
+        const locationHints = lineSplit(addressesEl.value);
+        if (!mainKeywords.length) {
+          throw new Error('Enter at least one main keyword first');
+        }
+
+        geminiKeywordStatusEl.style.color = 'var(--muted)';
+        geminiKeywordStatusEl.textContent = 'Processing prompt...';
+        generateNicheKeywordsBtn.disabled = true;
+
+        let generated = [];
+        let rows = [];
+        let sourceMode = 'local';
+        const apiKey = String(geminiApiKeyEl?.value || '').trim();
+        const promptText = String(keywordsEl.value || '').trim();
+
+        if (apiKey) {
+          const research = await localScraperApi('/api/local-scraper/gemini/research', 'POST', {
+            apiKey,
+            prompt: promptText
+          });
+          generated = Array.isArray(research.keywords) ? research.keywords : [];
+          rows = Array.isArray(research.postalRows) ? research.postalRows : [];
+          sourceMode = 'google-api';
+        } else {
+          const data = await localScraperApi('/api/local-scraper/keywords/expand', 'POST', {
+            apiKey: '',
+            mainKeywords,
+            locationHints,
+            maxKeywords: 80
+          });
+          generated = Array.isArray(data.keywords) ? data.keywords : [];
+          sourceMode = String(data.mode || 'local');
+        }
+
+        applyResearchResult(generated, rows, sourceMode);
+      } catch (err) {
+        geminiKeywordStatusEl.style.color = 'var(--err)';
+        geminiKeywordStatusEl.textContent = `Keyword generation failed: ${err.message}`;
+      } finally {
+        generateNicheKeywordsBtn.disabled = false;
+      }
+    });
+
+    fetchGeminiUrlBtn?.addEventListener('click', async () => {
+      try {
+        const chatUrl = String(geminiChatUrlEl?.value || '').trim();
+        const pastedText = [
+          String(kcZipKeywordInputEl?.value || '').trim(),
+          String(kcZipZipInputEl?.value || '').trim()
+        ].filter(Boolean).join('\n');
+        if (!chatUrl && !pastedText) throw new Error('Provide Gemini chat URL, or paste Gemini response in parser box.');
+
+        geminiKeywordStatusEl.style.color = 'var(--muted)';
+        geminiKeywordStatusEl.textContent = 'Fetching Gemini URL...';
+        fetchGeminiUrlBtn.disabled = true;
+
+        const data = await localScraperApi('/api/local-scraper/gemini/url-parse', 'POST', { chatUrl, pastedText });
+        const generated = Array.isArray(data.keywords) ? data.keywords : [];
+        const rows = Array.isArray(data.postalRows) ? data.postalRows : [];
+        applyResearchResult(generated, rows, 'gemini-url');
+      } catch (err) {
+        geminiKeywordStatusEl.style.color = 'var(--err)';
+        geminiKeywordStatusEl.textContent = `Gemini URL parse failed: ${err.message}`;
+      } finally {
+        fetchGeminiUrlBtn.disabled = false;
+      }
+    });
+
+
+    lsTabSniperBtn?.addEventListener('click', () => setLocalScraperTab('sniper'));
+    lsTabResultsBtn?.addEventListener('click', () => setLocalScraperTab('results'));
+    lsTabStatsBtn?.addEventListener('click', () => setLocalScraperTab('stats'));
+
+    startLocalScraperBtn?.addEventListener('click', async () => {
+      try {
+        await saveLocalScraperConfig();
+        await localScraperApi('/api/local-scraper/start', 'POST');
+        localScraperSaveStatusEl.textContent = `Run started (${new Date().toLocaleTimeString()})`;
+        await refreshLocalScraperStatus();
+      } catch (err) {
+        localScraperSaveStatusEl.textContent = `Start failed: ${err.message}`;
+      }
+    });
+
+    pauseLocalScraperBtn?.addEventListener('click', async () => {
+      try {
+        await localScraperApi('/api/local-scraper/pause', 'POST');
+        await refreshLocalScraperStatus();
+      } catch (err) {
+        localScraperSaveStatusEl.textContent = `Pause failed: ${err.message}`;
+      }
+    });
+
+    resumeLocalScraperBtn?.addEventListener('click', async () => {
+      try {
+        await localScraperApi('/api/local-scraper/resume', 'POST');
+        await refreshLocalScraperStatus();
+      } catch (err) {
+        localScraperSaveStatusEl.textContent = `Resume failed: ${err.message}`;
+      }
+    });
+
+    stopLocalScraperBtn?.addEventListener('click', async () => {
+      try {
+        await localScraperApi('/api/local-scraper/stop', 'POST');
+        await refreshLocalScraperStatus();
+      } catch (err) {
+        localScraperSaveStatusEl.textContent = `Stop failed: ${err.message}`;
+      }
+    });
+
+    refreshLocalScraperBtn?.addEventListener('click', async () => {
+      try {
+        await refreshLocalScraperStatus();
+      } catch (err) {
+        localScraperSaveStatusEl.textContent = `Refresh failed: ${err.message}`;
+      }
+    });
+
+
+    refreshSkillsBtn?.addEventListener('click', async () => {
+      try {
+        await refreshSkillsList();
+      } catch (err) {
+        skillsStatusEl.textContent = `Skills refresh failed: ${err.message}`;
+      }
+    });
+
+    function compactMeter(value, max, labelLeft, labelRight) {
+      const p = pct(value, max);
+      return `
+        <div class="rowHead"><span>${labelLeft}</span><span>${labelRight}</span></div>
+        <div class="meter"><div class="${fillClass(p)}" style="width:${p}%"></div></div>
+      `;
+    }
+
+    const domWriteCache = new WeakMap();
+    function setHtmlIfChanged(el, html) {
+      if (!el) return;
+      const next = String(html ?? '');
+      if (domWriteCache.get(el) === next) return;
+      domWriteCache.set(el, next);
+      el.innerHTML = next;
+    }
+
+    function setTextIfChanged(el, text) {
+      if (!el) return;
+      const next = String(text ?? '');
+      if (domWriteCache.get(el) === next) return;
+      domWriteCache.set(el, next);
+      el.textContent = next;
+    }
+
+    let gmnResetTargetAtMs = null;
+    let gmnDailyHistoryRows = [];
+
+    function renderGmnResetCountdown() {
+      const el = document.getElementById('gmnResetCountdown');
+      if (!el) return;
+      if (!Number.isFinite(gmnResetTargetAtMs)) {
+        setTextIfChanged(el, 'Resets in n/a');
+        return;
+      }
+
+      const remainingMs = Math.max(0, gmnResetTargetAtMs - Date.now());
+      const totalMinutes = Math.floor(remainingMs / 60000);
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = totalMinutes % 60;
+      setTextIfChanged(el, `Resets in ${hours}h ${minutes}m`);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+    }
+
+    function aggregateUsageWindow(days) {
+      const rows = Array.isArray(gmnDailyHistoryRows) ? gmnDailyHistoryRows.slice(0, days) : [];
+      let requests = 0;
+      let cost = 0;
+      let tokens = 0;
+      for (const row of rows) {
+        requests += Number(row.requests || 0);
+        cost += Number(row.cost || 0);
+        tokens += Number(row.tokens || 0);
+      }
+      return {
+        days,
+        availableDays: rows.length,
+        requests,
+        cost,
+        tokens
+      };
+    }
+
+    function renderGmnUsageSummaryModal() {
+      if (!gmnUsageSummaryRowsEl) return;
+      const availableDays = Array.isArray(gmnDailyHistoryRows) ? gmnDailyHistoryRows.length : 0;
+      const windows = [3, 7, 14, 30]
+        .map((days) => ({ days, agg: aggregateUsageWindow(days) }))
+        .filter((item) => item.days <= 3 || availableDays >= item.days);
+
+      if (!windows.length) {
+        setHtmlIfChanged(gmnUsageSummaryRowsEl, '<div class="mono">No usage history yet.</div>');
+        return;
+      }
+
+      const rowsHtml = windows.map(({ days, agg }) => {
+        const label = days === 14 ? '2 Weeks' : (days === 30 ? '1 Month' : `${days} Days`);
+        const isPartial = agg.availableDays < days;
+        const coverage = isPartial ? `(${agg.availableDays}d data)` : '(full)';
+        const vals = `Req ${Number(agg.requests || 0).toLocaleString()} · Cost ${money(agg.cost || 0)} · Tok ${Number(agg.tokens || 0).toLocaleString()}`;
+        return `<div class="usageRow ${isPartial ? 'muted' : ''}"><div class="usageLabel">${escapeHtml(label)} ${escapeHtml(coverage)}</div><div class="usageVals">${escapeHtml(vals)}</div></div>`;
+      }).join('');
+      setHtmlIfChanged(gmnUsageSummaryRowsEl, rowsHtml);
+    }
+
+    function openGmnUsageModal() {
+      if (!gmnUsageModalEl) return;
+      renderGmnUsageSummaryModal();
+      gmnUsageModalEl.hidden = false;
+    }
+
+    function closeGmnUsageModal() {
+      if (!gmnUsageModalEl) return;
+      gmnUsageModalEl.hidden = true;
+    }
+
+    function openCc580TopupModal() {
+      if (!cc580TopupModalEl || !cc580TopupCodeEl) return;
+      cc580TopupModalEl.hidden = false;
+      cc580TopupStatusEl.textContent = '';
+      cc580TopupStatusEl.style.color = 'var(--muted)';
+      setTimeout(() => cc580TopupCodeEl.focus(), 20);
+    }
+
+    function closeCc580TopupModal() {
+      if (!cc580TopupModalEl) return;
+      cc580TopupModalEl.hidden = true;
+    }
+
+    async function submitCc580TopupCode() {
+      if (!cc580TopupCodeEl || !cc580TopupSubmitBtn || !cc580TopupStatusEl) return;
+      const code = String(cc580TopupCodeEl.value || '').trim();
+      if (!code) {
+        cc580TopupStatusEl.textContent = 'Please enter the redemption code.';
+        cc580TopupStatusEl.style.color = 'var(--warn)';
+        return;
+      }
+
+      cc580TopupSubmitBtn.disabled = true;
+      cc580TopupStatusEl.textContent = 'Submitting top-up code...';
+      cc580TopupStatusEl.style.color = 'var(--muted)';
+
+      try {
+        const res = await fetch('/api/cc580/topup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code })
+        });
+
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || payload.ok === false) {
+          cc580TopupStatusEl.textContent = payload.error || payload.message || `Top-up failed (${res.status}).`;
+          cc580TopupStatusEl.style.color = 'var(--err)';
+          return;
+        }
+
+        cc580TopupCodeEl.value = '';
+        cc580TopupStatusEl.textContent = payload.message || 'Top-up code redeemed successfully.';
+        cc580TopupStatusEl.style.color = 'var(--ok)';
+        fetchSnapshot();
+      } catch (err) {
+        cc580TopupStatusEl.textContent = `Top-up request failed: ${err.message}`;
+        cc580TopupStatusEl.style.color = 'var(--err)';
+      } finally {
+        cc580TopupSubmitBtn.disabled = false;
+      }
+    }
+
+    function openGmnRedeemModal() {
+      if (!gmnRedeemModalEl || !gmnRedeemCodeEl) return;
+      gmnRedeemModalEl.hidden = false;
+      gmnRedeemStatusEl.textContent = '';
+      gmnRedeemStatusEl.style.color = 'var(--muted)';
+      setTimeout(() => gmnRedeemCodeEl.focus(), 20);
+    }
+
+    function closeGmnRedeemModal() {
+      if (!gmnRedeemModalEl) return;
+      gmnRedeemModalEl.hidden = true;
+    }
+
+    async function submitGmnRedeemCode() {
+      if (!gmnRedeemCodeEl || !gmnRedeemSubmitBtn || !gmnRedeemStatusEl) return;
+      const code = String(gmnRedeemCodeEl.value || '').trim();
+      if (!code) {
+        gmnRedeemStatusEl.textContent = 'Please enter the GMN redemption code.';
+        gmnRedeemStatusEl.style.color = 'var(--warn)';
+        return;
+      }
+
+      gmnRedeemSubmitBtn.disabled = true;
+      gmnRedeemStatusEl.textContent = 'Submitting code to GMN...';
+      gmnRedeemStatusEl.style.color = 'var(--muted)';
+
+      try {
+        const res = await fetch('/api/gmn/redeem', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code })
+        });
+
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || payload.ok === false) {
+          gmnRedeemStatusEl.textContent = payload.error || payload.message || `GMN redeem failed (${res.status}).`;
+          gmnRedeemStatusEl.style.color = 'var(--err)';
+          return;
+        }
+
+        gmnRedeemCodeEl.value = '';
+        gmnRedeemStatusEl.textContent = payload.message || 'GMN redemption submitted successfully.';
+        gmnRedeemStatusEl.style.color = 'var(--ok)';
+        fetchSnapshot();
+      } catch (err) {
+        gmnRedeemStatusEl.textContent = `GMN redeem request failed: ${err.message}`;
+        gmnRedeemStatusEl.style.color = 'var(--err)';
+      } finally {
+        gmnRedeemSubmitBtn.disabled = false;
+      }
+    }
+
+    document.addEventListener('click', (event) => {
+      const openBtn = event.target.closest('[data-action="open-cc580-topup"]');
+      if (openBtn) {
+        openCc580TopupModal();
+        return;
+      }
+
+      const openGmnBtn = event.target.closest('[data-action="open-gmn-redeem"]');
+      if (openGmnBtn) {
+        openGmnRedeemModal();
+        return;
+      }
+
+      const openUsageBtn = event.target.closest('[data-action="open-gmn-usage"]');
+      if (openUsageBtn) {
+        openGmnUsageModal();
+        return;
+      }
+
+      const copyKeyChip = event.target.closest('[data-copy-key]');
+      if (copyKeyChip) {
+        const fullKey = String(copyKeyChip.getAttribute('data-copy-key') || '').trim();
+        if (fullKey) {
+          navigator.clipboard?.writeText(fullKey).then(() => {
+            const prev = copyKeyChip.textContent;
+            copyKeyChip.textContent = 'key: copied ✅';
+            setTimeout(() => { copyKeyChip.textContent = prev; }, 1200);
+          }).catch(() => {});
+        }
+        return;
+      }
+
+      if (event.target === cc580TopupModalEl) {
+        closeCc580TopupModal();
+      }
+      if (event.target === gmnRedeemModalEl) {
+        closeGmnRedeemModal();
+      }
+      if (event.target === gmnUsageModalEl) {
+        closeGmnUsageModal();
+      }
+    });
+
+    cc580TopupSubmitBtn?.addEventListener('click', submitCc580TopupCode);
+    cc580TopupCloseBtn?.addEventListener('click', closeCc580TopupModal);
+    gmnRedeemSubmitBtn?.addEventListener('click', submitGmnRedeemCode);
+    gmnRedeemCloseBtn?.addEventListener('click', closeGmnRedeemModal);
+    gmnUsageCloseBtn?.addEventListener('click', closeGmnUsageModal);
+
+    const topupFieldKeydown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        submitCc580TopupCode();
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeCc580TopupModal();
+      }
+    };
+    cc580TopupCodeEl?.addEventListener('keydown', topupFieldKeydown);
+
+    const gmnRedeemKeydown = (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        submitGmnRedeemCode();
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        closeGmnRedeemModal();
+      }
+    };
+    gmnRedeemCodeEl?.addEventListener('keydown', gmnRedeemKeydown);
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && cc580TopupModalEl && !cc580TopupModalEl.hidden) {
+        closeCc580TopupModal();
+      }
+      if (event.key === 'Escape' && gmnRedeemModalEl && !gmnRedeemModalEl.hidden) {
+        closeGmnRedeemModal();
+      }
+      if (event.key === 'Escape' && gmnUsageModalEl && !gmnUsageModalEl.hidden) {
+        closeGmnUsageModal();
+      }
+    });
+
+    function render(snapshot) {
+      const sessions = snapshot.sessions || [];
+      const platform = snapshot.platform || {};
+      const modelAnalytics = snapshot.modelAnalytics || {};
+      const external = snapshot.external || {};
+      const events = snapshot.events || [];
+
+      const running = sessions.filter(s => s.status === 'running').length;
+      const errored = sessions.filter(s => (s.errors || []).length > 0).length;
+      const totalUsed = platform.totalUsed || 0;
+      const totalQuota = platform.totalQuota || 1;
+      const totalUsd = Number(platform.totalUsd || 0);
+      const budgetUsd = Number(platform.budgetUsd || 0);
+
+      const parseNum = (v) => {
+        const n = Number(v);
+        return Number.isFinite(n) ? n : 0;
+      };
+
+      const dist = Array.isArray(modelAnalytics.distribution) ? modelAnalytics.distribution : [];
+      const claudeRows = dist.filter(d => /claude/i.test(String(d.model || '')));
+      const codexRows = dist.filter(d => /codex/i.test(String(d.model || '')));
+
+      const claudeTokens = claudeRows.reduce((sum, d) => sum + parseNum(d.tokens), 0);
+      const claudeUsd = claudeRows.reduce((sum, d) => sum + parseNum(d.usd), 0);
+
+      const gmnDashCore = external.gmn?.dashboard || {};
+      const codexTokens = codexRows.reduce((sum, d) => sum + parseNum(d.tokens), 0) + parseNum(gmnDashCore.todayTokens);
+      const codexUsd = codexRows.reduce((sum, d) => sum + parseNum(d.usd), 0) + parseNum(gmnDashCore.todayCost);
+
+      const combinedTokens = Math.round((claudeTokens + codexTokens) || totalUsed);
+      const combinedUsd = (claudeUsd + codexUsd) || totalUsd;
+      const quotaLeft = Math.max(0, totalQuota - combinedTokens);
+      const budgetLeft = Math.max(0, budgetUsd - combinedUsd);
+
+      const kpis = [
+        { k: 'Sessions', v: `${running} running · ${errored} issues`, m: compactMeter(running, Math.max(1, sessions.length), 'running', `${sessions.length} total`) },
+        { k: 'Combined Tokens', v: `${combinedTokens.toLocaleString()}`, m: compactMeter(combinedTokens, totalQuota, `left ${quotaLeft.toLocaleString()}`, `${pct(combinedTokens, totalQuota)}%`) },
+        { k: 'Combined Cost', v: `${money(combinedUsd)}`, m: compactMeter(combinedUsd, budgetUsd || 1, `left ${money(budgetLeft)}`, `${pct(combinedUsd, budgetUsd || 1)}%`) },
+        { k: 'Codex', v: `${Math.round(codexTokens).toLocaleString()} tok`, m: compactMeter(codexTokens, Math.max(1, combinedTokens), `cost ${money(codexUsd)}`, `${pct(codexTokens, Math.max(1, combinedTokens))}% share`) }
+      ];
+
+      const kpisHtml = kpis.map(i => `
+        <div class="metric">
+          <div class="k">${i.k}</div>
+          <div class="v">${i.v}</div>
+          ${i.m}
+        </div>
+      `).join('');
+      setHtmlIfChanged(kpisEl, kpisHtml);
+
+      const issueList = sessions
+        .flatMap(s => (s.errors || []).map(e => `${s.id}: ${e}`))
+        .slice(0, 3);
+      setTextIfChanged(issuesLineEl, issueList.length ? `Issues: ${issueList.join(' | ')}` : 'Issues: none');
+
+      const claude = external.claude || {};
+      const syncOk = claude.connected === true;
+      const claudeSyncHtml = `
+        <span class="chip ${syncOk ? 'ok' : 'err'}">status: ${syncOk ? 'connected' : 'not connected'}</span>
+        <span class="chip" data-copy-key="${escapeHtml(claude.activeKeyRaw || '')}" title="Click to copy full key">key: ${escapeHtml(claude.activeKeyMasked || 'n/a')}</span>
+        <span class="chip">expires: ${escapeHtml(claude.keyExpiresAt ? new Date(claude.keyExpiresAt).toLocaleString() : 'unlimited / n.a.')}</span>
+        <span class="chip">hours left: ${escapeHtml(claude.keyHoursLeft ?? 'n/a')}</span>
+        <span class="chip ${claude.rotationStatus === 'error' ? 'err' : ''}">rotation: ${escapeHtml(claude.rotationStatus || 'idle')}</span>
+        <span class="chip">last rotation: ${escapeHtml(claude.lastRotation ? new Date(claude.lastRotation).toLocaleTimeString() : 'n/a')}</span>
+      `;
+      setHtmlIfChanged(claudeSyncRowEl, claudeSyncHtml);
+      setTextIfChanged(claudeSyncTimeEl, claude.lastSync ? `· last sync ${new Date(claude.lastSync).toLocaleTimeString()}` : '');
+
+      const cc580 = external.cc580 || {};
+      const gmn = external.gmn || {};
+      const self = cc580.self || {};
+      const usage = cc580.usage || {};
+      const stat = cc580.stat || {};
+      const statusData = cc580.status || {};
+
+      const num = (...vals) => {
+        for (const v of vals) {
+          const n = Number(v);
+          if (!Number.isNaN(n) && v !== null && v !== undefined && v !== '') return n;
+        }
+        return null;
+      };
+
+      const quotaPerUnit = num(statusData.quota_per_unit) || 500000;
+      const showCurrency = !!statusData.display_in_currency;
+      const rawSymbol = String(statusData.custom_currency_symbol || '').trim();
+      const safeSymbol = /^[\$€£¥₩₹₽₫₴₦₱₺A-Za-z]{1,3}$/.test(rawSymbol) ? rawSymbol : '$';
+      const fmtMoney = (q) => `${safeSymbol}${(q / quotaPerUnit).toFixed(2)}`;
+
+      const balanceQuota = num(self.quota, self.remain_quota, self.remainQuota);
+      const consumedQuota = num(self.used_quota, self.consumed_quota, self.usedQuota);
+
+      const usageRows = Array.isArray(usage) ? usage : [];
+      const usageRequestCount = usageRows.reduce((s, r) => s + (Number(r.count || 0) || 0), 0);
+      const usageTokensTotal = usageRows.reduce((s, r) => s + (Number(r.token_used || 0) || 0), 0);
+      const usageQuotaTotal = usageRows.reduce((s, r) => s + (Number(r.quota || 0) || 0), 0);
+
+      const requestCount = num(usageRequestCount, self.request_count, stat.request_count, stat.count, stat.requests);
+      const statisticsCount = num(stat.statistics_count, stat.stat_count, usageRows.length);
+      let rpm = num(stat.rpm, stat.avg_rpm, self.avg_rpm, usage.avg_rpm);
+      let tpm = num(stat.tpm, stat.avg_tpm, self.avg_tpm, usage.avg_tpm);
+
+      // Derive RPM/TPM from /api/data/self 24h window when stat endpoint returns placeholders.
+      if ((rpm === 0 && tpm === 0) || (rpm === null && tpm === null)) {
+        if (usageRequestCount > 0 || usageTokensTotal > 0) {
+          rpm = Number((usageRequestCount / 1440).toFixed(3));
+          tpm = Number((usageTokensTotal / 1440).toFixed(3));
+        } else {
+          rpm = null;
+          tpm = null;
+        }
+      }
+
+      const balanceDisplay = balanceQuota !== null ? (showCurrency ? fmtMoney(balanceQuota) : balanceQuota.toLocaleString()) : 'n/a';
+      const consumptionDisplay = consumedQuota !== null ? (showCurrency ? fmtMoney(consumedQuota) : consumedQuota.toLocaleString()) : 'n/a';
+      const statVolumeDisplay = usageQuotaTotal > 0
+        ? (showCurrency ? fmtMoney(usageQuotaTotal) : usageQuotaTotal.toLocaleString())
+        : consumptionDisplay;
+      const statTokenDisplay = usageTokensTotal > 0
+        ? usageTokensTotal.toLocaleString()
+        : (consumedQuota !== null ? consumedQuota.toLocaleString() : 'n/a');
+
+      const ccPanels = [
+        {
+          title: 'Account data',
+          rows: [
+            { icon: '⚙', iconClass: 'balance', label: 'Current balance', value: balanceDisplay, action: 'open-cc580-topup', actionText: 'Top Up' },
+            { icon: '📊', iconClass: 'history', label: 'Historical consumption', value: consumptionDisplay }
+          ]
+        },
+        {
+          title: 'Use statistics',
+          rows: [
+            { icon: '➤', iconClass: 'req', label: 'Number of requests', value: requestCount !== null ? requestCount.toLocaleString() : 'n/a' },
+            { icon: '📈', iconClass: 'stats', label: 'Number of statistics', value: statisticsCount !== null ? statisticsCount.toLocaleString() : 'n/a' }
+          ]
+        },
+        {
+          title: 'Resource consumption',
+          rows: [
+            { icon: '◉', iconClass: 'volume', label: 'Statistical volume', value: statVolumeDisplay },
+            { icon: 'T', iconClass: 'tokens', label: 'Statistical tokens', value: statTokenDisplay }
+          ]
+        },
+        {
+          title: 'Performance indicators',
+          rows: [
+            { icon: '⏱', iconClass: 'rpm', label: 'Average RPM', value: rpm !== null ? `${rpm}` : 'n/a' },
+            { icon: 'Ag', iconClass: 'tpm', label: 'Average TPM', value: tpm !== null ? `${tpm}` : 'n/a' }
+          ]
+        }
+      ];
+
+      const cc580CardsHtml = ccPanels.map(panel => `
+        <div class="ccPanel">
+          <div class="ccTitle">${escapeHtml(panel.title)}</div>
+          <div class="ccRows">
+            ${panel.rows.map(row => `
+              <div class="ccRow">
+                <span class="ccIcon ${escapeHtml(row.iconClass)}">${escapeHtml(row.icon)}</span>
+                <div class="ccRowMain">
+                  <div>
+                    <div class="ccLabel">${escapeHtml(row.label)}</div>
+                    <div class="ccValue">${escapeHtml(row.value)}</div>
+                  </div>
+                  ${row.action ? `<button class="topupInlineBtn" data-action="${escapeHtml(row.action)}" type="button">${escapeHtml(row.actionText || 'Top Up')}</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+      setHtmlIfChanged(cc580CardsEl, cc580CardsHtml);
+      setTextIfChanged(cc580SyncTimeEl, cc580.lastSync ? `· last sync ${new Date(cc580.lastSync).toLocaleTimeString()}` : '');
+      setTextIfChanged(cc580ErrorEl, cc580.lastError ? `error: ${cc580.lastError}` : '');
+
+      const gmnDash = gmn.dashboard || {};
+
+      const compactNum = (value) => {
+        const n = Number(value);
+        if (!Number.isFinite(n)) return 'n/a';
+        if (Math.abs(n) >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(1)}B`;
+        if (Math.abs(n) >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
+        if (Math.abs(n) >= 1_000) return `${(n / 1_000).toFixed(1)}K`;
+        return `${n}`;
+      };
+
+      const gmnStats = gmn.statsRaw || {};
+      const gmnModelName = gmn.modelsRaw?.models?.[0]?.model || gmn.sampleModels?.[0] || gmn.codexModels?.[0] || 'gmn-codex';
+      const todayInput = num(gmnStats.today_input_tokens);
+      const todayOutput = num(gmnStats.today_output_tokens);
+      const totalInput = num(gmnStats.total_input_tokens);
+      const totalOutput = num(gmnStats.total_output_tokens);
+      const todayCostNum = num(gmnDash.todayCost);
+      const dailyMaxUsd = num(gmnDash.dailyMaxUsd) ?? 90;
+      const dailyRemainingUsd = num(gmnDash.dailyRemainingUsd);
+      const dailyUsedPct = num(gmnDash.dailyUsedPct);
+      const nextResetAtMs = gmnDash.nextResetAt ? new Date(gmnDash.nextResetAt).getTime() : NaN;
+      gmnResetTargetAtMs = Number.isFinite(nextResetAtMs) ? nextResetAtMs : null;
+      const avgResponseSec = gmnDash.avgResponseMs !== null && gmnDash.avgResponseMs !== undefined
+        ? (Number(gmnDash.avgResponseMs) / 1000)
+        : null;
+      const subExpiryText = gmnDash.subscriptionExpiresAt
+        ? new Date(gmnDash.subscriptionExpiresAt).toLocaleDateString()
+        : 'n/a';
+      const subDaysLeft = Number(gmnDash.subscriptionDaysLeft);
+      const subDaysText = Number.isFinite(subDaysLeft) ? `${subDaysLeft}d left` : 'n/a';
+      const tavily = external.tavily || {};
+      const tavilyPct = Number.isFinite(Number(tavily.creditsLeftPct)) ? Math.max(0, Math.min(100, Number(tavily.creditsLeftPct))) : null;
+      const tavilyUsed = Number.isFinite(Number(tavily.creditsUsed)) ? Number(tavily.creditsUsed) : null;
+      const tavilyLimit = Number.isFinite(Number(tavily.creditsLimit)) ? Number(tavily.creditsLimit) : null;
+      const tavilyUsageText = (tavilyUsed !== null && tavilyLimit !== null && tavilyLimit > 0)
+        ? `${Math.max(0, tavilyLimit - tavilyUsed).toLocaleString()} / ${tavilyLimit.toLocaleString()} credits left`
+        : null;
+
+      const gmnCards = [
+        { icon: '🤖', iconClass: 'perf', k: 'Codex Model', v: gmnModelName, sub: 'Served by GMN', action: 'open-gmn-redeem', actionText: 'Top Up' },
+        { icon: '💵', iconClass: 'balance', k: 'Daily Remaining', v: dailyRemainingUsd !== null ? money(dailyRemainingUsd) : 'n/a', sub: dailyUsedPct !== null ? `${dailyUsedPct}% used of $${dailyMaxUsd.toFixed(0)}` : `Daily max $${dailyMaxUsd.toFixed(0)}`, progressPct: dailyUsedPct !== null ? Math.max(0, Math.min(100, dailyUsedPct)) : null },
+        { icon: '🔑', iconClass: 'keys', k: 'API Keys', v: gmnDash.activeKeys ?? 'n/a', sub: `${gmnDash.activeKeys ?? 'n/a'} Active` },
+        { icon: '📶', iconClass: 'req', k: 'Today Requests', v: gmnDash.todayRequests ?? 'n/a', sub: `Total: ${gmnDash.todayRequests ?? 'n/a'}` },
+        { icon: '💜', iconClass: 'cost', k: 'Today Cost', v: todayCostNum !== null ? money(todayCostNum) : 'n/a', sub: `Cap: $${dailyMaxUsd.toFixed(0)} · Exp: ${subExpiryText} (${subDaysText})` },
+        { icon: '🔎', iconClass: 'perf', k: 'Tavily', v: tavilyPct !== null ? `${tavilyPct}%` : 'n/a', sub: tavily.lastError ? `error: ${tavily.lastError}` : (tavilyUsageText || (tavilyPct !== null ? `${tavilyPct}% remaining` : 'connect Tavily API')) },
+        { icon: '📦', iconClass: 'tok', k: 'Today Tokens', v: compactNum(gmnDash.todayTokens), sub: `Input: ${compactNum(todayInput)} / Output: ${compactNum(todayOutput)}` },
+        { icon: '🧮', iconClass: 'total', k: 'Total Tokens', v: compactNum(gmnDash.totalTokens), sub: `Input: ${compactNum(totalInput)} / Output: ${compactNum(totalOutput)}` },
+        { icon: '⚡', iconClass: 'perf', k: 'Performance', v: `${gmnDash.rpm ?? 'n/a'} RPM`, sub: `${gmnDash.tpm ?? 'n/a'} TPM` },
+        { icon: '🕒', iconClass: 'resp', k: 'Avg Response', v: avgResponseSec !== null ? `${avgResponseSec.toFixed(2)}s` : 'n/a', sub: 'Average time' }
+      ];
+
+      const gmnCardsHtml = gmnCards.map(c => `
+        <div class="gmnStat">
+          <div class="gmnHead">
+            <span class="gmnIcon ${escapeHtml(c.iconClass)}">${escapeHtml(c.icon)}</span>
+            <div>
+              <div class="gmnLabel">${escapeHtml(c.k)}</div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:2px;">
+                <div class="gmnValue" style="margin-top:0;">${escapeHtml(c.v)}</div>
+                ${c.action ? `<button class="topupInlineBtn" data-action="${escapeHtml(c.action)}" type="button" style="padding:5px 12px;">${escapeHtml(c.actionText || 'Top Up')}</button>` : ''}
+              </div>
+              <div class="gmnSub">${escapeHtml(c.sub)}</div>
+              ${c.progressPct !== null && c.progressPct !== undefined ? `
+                <div class="meter"><div class="${fillClass(c.progressPct)}" style="width:${c.progressPct}%"></div></div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+      setHtmlIfChanged(gmnCardsEl, gmnCardsHtml);
+
+      const dailyHistory = Array.isArray(gmnDash.dailyHistory) ? gmnDash.dailyHistory : [];
+      gmnDailyHistoryRows = dailyHistory.map((row) => ({
+        requests: Number(row?.requests || 0),
+        cost: Number(row?.cost || 0),
+        tokens: Number(row?.tokens || 0),
+        date: row?.date || null
+      }));
+
+      const gmnHistoryHtml = `
+        <div class="gmnHistoryHead">
+          <button class="usageChipBtn" type="button" data-action="open-gmn-usage">Usage totals</button>
+          <span id="gmnResetCountdown">Resets in n/a</span>
+        </div>
+      `;
+      setHtmlIfChanged(gmnUsageHistoryEl, gmnHistoryHtml);
+      renderGmnResetCountdown();
+
+      setTextIfChanged(gmnSyncTimeEl, gmn.lastSync ? `· last sync ${new Date(gmn.lastSync).toLocaleTimeString()}` : '');
+      setTextIfChanged(gmnErrorEl, gmn.lastError
+        ? `error: ${gmn.lastError}`
+        : '');
+
+
+      const modelDist = modelAnalytics.distribution || [];
+      const gmnCostForModel = num(gmnDash.todayCost);
+      const gmnTokensForModel = num(gmnDash.todayTokens);
+      const hasGmnModelMetrics = [gmnCostForModel, gmnTokensForModel]
+        .some(v => v !== null && v !== undefined && Number.isFinite(Number(v)));
+
+      const gmnModelRows = hasGmnModelMetrics
+        ? [{
+            model: `${gmnModelName} (GMN)`,
+            isGmnSynthetic: true,
+            usd: gmnCostForModel ?? 0,
+            budgetUsd: null,
+            budgetLeft: null,
+            tokens: gmnTokensForModel ?? 0,
+            tokenQuota: null,
+            tokenLeft: null,
+            tokenUsedPct: null,
+            budgetUsedPct: null,
+            expiresAt: null,
+            daysLeft: null,
+            hoursLeft: null
+          }]
+        : [];
+
+      const combinedDist = [...gmnModelRows, ...modelDist];
+      const maxUsd = Math.max(...combinedDist.map(d => Number(d.usd || 0)), 0.001);
+      const modelRowsHtml = combinedDist.map(d => {
+        const isGmn = !!d.isGmnSynthetic;
+        const exp = d.expiresAt && !String(d.expiresAt).startsWith('1969') ? `${d.daysLeft}d (${d.hoursLeft}h)` : 'unlimited / n.a.';
+        const costPct = d.budgetUsedPct ?? Math.max(4, Math.round((Number(d.usd || 0) / maxUsd) * 100));
+        const tokenPct = d.tokenUsedPct ?? 0;
+        return `
+          <div class="mrow">
+            <div>
+              <div>${isGmn ? '🧭 ' : ''}${escapeHtml(d.model)}</div>
+              <div class="mono">cost ${money(d.usd)} / ${d.budgetUsd ? money(d.budgetUsd) : 'n/a'} · left ${d.budgetUsd ? money(d.budgetLeft) : 'n/a'}</div>
+              <div class="meter"><div class="${fillClass(costPct)}" style="width:${Math.max(4, costPct)}%"></div></div>
+              <div class="mono" style="margin-top:4px">tokens ${(d.tokens || 0).toLocaleString()} / ${d.tokenQuota ? d.tokenQuota.toLocaleString() : 'n/a'} · left ${d.tokenQuota ? (d.tokenLeft || 0).toLocaleString() : 'n/a'}</div>
+              <div class="meter"><div class="${fillClass(tokenPct)}" style="width:${Math.max(2, tokenPct)}%"></div></div>
+            </div>
+            <div>${money(d.usd)}</div>
+            <div class="mono">${(d.tokens || 0).toLocaleString()} tok</div>
+            <div class="mono">exp ${exp}</div>
+          </div>
+        `;
+      }).join('') || '<div class="mono">No model data</div>';
+      setHtmlIfChanged(modelRowsEl, modelRowsHtml);
+
+      const hasGmnMetrics = [gmnDash.todayTokens, gmnDash.todayCost, gmnDash.todayRequests]
+        .some(v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v)));
+
+      const gmnSessionRow = hasGmnMetrics
+        ? [{
+            id: 'subagent-gmn-04',
+            status: gmn.connected ? 'running' : 'idle',
+            model: `gmn (${gmnModelName})`,
+            task: 'GMN dashboard mirror telemetry',
+            latestPrompt: 'Aggregating live today usage stats from GMN',
+            currentAction: gmn.connected ? 'syncing' : 'waiting',
+            tools: ['gmn api', 'stats', 'keys'],
+            token: {
+              total: Number(gmnDash.todayTokens || 0),
+              quota: 1,
+              usd: Number(gmnDash.todayCost || 0)
+            },
+            errors: gmn.lastError ? [gmn.lastError] : []
+          }]
+        : [];
+
+      const combinedSessions = [...gmnSessionRow, ...sessions];
+
+      const sessionRowsHtml = combinedSessions.map(s => {
+        const up = pct(s.token?.total || 0, s.token?.quota || 1);
+        return `
+          <tr>
+            <td>
+              <div><strong>${escapeHtml(s.id || '-')}</strong></div>
+              <span class="pill ${s.status === 'running' ? 'running' : 'idle'}">${escapeHtml(s.status || 'idle')}</span>
+              <div class="mono">${escapeHtml(s.model || '-')}</div>
+            </td>
+            <td>
+              <div>${escapeHtml(s.task || '-')}</div>
+              <div class="mono">${escapeHtml(s.latestPrompt || '-')}</div>
+              ${(s.errors && s.errors[0]) ? `<div class="pill error" style="margin-top:4px">${escapeHtml(s.errors[0])}</div>` : ''}
+            </td>
+            <td>${escapeHtml(s.currentAction || '-')}</td>
+            <td>${escapeHtml((s.tools || []).join(', '))}</td>
+            <td>
+              <div>${(s.token?.total || 0).toLocaleString()} · ${money(s.token?.usd || 0)}</div>
+              <div class="meter"><div class="${fillClass(up)}" style="width:${up}%"></div></div>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="5" class="mono">No sessions yet</td></tr>';
+      setHtmlIfChanged(sessionRowsEl, sessionRowsHtml);
+
+      const gmnSessionChips = [
+        { label: 'GMN Agent', value: gmn.connected ? 'connected' : (gmn.configured ? 'disconnected' : 'not configured'), cls: gmn.connected ? 'ok' : (gmn.configured ? 'err' : '') },
+        { label: 'Today Req', value: gmnDash.todayRequests ?? 'n/a' },
+        { label: 'Today Cost', value: gmnDash.todayCost !== null && gmnDash.todayCost !== undefined ? money(gmnDash.todayCost) : 'n/a' },
+        { label: 'Today Tokens', value: gmnDash.todayTokens !== null && gmnDash.todayTokens !== undefined ? Number(gmnDash.todayTokens).toLocaleString() : 'n/a' },
+        { label: 'RPM/TPM', value: `${gmnDash.rpm ?? 'n/a'} / ${gmnDash.tpm ?? 'n/a'}` },
+        { label: 'Active Keys', value: gmnDash.activeKeys ?? 'n/a' },
+        { label: 'Last Sync', value: gmn.lastSync ? new Date(gmn.lastSync).toLocaleTimeString() : 'n/a' }
+      ];
+      if (gmn.lastError) gmnSessionChips.push({ label: 'Error', value: gmn.lastError, cls: 'err' });
+      const gmnSessionDetailsHtml = gmnSessionChips
+        .map(c => `<span class="chip ${c.cls || ''}">${escapeHtml(c.label)}: ${escapeHtml(c.value)}</span>`)
+        .join('');
+      setHtmlIfChanged(gmnSessionDetailsEl, gmnSessionDetailsHtml);
+
+      const eventsHtml = events.slice(0, 10).map(e => `
+        <div class="event">
+          <div><strong>${escapeHtml(String(e.type || '').toUpperCase())}</strong> · ${escapeHtml(e.text || '')}</div>
+          <div class="et">${escapeHtml(e.ts ? new Date(e.ts).toLocaleTimeString() : '')}</div>
+        </div>
+      `).join('') || '<div class="mono">No events</div>';
+      setHtmlIfChanged(eventsEl, eventsHtml);
+
+      const activeTasks = combinedSessions.filter(s => String(s.status || '').toLowerCase() === 'running');
+      const queuedTasks = combinedSessions.filter(s => {
+        const st = String(s.status || '').toLowerCase();
+        const action = String(s.currentAction || '').toLowerCase();
+        return st !== 'running' || action.includes('wait') || action.includes('queue') || action.includes('pending');
+      });
+      const taskDisplayLimit = 8;
+      const gatewayOk = lastHealthMeta.gatewayOk === true;
+      const gatewayHealth = lastHealthMeta.health || 'UNKNOWN';
+      const summarizeHumanTask = (s) => {
+        const task = String(s.task || '').toLowerCase();
+        const action = String(s.currentAction || '').toLowerCase();
+        const prompt = String(s.latestPrompt || '').toLowerCase();
+
+        if (task.includes('ui') || task.includes('dashboard') || prompt.includes('website') || prompt.includes('ui')) {
+          return action.includes('edit') ? 'Editing website UI updates' : 'Working on website UI updates';
+        }
+        if (task.includes('etl') || prompt.includes('pipeline')) {
+          return action.includes('test') ? 'Testing ETL pipeline fixes' : 'Hardening ETL pipeline flow';
+        }
+        if (task.includes('parser') || prompt.includes('parse') || prompt.includes('schema')) {
+          return 'Tuning parser logic and validation';
+        }
+        if (action.includes('sync')) {
+          return 'Syncing live stats and health data';
+        }
+        if (action.includes('wait') || action.includes('pending') || action.includes('queue')) {
+          return 'Waiting for next execution slot';
+        }
+        if (action.includes('edit')) return 'Applying code updates';
+        if (action.includes('test')) return 'Running verification checks';
+        return task ? `Working on ${String(s.task).trim()}` : 'Processing current task';
+      };
+
+      const formatTaskLine = (s) => {
+        const label = escapeHtml(s.task || '-');
+        const human = escapeHtml(summarizeHumanTask(s));
+        const action = escapeHtml(s.currentAction || '-');
+        const meta = [s.id || '-', s.model || '-'].filter(Boolean).map(escapeHtml).join(' · ');
+        return `
+          <div><strong>${label}</strong></div>
+          <div class="mono" style="margin-top:2px">${human}</div>
+          <div class="mono" style="margin-top:2px">${meta}</div>
+          <div class="mono" style="margin-top:2px">Now: ${action}</div>
+        `;
+      };
+      const taskQueueHtml = `
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
+          <div class="mono">A:${activeTasks.length} · Q:${queuedTasks.length}</div>
+          <div id="claudeStatusLine">
+            ${gatewayOk
+              ? `<span class="pill running">Gateway: ${escapeHtml(gatewayHealth)}</span>`
+              : `<span class="pill error">Gateway: ${escapeHtml(gatewayHealth)}</span>`}
+          </div>
+        </div>
+        <div style="display:grid; gap:6px;">
+          ${activeTasks.slice(0, taskDisplayLimit).map(s => `<div class="event"><div><strong>DOING</strong> · ${formatTaskLine(s)}</div></div>`).join('') || '<div class="mono">No active tasks</div>'}
+          ${queuedTasks.slice(0, taskDisplayLimit).map(s => `<div class="event"><div><strong>QUEUED</strong> · ${formatTaskLine(s)}</div></div>`).join('') || '<div class="mono">No queued tasks</div>'}
+        </div>
+      `;
+      setHtmlIfChanged(overviewTasksEl, taskQueueHtml);
+
+      setTextIfChanged(alertCountEl, `${(platform.alerts || []).length} alerts`);
+      if (liveStampEl) liveStampEl.textContent = `updated ${new Date().toLocaleTimeString()}`;
+    }
+
+    let snapshotFetchInFlight = false;
+    let lastSnapshotAt = 0;
+    let sseConnected = false;
+    let sseRetryMs = 2000;
+    let es = null;
+
+    async function fetchSnapshot() {
+      if (snapshotFetchInFlight) return;
+      snapshotFetchInFlight = true;
+      try {
+        const res = await fetch('/api/stream-snapshot', { cache: 'no-store' });
+        if (res.ok) {
+          render(await res.json());
+          lastSnapshotAt = Date.now();
+        }
+      } catch {} finally {
+        snapshotFetchInFlight = false;
+      }
+    }
+
+    function connectStream() {
+      if (es) {
+        es.close();
+        es = null;
+      }
+
+      es = new EventSource('/api/stream');
+      es.addEventListener('open', () => {
+        sseConnected = true;
+        sseRetryMs = 2000;
+      });
+      es.addEventListener('snapshot', (ev) => {
+        try {
+          render(JSON.parse(ev.data));
+          lastSnapshotAt = Date.now();
+        } catch {}
+      });
+      es.onerror = () => {
+        sseConnected = false;
+        if (es) {
+          es.close();
+          es = null;
+        }
+        setTimeout(connectStream, sseRetryMs);
+        sseRetryMs = Math.min(15000, sseRetryMs + 1500);
+      };
+    }
+
+    refreshHealthMeta().catch(() => {});
+    setInterval(() => {
+      refreshHealthMeta().catch(() => {});
+    }, 60000);
+
+    initTabFromState();
+    restoreKcZipInput();
+
+    connectStream();
+    fetchSnapshot();
+
+    setInterval(() => {
+      if (!sseConnected && Date.now() - lastSnapshotAt > 5000) {
+        fetchSnapshot();
+      }
+    }, 4000);
+
+    setInterval(() => {
+      if (localScraperViewEl.style.display !== 'none') {
+        refreshLocalScraperStatus().catch(() => {});
+      }
+    }, 4000);
+
+    setInterval(() => {
+      renderGmnResetCountdown();
+    }, 1000);
+  </script>
+</body>
+</html>

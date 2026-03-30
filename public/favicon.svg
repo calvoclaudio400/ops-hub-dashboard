@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Ops Hub">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0B1220"/>
+      <stop offset="100%" stop-color="#172554"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="core" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#93C5FD"/>
+      <stop offset="100%" stop-color="#67E8F9"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#0EA5E9" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <rect x="16" y="16" width="224" height="224" rx="52" fill="url(#bg)"/>
+
+  <g filter="url(#shadow)">
+    <circle cx="128" cy="128" r="72" fill="none" stroke="url(#ring)" stroke-width="18" opacity="0.95"/>
+    <path d="M128 68c33 0 60 27 60 60" fill="none" stroke="#CFFAFE" stroke-width="10" stroke-linecap="round" opacity="0.85"/>
+    <circle cx="128" cy="128" r="24" fill="url(#core)"/>
+  </g>
+
+  <path d="M84 184h88" stroke="#67E8F9" stroke-width="10" stroke-linecap="round" opacity="0.9"/>
+</svg>
