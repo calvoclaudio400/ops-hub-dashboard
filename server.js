@@ -13,39 +13,30 @@ const execFileAsync = promisify(execFile);
 
 const app = express();
 const PORT = process.env.PORT || 4312;
-
-const OPENCLAW_ROOT_DIR_CANDIDATES = [
+const OPENCLAW_ROOT_CANDIDATES = [
   process.env.OPENCLAW_ROOT_DIR,
   path.join(process.env.APPDATA || "", "npm", "node_modules", "openclaw"),
-  path.join(process.env.NPM_CONFIG_PREFIX || "", "node_modules", "openclaw"),
-  "C:/npm-global/node_modules/openclaw"
+  "C:\\npm-global\\node_modules\\openclaw",
+  path.join(process.cwd(), "node_modules", "openclaw")
 ].filter(Boolean);
 
-function resolveFirstExistingOpenclawRoot() {
-  for (const candidate of OPENCLAW_ROOT_DIR_CANDIDATES) {
-    try {
-      if (!candidate) continue;
-      const pkg = path.join(candidate, "package.json");
-      if (fs.existsSync(pkg)) return candidate;
-    } catch {}
+const OPENCLAW_ROOT_DIR = OPENCLAW_ROOT_CANDIDATES.find((dir) => {
+  try {
+    return fs.existsSync(path.join(dir, "package.json"));
+  } catch {
+    return false;
   }
-  return OPENCLAW_ROOT_DIR_CANDIDATES[0] || path.join(process.env.APPDATA || "", "npm", "node_modules", "openclaw");
-}
+}) || OPENCLAW_ROOT_CANDIDATES[0];
 
-const OPENCLAW_ROOT_DIR = resolveFirstExistingOpenclawRoot();
 const OPENCLAW_SKILLS_DIR = process.env.OPENCLAW_SKILLS_DIR || path.join(OPENCLAW_ROOT_DIR, "skills");
 const OPENCLAW_PACKAGE_JSON = path.join(OPENCLAW_ROOT_DIR, "package.json");
-
-function readPackageVersionSafe(pkgPath) {
-  try {
-    const raw = fs.readFileSync(pkgPath, "utf8");
-    const json = JSON.parse(raw);
-    if (json?.version) return String(json.version);
-  } catch {}
-  return "";
-}
-
-let OPENCLAW_VERSION = readPackageVersionSafe(OPENCLAW_PACKAGE_JSON) || "unknown";
+const OPENCODE_TRIAL_CONFIG_PATH = path.join(__dirname, "OPENCODE_TRIAL.json");
+let OPENCLAW_VERSION = "unknown";
+try {
+  const raw = fs.readFileSync(OPENCLAW_PACKAGE_JSON, "utf8");
+  const json = JSON.parse(raw);
+  if (json?.version) OPENCLAW_VERSION = String(json.version);
+} catch {}
 
 const OPENCLAW_GATEWAY_URL = process.env.OPENCLAW_GATEWAY_URL || "http://127.0.0.1:18789";
 let openclawHealthCache = {
@@ -60,49 +51,20 @@ let openclawHealthCache = {
   }
 };
 
-function getOpenclawExecCandidates() {
-  return [
-    process.env.OPENCLAW_BIN,
-    "openclaw",
-    "openclaw.cmd",
-    path.join(process.env.APPDATA || "", "npm", "openclaw.cmd"),
-    path.join(process.env.NPM_CONFIG_PREFIX || "", "openclaw.cmd")
-  ].filter(Boolean);
-}
-
-async function runOpenclawCli(args, opts = {}) {
-  const execCandidates = getOpenclawExecCandidates();
-  let lastErr = null;
-
-  for (const bin of execCandidates) {
-    try {
-      return await execFileAsync(bin, args, {
-        timeout: opts.timeout || 12000,
-        windowsHide: true,
-        maxBuffer: opts.maxBuffer || 512 * 1024
-      });
-    } catch (err) {
-      lastErr = err;
-    }
-  }
-
-  throw lastErr || new Error("openclaw_cli_unavailable");
-}
-
 async function readOpenclawVersionCli() {
-  for (const bin of getOpenclawExecCandidates()) {
-    try {
-      const { stdout } = await execFileAsync(bin, ["--version"], {
-        timeout: 6000,
-        windowsHide: true,
-        maxBuffer: 128 * 1024
-      });
-      const text = String(stdout || "").trim();
-      const semverLike = text.match(/(\d+\.\d+\.\d+)/);
-      if (semverLike?.[1]) return semverLike[1];
+  const attempts = [
+    () => execFileAsync("openclaw", ["--version"], { timeout: 6000, windowsHide: true, maxBuffer: 128 * 1024 }),
+    () => execFileAsync("cmd", ["/c", "openclaw --version"], { timeout: 6000, windowsHide: true, maxBuffer: 128 * 1024 }),
+    () => execFileAsync("cmd", ["/c", "\"C:\\npm-global\\openclaw.cmd\" --version"], { timeout: 6000, windowsHide: true, maxBuffer: 128 * 1024 }),
+    () => execFileAsync("cmd", ["/c", "\"C:\\npm-global\\node_modules\\openclaw\\bin\\openclaw.js\" --version"], { timeout: 6000, windowsHide: true, maxBuffer: 128 * 1024 })
+  ];
 
-      const openclawPrefixed = text.match(/OpenClaw\s+([^\s]+)/i);
-      if (openclawPrefixed?.[1]) return openclawPrefixed[1];
+  for (const run of attempts) {
+    try {
+      const { stdout, stderr } = await run();
+      const text = String(stdout || stderr || "").trim();
+      const match = text.match(/(\d+\.\d+\.\d+)/);
+      if (match) return match[1];
     } catch {}
   }
 
@@ -131,8 +93,9 @@ async function readOpenclawGatewayHealth() {
 
 async function readOpenclawUpdateStatus() {
   try {
-    const { stdout } = await runOpenclawCli(["status"], {
+    const { stdout } = await execFileAsync("openclaw", ["status"], {
       timeout: 12000,
+      windowsHide: true,
       maxBuffer: 512 * 1024
     });
     const text = String(stdout || "");
@@ -215,18 +178,7 @@ app.use(helmet({
   hsts: false
 }));
 app.use(express.json({ limit: "256kb" }));
-app.get("/favicon.ico", (_req, res) => {
-  res.sendFile(path.join(__dirname, "public", "favicon.svg"));
-});
-app.use(express.static(path.join(__dirname, "public"), {
-  etag: false,
-  lastModified: false,
-  setHeaders: (res) => {
-    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
-    res.setHeader("Pragma", "no-cache");
-    res.setHeader("Expires", "0");
-  }
-}));
+app.use(express.static(path.join(__dirname, "public")));
 
 const CLAUDE_SYNC_ENABLED = process.env.CLAUDE_SYNC_ENABLED === "1";
 const CC580_BASE_URL = process.env.CC580_BASE_URL || "https://cc.580ai.net";
@@ -280,17 +232,39 @@ const GMN_RESET_TIMEZONE = process.env.GMN_RESET_TIMEZONE || "Asia/Shanghai";
 const TAVILY_API_KEY = process.env.TAVILY_API_KEY || "";
 const TAVILY_BASE_URL = process.env.TAVILY_BASE_URL || "https://api.tavily.com";
 const TAVILY_SYNC_INTERVAL_MS = Number(process.env.TAVILY_SYNC_INTERVAL_MS || 60000);
-const optionalNum = (value) => {
-  const raw = value === undefined || value === null ? "" : String(value).trim();
-  if (!raw) return NaN;
-  const n = Number(raw);
-  return Number.isFinite(n) ? n : NaN;
-};
-const TAVILY_CREDITS_LEFT_PCT = optionalNum(process.env.TAVILY_CREDITS_LEFT_PCT);
-const TAVILY_CREDITS_LEFT = optionalNum(process.env.TAVILY_CREDITS_LEFT);
-const TAVILY_CREDITS_TOTAL = optionalNum(process.env.TAVILY_CREDITS_TOTAL);
-const TAVILY_CREDITS_USED = optionalNum(process.env.TAVILY_CREDITS_USED);
-const TAVILY_RESET_DAY = optionalNum(process.env.TAVILY_RESET_DAY);
+const TAVILY_CREDITS_LEFT_PCT = Number(process.env.TAVILY_CREDITS_LEFT_PCT || "");
+const TAVILY_CREDITS_LEFT = Number(process.env.TAVILY_CREDITS_LEFT || "");
+const TAVILY_CREDITS_TOTAL = Number(process.env.TAVILY_CREDITS_TOTAL || "");
+
+const OPENCODE_ENABLED = process.env.OPENCODE_ENABLED !== "0";
+const OPENCODE_SYNC_INTERVAL_MS = Number(process.env.OPENCODE_SYNC_INTERVAL_MS || 60000);
+const OPENCODE_BIN = process.env.OPENCODE_BIN || "opencode";
+
+function readOpenCodeTrialConfig() {
+  try {
+    const raw = fs.readFileSync(OPENCODE_TRIAL_CONFIG_PATH, "utf8");
+    const json = JSON.parse(raw);
+    return {
+      enabled: json?.enabled !== false,
+      mode: String(json?.mode || "trial-safe"),
+      applyTo: Array.isArray(json?.applyTo) ? json.applyTo.map((x) => String(x)) : ["coding-tasks-only"],
+      fallback: String(json?.fallback || "gmn-codex"),
+      maxParallelTasks: Number(json?.maxParallelTasks || 1),
+      notes: String(json?.notes || "")
+    };
+  } catch {
+    return {
+      enabled: true,
+      mode: "trial-safe",
+      applyTo: ["coding-tasks-only"],
+      fallback: "gmn-codex",
+      maxParallelTasks: 1,
+      notes: "OpenCode safe trial mode"
+    };
+  }
+}
+
+let openCodeTrialConfig = readOpenCodeTrialConfig();
 
 const CC580_ROTATION_ENABLED = process.env.CC580_ROTATION_ENABLED === "1";
 const CC580_ROTATE_THRESHOLD_HOURS = Number(process.env.CC580_ROTATE_THRESHOLD_HOURS || 24);
@@ -496,8 +470,16 @@ const state = {
           : null),
       creditsUsed: null,
       creditsLimit: null,
-      resetDay: Number.isFinite(TAVILY_RESET_DAY) ? Math.max(1, Math.min(31, Math.floor(TAVILY_RESET_DAY))) : null,
       lastSync: new Date().toISOString(),
+      lastError: null
+    },
+    opencode: {
+      enabled: OPENCODE_ENABLED,
+      configured: false,
+      connected: false,
+      version: null,
+      trial: openCodeTrialConfig,
+      lastSync: null,
       lastError: null
     }
   },
@@ -1489,16 +1471,8 @@ async function fetchTavilyDetails() {
       ? Math.max(0, Math.min(100, Math.round((TAVILY_CREDITS_LEFT / TAVILY_CREDITS_TOTAL) * 100)))
       : null);
 
-  const fallbackLimit = Number.isFinite(TAVILY_CREDITS_TOTAL) && TAVILY_CREDITS_TOTAL > 0 ? TAVILY_CREDITS_TOTAL : null;
-  const fallbackLeft = Number.isFinite(TAVILY_CREDITS_LEFT) && TAVILY_CREDITS_LEFT >= 0 ? TAVILY_CREDITS_LEFT : null;
-  const fallbackUsed = Number.isFinite(TAVILY_CREDITS_USED) && TAVILY_CREDITS_USED >= 0
-    ? TAVILY_CREDITS_USED
-    : (fallbackLimit !== null && fallbackLeft !== null ? Math.max(0, fallbackLimit - fallbackLeft) : null);
-
   if (!TAVILY_API_KEY) {
-    state.external.tavily.configured = fallbackPct !== null || fallbackLimit !== null;
-    state.external.tavily.creditsUsed = fallbackUsed;
-    state.external.tavily.creditsLimit = fallbackLimit;
+    state.external.tavily.configured = fallbackPct !== null;
     state.external.tavily.creditsLeftPct = fallbackPct;
     state.external.tavily.lastSync = new Date().toISOString();
     state.external.tavily.lastError = fallbackPct === null ? "tavily_api_key_missing" : null;
@@ -1521,18 +1495,9 @@ async function fetchTavilyDetails() {
       if (!res.ok) throw new Error(`http_${res.status}`);
       const json = await res.json().catch(() => ({}));
       const data = json?.data || json || {};
-      const used = toNum(pickPath(data, [
-        "credits_used", "used_credits", "usage.credits_used", "usage.used",
-        "key.usage", "account.plan_usage"
-      ]));
-      const limit = toNum(pickPath(data, [
-        "credits_limit", "total_credits", "plan.credits_limit", "usage.limit",
-        "key.limit", "account.plan_limit"
-      ]));
-      const remaining = toNum(pickPath(data, [
-        "credits_remaining", "remaining_credits", "usage.remaining",
-        "account.plan_remaining"
-      ]));
+      const used = toNum(pickPath(data, ["credits_used", "used_credits", "usage.credits_used", "usage.used"]));
+      const limit = toNum(pickPath(data, ["credits_limit", "total_credits", "plan.credits_limit", "usage.limit"]));
+      const remaining = toNum(pickPath(data, ["credits_remaining", "remaining_credits", "usage.remaining"]));
 
       let pct = null;
       if (remaining !== null && limit && limit > 0) pct = Math.round((remaining / limit) * 100);
@@ -1552,11 +1517,65 @@ async function fetchTavilyDetails() {
   }
 
   state.external.tavily.configured = true;
-  state.external.tavily.creditsUsed = fallbackUsed;
-  state.external.tavily.creditsLimit = fallbackLimit;
   state.external.tavily.creditsLeftPct = fallbackPct;
   state.external.tavily.lastSync = new Date().toISOString();
   state.external.tavily.lastError = String(lastErr?.message || "tavily_usage_fetch_failed");
+}
+
+async function fetchOpenCodeDetails() {
+  try {
+    openCodeTrialConfig = readOpenCodeTrialConfig();
+    if (!state.external.opencode) state.external.opencode = {};
+    state.external.opencode.trial = openCodeTrialConfig;
+    state.external.opencode.lastSync = new Date().toISOString();
+
+    if (!OPENCODE_ENABLED) {
+      state.external.opencode.enabled = false;
+      state.external.opencode.configured = false;
+      state.external.opencode.connected = false;
+      state.external.opencode.lastError = "opencode_disabled";
+      return;
+    }
+
+    const attempts = [
+      ["cmd", ["/c", "\"C:\\npm-global\\opencode.cmd\" --version"]],
+      ["cmd", ["/c", `\"${OPENCODE_BIN}\" --version`]],
+      ["cmd", ["/c", "opencode --version"]],
+      ["powershell", ["-NoProfile", "-Command", "& 'C:/npm-global/opencode.cmd' --version"]]
+    ];
+
+    for (const [cmd, args] of attempts) {
+      try {
+        const out = await execFileAsync(cmd, args, {
+          timeout: 8000,
+          windowsHide: true,
+          maxBuffer: 128 * 1024
+        });
+        const text = String(out.stdout || out.stderr || "").trim();
+        const m = text.match(/(\d+\.\d+\.\d+|v\d+\.\d+\.\d+)/i);
+        state.external.opencode.enabled = true;
+        state.external.opencode.configured = true;
+        state.external.opencode.connected = true;
+        state.external.opencode.version = m ? m[1] : (text || "detected");
+        state.external.opencode.lastError = null;
+        return;
+      } catch {}
+    }
+
+    state.external.opencode.enabled = true;
+    state.external.opencode.configured = false;
+    state.external.opencode.connected = false;
+    state.external.opencode.version = null;
+    state.external.opencode.lastError = "opencode_not_found";
+  } catch (err) {
+    if (!state.external.opencode) state.external.opencode = {};
+    state.external.opencode.enabled = OPENCODE_ENABLED;
+    state.external.opencode.configured = false;
+    state.external.opencode.connected = false;
+    state.external.opencode.version = null;
+    state.external.opencode.lastSync = new Date().toISOString();
+    state.external.opencode.lastError = String(err?.message || "opencode_probe_failed");
+  }
 }
 
 function mutateState() {
@@ -1593,9 +1612,11 @@ setInterval(mutateState, 2400);
 setInterval(syncClaudeFrom580, CC580_SYNC_INTERVAL_MS);
 setInterval(fetchGmnRouterDetails, GMN_SYNC_INTERVAL_MS);
 setInterval(fetchTavilyDetails, TAVILY_SYNC_INTERVAL_MS);
+setInterval(fetchOpenCodeDetails, OPENCODE_SYNC_INTERVAL_MS);
 syncClaudeFrom580();
 fetchGmnRouterDetails();
 fetchTavilyDetails();
+fetchOpenCodeDetails();
 
 app.post("/api/cc580/topup", async (req, res) => {
   const rateCheck = checkTopupRateLimit(req);
@@ -2358,8 +2379,9 @@ function getPublicSnapshotData(limitEvents = 20) {
 
 app.post("/api/openclaw/gateway/restart", async (_req, res) => {
   try {
-    const out = await runOpenclawCli(["gateway", "restart"], {
+    const out = await execFileAsync("openclaw", ["gateway", "restart"], {
       timeout: 120000,
+      windowsHide: true,
       maxBuffer: 1024 * 1024
     });
     return res.json({ ok: true, stdout: String(out.stdout || ""), stderr: String(out.stderr || "") });

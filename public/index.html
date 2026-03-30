@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ops Hub</title>
-  <meta name="theme-color" content="#0B1220" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="shortcut icon" type="image/svg+xml" href="/favicon.svg" />
   <style>
     :root {
       --bg: #ffffff;
@@ -869,8 +866,9 @@
       <div id="dashboardView" class="dashboardStack">
       <section class="topBar card">
         <div class="topBadges">
-          <div class="topBadge"><span class="topBadgeDot"></span><span id="openclawVersionBadge">Version -</span></div>
+          <div class="topBadge"><span class="topBadgeDot"></span><span id="openclawVersionBadge">OpenClaw -</span></div>
           <div class="topBadge"><span class="topBadgeDot"></span><span id="openclawHealthBadge">Health -</span></div>
+          <div class="topBadge"><span class="topBadgeDot"></span><span id="overviewUiVersionBadge">Overview Build -</span></div>
           <div class="topBadge" id="openclawUpdateBadgeWrap" style="display:none; cursor:pointer;" title="Open OpenClaw dashboard"><span class="topBadgeDot"></span><span id="openclawUpdateBadge">Update -</span></div>
         </div>
         <div class="themeGroup themeSwitch">
@@ -885,6 +883,8 @@
         <div style="font-weight:600; margin-bottom:8px;">Codex Metrics</div>
         <div class="metrics" id="kpis"></div>
         <div class="mono" id="issuesLine" style="margin-top:8px"></div>
+        <div class="mono" id="opencodeLine" style="margin-top:6px; cursor:pointer; text-decoration:underline; text-decoration-style:dotted;">OpenCode: loading…</div>
+        <div class="mono" id="opencodeDiag" style="margin-top:4px; display:none;"></div>
       </section>
 
       <section class="card">
@@ -941,7 +941,10 @@
       <div id="localScraperView" style="display:none;">
         <section class="card" style="margin-bottom:12px;">
           <div class="lsTop">
-            <div style="font-weight:600;">Local Scraper Settings</div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div style="font-weight:600;">Local Scraper Settings</div>
+              <span class="mono" id="localScraperUiVersionBadge">Local Scraper UI -</span>
+            </div>
             <div class="mono" id="localScraperSaveStatus">Ready.</div>
           </div>
           <div id="localScraperRunState" class="lsStatusLine"></div>
@@ -960,6 +963,7 @@
             <div class="lsSummaryCard"><div class="k">Avg Duration</div><div id="lsSummaryDuration" class="v">--</div></div>
           </div>
         </section>
+
 
         <div class="ls-tabbar">
           <button id="lsTabSniper" class="ls-tabbtn active">Sniper</button>
@@ -1017,24 +1021,6 @@
           </article>
         </section>
 
-        <div id="safePresetModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.42); z-index:50; align-items:center; justify-content:center; padding:16px;">
-          <div style="width:min(460px, 96vw); background:var(--panel); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow); padding:12px;">
-            <div style="font-weight:600; margin-bottom:8px;">Safe Browser Preset</div>
-            <div class="mono" style="margin-bottom:8px;">Adjust values, then Apply. Use Reset Defaults to restore recommended values.</div>
-            <div class="ls-grid-2" style="margin-bottom:10px;">
-              <label class="mono" style="display:grid; gap:4px;"><span>Threads</span><input id="safePresetThreads" type="number" min="1" max="20" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:8px; padding:8px;" /></label>
-              <label class="mono" style="display:grid; gap:4px;"><span>Max Listings</span><input id="safePresetMaxListings" type="number" min="1" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:8px; padding:8px;" /></label>
-              <label class="mono" style="display:grid; gap:4px;"><span>Gap (sec)</span><input id="safePresetGapSec" type="number" min="0" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:8px; padding:8px;" /></label>
-              <label class="mono" style="display:grid; gap:4px;"><span>Retry Delay (ms)</span><input id="safePresetRetryDelay" type="number" min="0" style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:8px; padding:8px;" /></label>
-            </div>
-            <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
-              <button id="safePresetResetBtn" class="themeBtn" style="padding:7px 10px;">Reset Defaults</button>
-              <button id="safePresetCancelBtn" class="themeBtn" style="padding:7px 10px;">Cancel</button>
-              <button id="safePresetApplyBtn" class="themeBtn" style="padding:7px 10px;">Apply</button>
-            </div>
-          </div>
-        </div>
-
         <div id="localScraperHiddenFields" style="display:none;" aria-hidden="true" hidden>
           <textarea id="keywords"></textarea>
           <textarea id="addresses"></textarea>
@@ -1048,15 +1034,16 @@
         </div>
 
         <section class="card ls-pane ls-pane-sniper" style="margin-top:8px;">
-          <div style="font-weight:600; margin-bottom:8px;">Keyword/City/ZIP Parser</div>
+          <div style="font-weight:600; margin-bottom:8px;">Keyword/ZIP Parser</div>
           <div style="display:grid; grid-template-columns: 1fr 1fr; gap:8px; align-items:start;">
             <div>
               <textarea id="kcZipInput" placeholder="Paste keywords and ZIPs (one per line). Example: plumber | 10001" style="width:100%; min-height:90px; border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;"></textarea>
               <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
                 <button id="parseKcZipBtn" class="themeBtn" style="padding:8px 10px;">Parse</button>
-                <button id="saveKcZipInputBtn" class="themeBtn" style="padding:8px 10px;">Save Input</button>
                 <button id="selectAllKcZipBtn" class="themeBtn" style="padding:8px 10px;">Select All</button>
-                <button id="applySelectedKcZipBtn" class="themeBtn" style="padding:8px 10px;">Apply Selected</button>
+                <select id="kcZipKeywordFilter" style="min-width:180px; border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:7px 10px; font-size:.82rem;">
+                  <option value="">All keywords</option>
+                </select>
                 <span class="mono" id="kcZipStatus">No parsed rows yet.</span>
               </div>
             </div>
@@ -1126,31 +1113,14 @@
             </div>
             <div class="mono" style="margin-bottom:8px;">Hover any field to see what it controls.</div>
             <div class="ls-request-grid">
-              <label class="mono" style="display:grid; gap:4px;">
-                <span style="font-size:.72rem;">Timeout (ms) — per request limit</span>
-                <input id="timeoutMs" type="number" min="1000" placeholder="Timeout (ms)" title="Max time to wait for one request before failing it." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
-              </label>
-              <label class="mono" style="display:grid; gap:4px;">
-                <span style="font-size:.72rem;">Attempts — retry count</span>
-                <input id="maxAttempts" type="number" min="1" placeholder="Attempts" title="How many retries per job before marking failed." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
-              </label>
-              <label class="mono" style="display:grid; gap:4px;">
-                <span style="font-size:.72rem;">Threads — parallel jobs</span>
-                <input id="maxThreads" type="number" min="1" placeholder="Threads" title="How many jobs run in parallel. 1 is safest." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
-              </label>
-              <label class="mono" style="display:grid; gap:4px;">
-                <span style="font-size:.72rem;">Max listings — cap per job</span>
-                <input id="maxListings" type="number" min="0" placeholder="Max listings" title="Limit listings to extract per job (0 = no limit)." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
-              </label>
-              <label class="mono" style="display:grid; gap:4px;">
-                <span style="font-size:.72rem;">Retry delay (ms) — wait before retry</span>
-                <input id="retryDelayMs" type="number" min="0" placeholder="Retry delay (ms)" title="Wait time before retrying failed request." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
-              </label>
-              <label class="mono" style="display:grid; gap:4px;">
-                <span style="font-size:.72rem;">Gap (sec) — pause between jobs</span>
-                <input id="waitTimeSec" type="number" min="0" placeholder="Gap (sec)" title="Pause between jobs to reduce detection risk." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
-              </label>
+              <label class="mono" style="display:grid; gap:4px;"><span style="font-size:.72rem;">Timeout (ms) — per request limit</span><input id="timeoutMs" type="number" min="1000" placeholder="Timeout (ms)" title="Max time to wait for one request before failing it." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" /></label>
+              <label class="mono" style="display:grid; gap:4px;"><span style="font-size:.72rem;">Attempts — retry count</span><input id="maxAttempts" type="number" min="1" placeholder="Attempts" title="How many retries per job before marking failed." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" /></label>
+              <label class="mono" style="display:grid; gap:4px;"><span style="font-size:.72rem;">Threads — parallel jobs</span><input id="maxThreads" type="number" min="1" placeholder="Threads" title="How many jobs run in parallel. 1 is safest." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" /></label>
+              <label class="mono" style="display:grid; gap:4px;"><span style="font-size:.72rem;">Max listings — cap per job</span><input id="maxListings" type="number" min="0" placeholder="Max listings" title="Limit listings to extract per job (0 = no limit)." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" /></label>
+              <label class="mono" style="display:grid; gap:4px;"><span style="font-size:.72rem;">Retry delay (ms) — wait before retry</span><input id="retryDelayMs" type="number" min="0" placeholder="Retry delay (ms)" title="Wait time before retrying failed request." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" /></label>
+              <label class="mono" style="display:grid; gap:4px;"><span style="font-size:.72rem;">Gap (sec) — pause between jobs</span><input id="waitTimeSec" type="number" min="0" placeholder="Gap (sec)" title="Pause between jobs to reduce detection risk." style="border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" /></label>
             </div>
+            <div id="threadSuggestionHint" class="mono" style="margin-top:6px; opacity:.9;">Thread suggestion appears after proxy test.</div>
             <div style="display:flex; gap:8px; margin-top:8px; align-items:center;">
               <input id="saveDir" type="text" placeholder="Save directory (optional, e.g. C:\\Users\\Administrator\\Desktop\\Local Scraper Output)" style="flex:1; border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;" />
               <button id="saveDirOnlyBtn" class="themeBtn" style="padding:6px 9px; font-size:.74rem; white-space:nowrap;">Save Dir</button>
@@ -1261,6 +1231,27 @@
     </div>
   </div>
 
+  <div id="safePresetModal" class="topupModal" hidden>
+    <div class="topupDialog" role="dialog" aria-modal="true" aria-labelledby="safePresetTitle">
+      <div class="topupDialogHead">
+        <div id="safePresetTitle" class="topupTitle">Safe Browser Preset</div>
+        <button id="safePresetCloseBtn" class="topupCloseBtn" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="mono" style="margin-bottom:8px;">Adjust values, then Apply. Reset Defaults restores recommended values.</div>
+      <div class="ls-grid-2">
+        <label class="mono" style="display:grid; gap:4px;"><span>Threads</span><input id="safePresetThreads" type="number" min="1" max="20" class="topupInput" /></label>
+        <label class="mono" style="display:grid; gap:4px;"><span>Max Listings</span><input id="safePresetMaxListings" type="number" min="1" class="topupInput" /></label>
+        <label class="mono" style="display:grid; gap:4px;"><span>Gap (sec)</span><input id="safePresetGapSec" type="number" min="0" class="topupInput" /></label>
+        <label class="mono" style="display:grid; gap:4px;"><span>Retry Delay (ms)</span><input id="safePresetRetryDelay" type="number" min="0" class="topupInput" /></label>
+      </div>
+      <div class="topupModalActions">
+        <button id="safePresetResetBtn" class="topupBtn ghost" type="button">Reset Defaults</button>
+        <button id="safePresetCancelBtn" class="topupBtn ghost" type="button">Cancel</button>
+        <button id="safePresetApplyBtn" class="topupBtn" type="button">Apply</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const kpisEl = document.getElementById('kpis');
     const modelRowsEl = document.getElementById('modelRows');
@@ -1271,6 +1262,8 @@
     const liveStampEl = document.getElementById('liveStamp');
     const alertCountEl = document.getElementById('alertCount');
     const openclawVersionBadgeEl = document.getElementById('openclawVersionBadge');
+    const overviewUiVersionBadgeEl = document.getElementById('overviewUiVersionBadge');
+    const localScraperUiVersionBadgeEl = document.getElementById('localScraperUiVersionBadge');
     const openclawHealthBadgeEl = document.getElementById('openclawHealthBadge');
     const openclawUpdateBadgeEl = document.getElementById('openclawUpdateBadge');
     const openclawUpdateBadgeWrapEl = document.getElementById('openclawUpdateBadgeWrap');
@@ -1302,6 +1295,8 @@
     const gmnErrorEl = document.getElementById('gmnError');
 
     const issuesLineEl = document.getElementById('issuesLine');
+    const opencodeLineEl = document.getElementById('opencodeLine');
+    const opencodeDiagEl = document.getElementById('opencodeDiag');
     const dashboardViewEl = document.getElementById('dashboardView');
     const localScraperViewEl = document.getElementById('localScraperView');
     const skillsViewEl = document.getElementById('skillsView');
@@ -1341,9 +1336,8 @@
     const addressesEl = document.getElementById('addresses');
     const kcZipInputEl = document.getElementById('kcZipInput');
     const parseKcZipBtn = document.getElementById('parseKcZipBtn');
-    const saveKcZipInputBtn = document.getElementById('saveKcZipInputBtn');
     const selectAllKcZipBtn = document.getElementById('selectAllKcZipBtn');
-    const applySelectedKcZipBtn = document.getElementById('applySelectedKcZipBtn');
+    const kcZipKeywordFilterEl = document.getElementById('kcZipKeywordFilter');
     const kcZipStatusEl = document.getElementById('kcZipStatus');
     const kcZipRowsEl = document.getElementById('kcZipRows');
     const titleSelectorEl = document.getElementById('titleSelector');
@@ -1357,6 +1351,7 @@
     const saveDirEl = document.getElementById('saveDir');
     const saveDirOnlyBtn = document.getElementById('saveDirOnlyBtn');
     const resetRequestDefaultsBtn = document.getElementById('resetRequestDefaultsBtn');
+    const threadSuggestionHintEl = document.getElementById('threadSuggestionHint');
     const reoonEnabledEl = document.getElementById('reoonEnabled');
     const reoonApiKeyEl = document.getElementById('reoonApiKey');
     const toggleReoonApiKeyBtn = document.getElementById('toggleReoonApiKeyBtn');
@@ -1370,6 +1365,7 @@
     const safePresetRetryDelayEl = document.getElementById('safePresetRetryDelay');
     const safePresetResetBtn = document.getElementById('safePresetResetBtn');
     const safePresetCancelBtn = document.getElementById('safePresetCancelBtn');
+    const safePresetCloseBtn = document.getElementById('safePresetCloseBtn');
     const safePresetApplyBtn = document.getElementById('safePresetApplyBtn');
     const saveLocalScraperBtn = document.getElementById('saveLocalScraperBtn');
     const testProxyBtn = document.getElementById('testProxyBtn');
@@ -1412,7 +1408,6 @@
     const money = (n) => `$${Number(n || 0).toFixed(2)}`;
     const pct = (n, max) => max > 0 ? Math.min(100, Math.round((n / max) * 100)) : 0;
     let gatewayRestartBusy = false;
-    let lastHealthMeta = { health: 'UNKNOWN', gatewayOk: false, gatewayLatencyMs: 0 };
 
     async function restartOpenclawGateway() {
       if (gatewayRestartBusy) return;
@@ -1486,6 +1481,11 @@
       window.open('http://127.0.0.1:18789/', '_blank', 'noopener,noreferrer');
     });
 
+    opencodeLineEl?.addEventListener('click', () => {
+      showOpenCodeDiag = !showOpenCodeDiag;
+      if (opencodeDiagEl) opencodeDiagEl.style.display = showOpenCodeDiag ? '' : 'none';
+    });
+
     // Auto mode (default) follows local timezone unless user picks manual light/dark.
     setInterval(() => {
       if (themeMode === 'auto') applyTheme('auto');
@@ -1499,7 +1499,10 @@
 
     const OPS_TAB_KEY = 'opsHubActiveTab';
     const OPS_LOCAL_SCRAPER_TAB_KEY = 'opsHubLocalScraperTab';
-    const OPS_KCZIP_INPUT_KEY = 'opsHubKcZipInput';
+
+    const OPS_HUB_VERSION_OVERVIEW = 'v0.9.12';
+    const OPS_HUB_VERSION_LOCAL_SCRAPER = 'v0.9.9';
+    const OPS_HUB_VERSION_UPDATED_AT = '2026-03-31';
 
     function setTab(tab, opts = {}) {
       const { persist = true } = opts;
@@ -1672,25 +1675,38 @@
     let parsedKcZipRows = [];
     let parsedStandaloneKeywords = [];
     let parsedStandaloneZips = [];
-
-    const restoreKcZipInput = () => {
-      if (!kcZipInputEl) return;
-      const saved = localStorage.getItem(OPS_KCZIP_INPUT_KEY);
-      if (typeof saved === 'string') kcZipInputEl.value = saved;
-    };
-
-    const saveKcZipInput = () => {
-      localStorage.setItem(OPS_KCZIP_INPUT_KEY, String(kcZipInputEl?.value || ''));
-      if (kcZipStatusEl) kcZipStatusEl.textContent = `Input saved (${new Date().toLocaleTimeString()})`;
-    };
-
+    let selectedKcZipKeywordFilter = '';
     const renderKcZipRows = () => {
       if (!kcZipRowsEl) return;
-      if (!parsedKcZipRows.length) {
+
+      if (kcZipKeywordFilterEl) {
+        const keywords = Array.from(new Set(parsedKcZipRows.map((r) => String(r.keyword || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+        const current = selectedKcZipKeywordFilter;
+        kcZipKeywordFilterEl.innerHTML = `<option value="">All keywords</option>${keywords.map((k) => `<option value="${escapeHtml(k)}">${escapeHtml(k)}</option>`).join('')}`;
+        if (current && keywords.includes(current)) kcZipKeywordFilterEl.value = current;
+        else {
+          selectedKcZipKeywordFilter = '';
+          kcZipKeywordFilterEl.value = '';
+        }
+      }
+
+      const visibleRows = selectedKcZipKeywordFilter
+        ? parsedKcZipRows.filter((r) => String(r.keyword || '').trim() === selectedKcZipKeywordFilter)
+        : parsedKcZipRows;
+
+      if (selectAllKcZipBtn) {
+        const allSelected = visibleRows.length > 0 && visibleRows.every((r) => r.selected);
+        selectAllKcZipBtn.textContent = allSelected ? 'Unselect All' : 'Select All';
+      }
+
+      if (!visibleRows.length) {
         kcZipRowsEl.innerHTML = '<tr><td colspan="3" class="mono">No parsed rows.</td></tr>';
         return;
       }
-      kcZipRowsEl.innerHTML = parsedKcZipRows.map((r, i) => `<tr><td><input type="checkbox" data-kczip-idx="${i}" ${r.selected ? 'checked' : ''}></td><td>${escapeHtml(r.keyword)}</td><td>${escapeHtml(r.zip)}</td></tr>`).join('');
+      kcZipRowsEl.innerHTML = visibleRows.map((r) => {
+        const i = parsedKcZipRows.indexOf(r);
+        return `<tr><td><input type="checkbox" data-kczip-idx="${i}" ${r.selected ? 'checked' : ''}></td><td>${escapeHtml(r.keyword)}</td><td>${escapeHtml(r.zip)}</td></tr>`;
+      }).join('');
     };
 
     let proxyRowsAll = [];
@@ -1820,12 +1836,7 @@
         if (!res.ok || data.ok === false) throw new Error(data.error || `health request failed (${res.status})`);
 
         const latency = Number(data.gatewayLatencyMs || 0);
-        lastHealthMeta = {
-          health: String(data.health || 'UNKNOWN'),
-          gatewayOk: Boolean(data.gatewayOk),
-          gatewayLatencyMs: latency
-        };
-        openclawVersionBadgeEl.textContent = `Version ${data.openclawVersion || '-'}`;
+        openclawVersionBadgeEl.textContent = `OpenClaw ${data.openclawVersion || '-'}`;
         openclawHealthBadgeEl.textContent = `Health ${data.health || 'OK'}${latency ? ` · ${latency}ms` : ''}`;
         if (data.health !== 'OK' || latency > 1500) {
           openclawHealthBadgeEl.style.color = 'var(--err)';
@@ -1843,7 +1854,6 @@
           openclawUpdateBadgeEl.textContent = 'Update -';
         }
       } catch (_err) {
-        lastHealthMeta = { health: 'ERROR', gatewayOk: false, gatewayLatencyMs: 0 };
         openclawHealthBadgeEl.textContent = 'Health ERROR';
         openclawUpdateBadgeWrapEl.style.display = 'none';
       }
@@ -1934,11 +1944,11 @@
       if (safePresetMaxListingsEl) safePresetMaxListingsEl.value = Number(maxListingsEl?.value || SAFE_PRESET_DEFAULTS.maxListings);
       if (safePresetGapSecEl) safePresetGapSecEl.value = Number(waitTimeSecEl?.value || SAFE_PRESET_DEFAULTS.gapSec);
       if (safePresetRetryDelayEl) safePresetRetryDelayEl.value = Number(retryDelayMsEl?.value || SAFE_PRESET_DEFAULTS.retryDelayMs);
-      safePresetModalEl.style.display = 'flex';
+      safePresetModalEl.hidden = false;
     };
 
     const closeSafePresetModal = () => {
-      if (safePresetModalEl) safePresetModalEl.style.display = 'none';
+      if (safePresetModalEl) safePresetModalEl.hidden = true;
     };
 
     const applySafeBrowserPreset = (overrides = {}) => {
@@ -1956,9 +1966,7 @@
       maxListingsEl.value = Number(overrides.maxListings ?? SAFE_PRESET_DEFAULTS.maxListings);
 
       proxyEnabledEl.checked = true;
-      if (proxySourceEl.value === 'none') {
-        proxySourceEl.value = 'webshare';
-      }
+      if (proxySourceEl.value === 'none') proxySourceEl.value = 'webshare';
 
       toggleProxyFields();
       localScraperSaveStatusEl.textContent = 'Safe browser preset applied. You can still edit any field.';
@@ -2316,7 +2324,19 @@
       toggleReoonApiKeyBtn.textContent = isHidden ? '👁' : '🙈';
     });
 
-    applySafePresetBtn?.addEventListener('click', applySafeBrowserPreset);
+    applySafePresetBtn?.addEventListener('click', openSafePresetModal);
+    safePresetResetBtn?.addEventListener('click', resetSafePresetModalToDefaults);
+    safePresetCancelBtn?.addEventListener('click', closeSafePresetModal);
+    safePresetCloseBtn?.addEventListener('click', closeSafePresetModal);
+    safePresetApplyBtn?.addEventListener('click', () => {
+      applySafeBrowserPreset({
+        threads: Math.max(1, Math.min(20, Number(safePresetThreadsEl?.value || SAFE_PRESET_DEFAULTS.threads))),
+        maxListings: Math.max(1, Number(safePresetMaxListingsEl?.value || SAFE_PRESET_DEFAULTS.maxListings)),
+        gapSec: Math.max(0, Number(safePresetGapSecEl?.value || SAFE_PRESET_DEFAULTS.gapSec)),
+        retryDelayMs: Math.max(0, Number(safePresetRetryDelayEl?.value || SAFE_PRESET_DEFAULTS.retryDelayMs))
+      });
+      closeSafePresetModal();
+    });
 
     saveWebshareApiKeyBtn?.addEventListener('click', async () => {
       try {
@@ -2388,12 +2408,10 @@
 
     parseKcZipBtn?.addEventListener('click', () => {
       const lines = String(kcZipInputEl?.value || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-      const directRows = [];
       const keywordPool = [];
       const zipPool = [];
 
       for (const lineRaw of lines) {
-        // Keep ZIP-only lines intact; only strip bullets/numbered prefixes like "1) " or "- "
         const line = lineRaw
           .replace(/^[-*•\s]+/, '')
           .replace(/^\d+[.)]\s+/, '')
@@ -2402,14 +2420,7 @@
         if (/^plaintext$/i.test(line) || /^box\s*\d+/i.test(line) || /copy\s+and\s+paste/i.test(line)) continue;
 
         const parts = line.split('|').map((p) => p.trim()).filter(Boolean);
-        if (parts.length >= 4) {
-          directRows.push({ keyword: parts[0], city: parts[1], state: parts[2], zip: parts[3], selected: true });
-          continue;
-        }
-
-        // Keyword + ZIP only (preferred format)
         if (parts.length === 2 && /^\d{5}(?:-\d{4})?$/.test(parts[1])) {
-          directRows.push({ keyword: parts[0], city: '', state: '', zip: parts[1], selected: true });
           keywordPool.push(parts[0]);
           zipPool.push(parts[1]);
           continue;
@@ -2421,44 +2432,40 @@
         }
 
         const zip = (line.match(/\b\d{5}(?:-\d{4})?\b/) || [''])[0];
-        const cleaned = line.replace(zip, '').replace(/[|,\-]+$/,'').trim();
-        const bits = cleaned.split(',').map((b) => b.trim()).filter(Boolean);
-        const keyword = bits[0] || cleaned || '';
-
-        if (keyword && zip) {
-          directRows.push({ keyword, city: '', state: '', zip, selected: true });
-          keywordPool.push(keyword);
-          zipPool.push(zip);
-        } else if (keyword && keyword.length >= 2 && keyword.length <= 120) {
-          keywordPool.push(keyword);
-        }
+        const cleaned = line.replace(zip, '').replace(/[|,\-]+$/, '').trim();
+        if (cleaned) keywordPool.push(cleaned);
+        if (zip) zipPool.push(zip);
       }
 
       const uniqKeywords = Array.from(new Set(keywordPool.map((k) => String(k || '').trim()).filter(Boolean)));
       const uniqZips = Array.from(new Set(zipPool.map((z) => String(z || '').trim()).filter(Boolean)));
-      const matrixRows = [];
+
+      const rows = [];
       if (uniqKeywords.length && uniqZips.length) {
         for (const k of uniqKeywords) {
           for (const z of uniqZips) {
-            matrixRows.push({ keyword: k, city: '', state: '', zip: z, selected: true });
+            rows.push({ keyword: k, zip: z, selected: true });
           }
         }
       }
 
-      const finalRows = matrixRows.length ? matrixRows : directRows;
-      parsedKcZipRows = finalRows;
+      parsedKcZipRows = rows;
       parsedStandaloneKeywords = uniqKeywords;
       parsedStandaloneZips = uniqZips;
       renderKcZipRows();
-      if (kcZipStatusEl) kcZipStatusEl.textContent = `Parsed rows: ${finalRows.length} · keywords: ${uniqKeywords.length} · zips: ${uniqZips.length}`;
-    });
-
-    saveKcZipInputBtn?.addEventListener('click', () => {
-      saveKcZipInput();
+      if (kcZipStatusEl) kcZipStatusEl.textContent = `Parsed rows: ${rows.length} · keywords: ${uniqKeywords.length} · zips: ${uniqZips.length}`;
     });
 
     selectAllKcZipBtn?.addEventListener('click', () => {
-      parsedKcZipRows = parsedKcZipRows.map((r) => ({ ...r, selected: true }));
+      const visibleRows = selectedKcZipKeywordFilter
+        ? parsedKcZipRows.filter((r) => String(r.keyword || '').trim() === selectedKcZipKeywordFilter)
+        : parsedKcZipRows;
+      const allSelected = visibleRows.length > 0 && visibleRows.every((r) => r.selected);
+      parsedKcZipRows = parsedKcZipRows.map((r) => {
+        if (selectedKcZipKeywordFilter && String(r.keyword || '').trim() !== selectedKcZipKeywordFilter) return r;
+        return { ...r, selected: !allSelected };
+      });
+      selectAllKcZipBtn.textContent = allSelected ? 'Select All' : 'Unselect All';
       renderKcZipRows();
     });
 
@@ -2470,42 +2477,11 @@
       parsedKcZipRows[idx].selected = Boolean(input.checked);
     });
 
-    applySelectedKcZipBtn?.addEventListener('click', () => {
-      const selected = parsedKcZipRows.filter((r) => r.selected);
-
-      const zippedRows = selected.filter((r) => String(r.zip || '').trim());
-      const keywordOnlyRows = selected.filter((r) => !String(r.zip || '').trim());
-
-      const keywordsFromRows = zippedRows.map((r) => String(r.keyword || '').trim()).filter(Boolean);
-      const zipsFromRows = zippedRows.map((r) => String(r.zip || '').trim()).filter(Boolean);
-
-      const keywords = Array.from(new Set([
-        ...keywordsFromRows,
-        ...keywordOnlyRows.map((r) => String(r.keyword || '').trim()).filter(Boolean),
-        ...parsedStandaloneKeywords
-      ]));
-
-      const zips = Array.from(new Set([
-        ...zipsFromRows,
-        ...parsedStandaloneZips
-      ])).filter(Boolean);
-
-      // Build keyword × zip combinations when both sides exist.
-      const addresses = [];
-      if (keywords.length && zips.length) {
-        for (const k of keywords) {
-          for (const z of zips) {
-            addresses.push(`${k} ${z}`.trim());
-          }
-        }
-      } else if (zips.length) {
-        addresses.push(...zips);
-      }
-
-      if (keywords.length) keywordsEl.value = keywords.join('\n');
-      if (addresses.length) addressesEl.value = addresses.join('\n');
-      if (kcZipStatusEl) kcZipStatusEl.textContent = `Applied rows: ${selected.length} · keywords: ${keywords.length} · combos: ${addresses.length}`;
+    kcZipKeywordFilterEl?.addEventListener('change', () => {
+      selectedKcZipKeywordFilter = String(kcZipKeywordFilterEl.value || '').trim();
+      renderKcZipRows();
     });
+
 
     webshareApiKeyEl?.addEventListener('change', async () => {
       const key = (webshareApiKeyEl.value || '').trim();
@@ -2552,10 +2528,7 @@
       try {
         const current = await localScraperApi('/api/local-scraper/config');
         const config = current.config || {};
-        config.output = {
-          ...(config.output || {}),
-          saveDir: String(saveDirEl?.value || '').trim()
-        };
+        config.output = { ...(config.output || {}), saveDir: String(saveDirEl?.value || '').trim() };
         const saved = await localScraperApi('/api/local-scraper/config', 'POST', config);
         setLocalScraperForm(saved.config || {});
         localScraperSaveStatusEl.textContent = `Save directory saved (${new Date().toLocaleTimeString()})`;
@@ -2563,6 +2536,20 @@
         localScraperSaveStatusEl.textContent = `Save directory failed: ${err.message}`;
       }
     });
+
+    const updateThreadSuggestionFromProxyCount = (count) => {
+      const hardMax = Math.max(1, Number(count) || 1);
+      const safeMin = hardMax >= 5 ? 5 : 1;
+      const safeMax = Math.min(8, hardMax);
+      const balancedMin = Math.min(hardMax, Math.max(2, Math.ceil(hardMax * 0.4)));
+      const balancedMax = Math.min(12, hardMax);
+      const riskyMin = Math.min(hardMax, Math.max(3, Math.ceil(hardMax * 0.75)));
+      const riskyMax = hardMax;
+      if (maxThreadsEl) maxThreadsEl.value = safeMax;
+      if (threadSuggestionHintEl) {
+        threadSuggestionHintEl.textContent = `Threads auto-set to ${safeMax}. Recommended: ${safeMin}-${safeMax} · Balanced: ${balancedMin}-${balancedMax} · Aggressive/Risky: ${riskyMin}-${riskyMax} · Hard max: ${hardMax}.`;
+      }
+    };
 
     saveLocalScraperBtn?.addEventListener('click', async () => {
       try {
@@ -2597,6 +2584,7 @@
         proxyCountriesSelected = new Set();
         proxyStatusEl.textContent = `Proxies fetched from API: ${fetched} (tested: ${tested})`;
         renderProxyPreview(Array.isArray(data.rows) ? data.rows : []);
+        updateThreadSuggestionFromProxyCount(tested || fetched);
         pushApiTestResult(`Proxy API OK · fetched=${fetched}, tested=${tested}`);
       } catch (err) {
         resetTestProxyProgress();
@@ -2707,11 +2695,7 @@
       nicheKeywordsEl.value = merged.join('\n');
 
       if (rows.length && kcZipInputEl) {
-        kcZipInputEl.value = rows.map((r) => {
-          const k = String(r.keyword || '').trim();
-          const z = String(r.zip || '').trim();
-          return z ? `${k} | ${z}` : k;
-        }).filter(Boolean).join('\n');
+        kcZipInputEl.value = rows.map((r) => `${r.keyword || ''} | ${r.city || ''} | ${r.state || ''} | ${r.zip || ''}`).join('\n');
         parseKcZipBtn?.click();
       }
 
@@ -2770,10 +2754,7 @@
     fetchGeminiUrlBtn?.addEventListener('click', async () => {
       try {
         const chatUrl = String(geminiChatUrlEl?.value || '').trim();
-        const pastedText = [
-          String(kcZipKeywordInputEl?.value || '').trim(),
-          String(kcZipZipInputEl?.value || '').trim()
-        ].filter(Boolean).join('\n');
+        const pastedText = String(kcZipInputEl?.value || '').trim();
         if (!chatUrl && !pastedText) throw new Error('Provide Gemini chat URL, or paste Gemini response in parser box.');
 
         geminiKeywordStatusEl.style.color = 'var(--muted)';
@@ -3201,6 +3182,31 @@
         .slice(0, 3);
       setTextIfChanged(issuesLineEl, issueList.length ? `Issues: ${issueList.join(' | ')}` : 'Issues: none');
 
+      const opencode = external.opencode || {};
+      lastOpenCodeMeta = opencode;
+      const trialMode = opencode?.trial?.mode ? ` [${opencode.trial.mode}]` : '';
+      const opencodeState = opencode.connected
+        ? `OpenCode${trialMode}: connected${opencode.version ? ` (${opencode.version})` : ''} · click for details`
+        : (opencode.enabled ? `OpenCode${trialMode}: not detected${opencode.lastError ? ` (${opencode.lastError})` : ''} · click for details` : 'OpenCode: disabled · click for details');
+      setTextIfChanged(opencodeLineEl, opencodeState);
+
+      if (opencodeDiagEl) {
+        const trial = opencode.trial || {};
+        const details = [
+          `enabled=${Boolean(opencode.enabled)}`,
+          `configured=${Boolean(opencode.configured)}`,
+          `connected=${Boolean(opencode.connected)}`,
+          `version=${opencode.version || 'n/a'}`,
+          `trial=${trial.mode || 'n/a'}`,
+          `fallback=${trial.fallback || 'gmn-codex'}`,
+          `parallel=${trial.maxParallelTasks ?? '1'}`,
+          `lastSync=${opencode.lastSync ? new Date(opencode.lastSync).toLocaleString() : 'n/a'}`,
+          `lastError=${opencode.lastError || 'none'}`
+        ].join(' · ');
+        opencodeDiagEl.textContent = details;
+        opencodeDiagEl.style.display = showOpenCodeDiag ? '' : 'none';
+      }
+
       const claude = external.claude || {};
       const syncOk = claude.connected === true;
       const claudeSyncHtml = `
@@ -3357,9 +3363,11 @@
       const tavilyPct = Number.isFinite(Number(tavily.creditsLeftPct)) ? Math.max(0, Math.min(100, Number(tavily.creditsLeftPct))) : null;
       const tavilyUsed = Number.isFinite(Number(tavily.creditsUsed)) ? Number(tavily.creditsUsed) : null;
       const tavilyLimit = Number.isFinite(Number(tavily.creditsLimit)) ? Number(tavily.creditsLimit) : null;
-      const tavilyUsageText = (tavilyUsed !== null && tavilyLimit !== null && tavilyLimit > 0)
-        ? `${Math.max(0, tavilyLimit - tavilyUsed).toLocaleString()} / ${tavilyLimit.toLocaleString()} credits left`
-        : null;
+      const tavilySub = tavily.lastError
+        ? `error: ${tavily.lastError}`
+        : (tavilyUsed !== null && tavilyLimit !== null && tavilyLimit > 0
+            ? `${Math.max(0, tavilyLimit - tavilyUsed).toLocaleString()} / ${tavilyLimit.toLocaleString()} credits left`
+            : (tavilyPct === 0 ? 'No credits left' : (tavilyPct !== null ? `${tavilyPct}% remaining` : 'connect Tavily API')));
 
       const gmnCards = [
         { icon: '🤖', iconClass: 'perf', k: 'Codex Model', v: gmnModelName, sub: 'Served by GMN', action: 'open-gmn-redeem', actionText: 'Top Up' },
@@ -3367,7 +3375,7 @@
         { icon: '🔑', iconClass: 'keys', k: 'API Keys', v: gmnDash.activeKeys ?? 'n/a', sub: `${gmnDash.activeKeys ?? 'n/a'} Active` },
         { icon: '📶', iconClass: 'req', k: 'Today Requests', v: gmnDash.todayRequests ?? 'n/a', sub: `Total: ${gmnDash.todayRequests ?? 'n/a'}` },
         { icon: '💜', iconClass: 'cost', k: 'Today Cost', v: todayCostNum !== null ? money(todayCostNum) : 'n/a', sub: `Cap: $${dailyMaxUsd.toFixed(0)} · Exp: ${subExpiryText} (${subDaysText})` },
-        { icon: '🔎', iconClass: 'perf', k: 'Tavily', v: tavilyPct !== null ? `${tavilyPct}%` : 'n/a', sub: tavily.lastError ? `error: ${tavily.lastError}` : (tavilyUsageText || (tavilyPct !== null ? `${tavilyPct}% remaining` : 'connect Tavily API')) },
+        { icon: '🔎', iconClass: 'perf', k: 'Tavily', v: tavilyPct !== null ? `${tavilyPct}%` : 'n/a', sub: tavilySub },
         { icon: '📦', iconClass: 'tok', k: 'Today Tokens', v: compactNum(gmnDash.todayTokens), sub: `Input: ${compactNum(todayInput)} / Output: ${compactNum(todayOutput)}` },
         { icon: '🧮', iconClass: 'total', k: 'Total Tokens', v: compactNum(gmnDash.totalTokens), sub: `Input: ${compactNum(totalInput)} / Output: ${compactNum(totalOutput)}` },
         { icon: '⚡', iconClass: 'perf', k: 'Performance', v: `${gmnDash.rpm ?? 'n/a'} RPM`, sub: `${gmnDash.tpm ?? 'n/a'} TPM` },
@@ -3542,58 +3550,23 @@
         const action = String(s.currentAction || '').toLowerCase();
         return st !== 'running' || action.includes('wait') || action.includes('queue') || action.includes('pending');
       });
-      const taskDisplayLimit = 8;
-      const gatewayOk = lastHealthMeta.gatewayOk === true;
-      const gatewayHealth = lastHealthMeta.health || 'UNKNOWN';
-      const summarizeHumanTask = (s) => {
-        const task = String(s.task || '').toLowerCase();
-        const action = String(s.currentAction || '').toLowerCase();
-        const prompt = String(s.latestPrompt || '').toLowerCase();
-
-        if (task.includes('ui') || task.includes('dashboard') || prompt.includes('website') || prompt.includes('ui')) {
-          return action.includes('edit') ? 'Editing website UI updates' : 'Working on website UI updates';
-        }
-        if (task.includes('etl') || prompt.includes('pipeline')) {
-          return action.includes('test') ? 'Testing ETL pipeline fixes' : 'Hardening ETL pipeline flow';
-        }
-        if (task.includes('parser') || prompt.includes('parse') || prompt.includes('schema')) {
-          return 'Tuning parser logic and validation';
-        }
-        if (action.includes('sync')) {
-          return 'Syncing live stats and health data';
-        }
-        if (action.includes('wait') || action.includes('pending') || action.includes('queue')) {
-          return 'Waiting for next execution slot';
-        }
-        if (action.includes('edit')) return 'Applying code updates';
-        if (action.includes('test')) return 'Running verification checks';
-        return task ? `Working on ${String(s.task).trim()}` : 'Processing current task';
-      };
-
-      const formatTaskLine = (s) => {
-        const label = escapeHtml(s.task || '-');
-        const human = escapeHtml(summarizeHumanTask(s));
-        const action = escapeHtml(s.currentAction || '-');
-        const meta = [s.id || '-', s.model || '-'].filter(Boolean).map(escapeHtml).join(' · ');
-        return `
-          <div><strong>${label}</strong></div>
-          <div class="mono" style="margin-top:2px">${human}</div>
-          <div class="mono" style="margin-top:2px">${meta}</div>
-          <div class="mono" style="margin-top:2px">Now: ${action}</div>
-        `;
-      };
+      const claudeSessions = combinedSessions.filter(s => String(s.model || '').toLowerCase().includes('claude'));
+      const claudeRunning = claudeSessions.some(s => String(s.status || '').toLowerCase() === 'running');
+      const claudeConnected = external?.claude?.connected !== false;
+      const claudeDown = !claudeRunning || !claudeConnected;
+      const formatTaskLine = (s) => `${escapeHtml(s.id || '-')}: ${escapeHtml(s.task || '-')}`;
       const taskQueueHtml = `
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
-          <div class="mono">A:${activeTasks.length} · Q:${queuedTasks.length}</div>
+          <div class="mono">Active: ${activeTasks.length} · Queued: ${queuedTasks.length}</div>
           <div id="claudeStatusLine">
-            ${gatewayOk
-              ? `<span class="pill running">Gateway: ${escapeHtml(gatewayHealth)}</span>`
-              : `<span class="pill error">Gateway: ${escapeHtml(gatewayHealth)}</span>`}
+            ${claudeDown
+              ? '<span class="pill error">Claude: DOWN</span>'
+              : '<span class="pill running">Claude: running</span>'}
           </div>
         </div>
         <div style="display:grid; gap:6px;">
-          ${activeTasks.slice(0, taskDisplayLimit).map(s => `<div class="event"><div><strong>DOING</strong> · ${formatTaskLine(s)}</div></div>`).join('') || '<div class="mono">No active tasks</div>'}
-          ${queuedTasks.slice(0, taskDisplayLimit).map(s => `<div class="event"><div><strong>QUEUED</strong> · ${formatTaskLine(s)}</div></div>`).join('') || '<div class="mono">No queued tasks</div>'}
+          ${activeTasks.slice(0, 5).map(s => `<div class="event"><div><strong>DOING</strong> · ${formatTaskLine(s)}</div></div>`).join('') || '<div class="mono">No active tasks</div>'}
+          ${queuedTasks.slice(0, 5).map(s => `<div class="event"><div><strong>QUEUED</strong> · ${formatTaskLine(s)}</div></div>`).join('') || '<div class="mono">No queued tasks</div>'}
         </div>
       `;
       setHtmlIfChanged(overviewTasksEl, taskQueueHtml);
@@ -3601,6 +3574,9 @@
       setTextIfChanged(alertCountEl, `${(platform.alerts || []).length} alerts`);
       if (liveStampEl) liveStampEl.textContent = `updated ${new Date().toLocaleTimeString()}`;
     }
+
+    let showOpenCodeDiag = false;
+    let lastOpenCodeMeta = null;
 
     let snapshotFetchInFlight = false;
     let lastSnapshotAt = 0;
@@ -3650,13 +3626,15 @@
       };
     }
 
+    if (overviewUiVersionBadgeEl) overviewUiVersionBadgeEl.textContent = `Version ${OPS_HUB_VERSION_OVERVIEW} · Updated ${OPS_HUB_VERSION_UPDATED_AT}`;
+    if (localScraperUiVersionBadgeEl) localScraperUiVersionBadgeEl.textContent = `Version ${OPS_HUB_VERSION_LOCAL_SCRAPER} · Updated ${OPS_HUB_VERSION_UPDATED_AT}`;
+
     refreshHealthMeta().catch(() => {});
     setInterval(() => {
       refreshHealthMeta().catch(() => {});
     }, 60000);
 
     initTabFromState();
-    restoreKcZipInput();
 
     connectStream();
     fetchSnapshot();

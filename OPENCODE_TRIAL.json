@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "mode": "trial-safe",
+  "applyTo": ["coding-tasks-only"],
+  "fallback": "gmn-codex",
+  "maxParallelTasks": 1,
+  "notes": "OpenCode used only for selected coding tasks. Existing flows remain default unless explicitly switched."
+}
