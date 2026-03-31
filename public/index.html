@@ -1029,7 +1029,6 @@
               <button id="applySafePresetBtn" class="themeBtn" style="padding:8px 12px;">Apply Safe Browser Preset</button>
               <button id="startLocalScraperBtn" class="themeBtn ls-start-btn" style="padding:8px 12px;">Start Scraping</button>
               <button id="pauseResumeLocalScraperBtn" class="themeBtn" style="padding:8px 12px;">Pause</button>
-              <button id="stopLocalScraperBtn" class="themeBtn" style="padding:8px 12px;">Stop</button>
             </div>
             <div class="mono" id="proxyStatus"></div>
           </article>
@@ -1550,9 +1549,9 @@
     const OPS_KCZIP_INPUT_KEY = 'opsHubLocalScraperKcZipInput';
 
     const OPS_HUB_VERSION_OVERVIEW = 'v0.9.13';
-    const OPS_HUB_VERSION_LOCAL_SCRAPER = 'v0.9.10';
+    const OPS_HUB_VERSION_LOCAL_SCRAPER = 'v0.9.11';
     const OPS_HUB_VERSION_UPDATES_PAGE = 'v0.1.1';
-    const OPS_HUB_VERSION_UPDATED_AT = '2026-03-31';
+    const OPS_HUB_VERSION_UPDATED_AT = '2026-04-01';
 
     function setTab(tab, opts = {}) {
       const { persist = true } = opts;
@@ -1734,6 +1733,7 @@
     let parsedStandaloneKeywords = [];
     let parsedStandaloneZips = [];
     let selectedKcZipKeywordFilter = '';
+    let hasProxyTestedInSession = false;
     const renderKcZipRows = () => {
       if (!kcZipRowsEl) return;
 
@@ -2866,6 +2866,7 @@
         finishTestProxyProgress();
         const fetched = Number(data.fetchedCount ?? data.proxyCount ?? 0);
         const tested = Number(data.testedCount ?? (Array.isArray(data.rows) ? data.rows.length : 0));
+        hasProxyTestedInSession = true;
         proxyUndoStack.length = 0;
         proxyAllCountriesMode = true;
         proxyCountriesSelected = new Set();
@@ -2875,11 +2876,38 @@
         updateThreadSuggestionFromProxyCount(tested || fetched);
         pushApiTestResult(`Proxy API OK · fetched=${fetched}, tested=${tested}`);
       } catch (err) {
+        hasProxyTestedInSession = false;
         resetTestProxyProgress();
         proxyStatusEl.textContent = `Proxy test failed: ${err.message}`;
         renderProxyPreview([]);
         pushApiTestResult(`Proxy API FAILED: ${err.message}`);
       }
+    };
+
+    const ensureProxyReadyBeforeStart = async () => {
+      const proxyEnabled = Boolean(proxyEnabledEl?.checked);
+      const source = String(proxySourceEl?.value || 'none');
+      const needsProxyValidation = proxyEnabled && source !== 'none';
+      if (!needsProxyValidation) return;
+
+      const hasRows = Array.isArray(proxyRowsAll) && proxyRowsAll.length > 0;
+      if (hasProxyTestedInSession && hasRows) {
+        applyRecommendedSettingsFromProxyCount(proxyRowsAll.length);
+        applySafeBrowserPreset();
+        return;
+      }
+
+      proxyStatusEl.textContent = 'Auto-loading and testing proxies before start...';
+      await runProxyTest();
+
+      const testedCount = Array.isArray(proxyRowsAll) ? proxyRowsAll.length : 0;
+      if (!testedCount) {
+        throw new Error('No tested proxies available. Check proxy key/list and retry.');
+      }
+
+      applyRecommendedSettingsFromProxyCount(testedCount);
+      applySafeBrowserPreset();
+      proxyStatusEl.textContent = `Auto proxy test complete (${testedCount} tested). Best preset applied.`;
     };
 
     testProxyBtn?.addEventListener('click', runProxyTest);
@@ -3069,12 +3097,17 @@
 
     startLocalScraperBtn?.addEventListener('click', async () => {
       try {
+        startLocalScraperBtn.disabled = true;
+        localScraperSaveStatusEl.textContent = 'Preparing run...';
+        await ensureProxyReadyBeforeStart();
         await saveLocalScraperConfig();
         await localScraperApi('/api/local-scraper/start', 'POST');
         localScraperSaveStatusEl.textContent = `Run started (${new Date().toLocaleTimeString()})`;
         await refreshLocalScraperStatus();
       } catch (err) {
         localScraperSaveStatusEl.textContent = `Start failed: ${err.message}`;
+      } finally {
+        startLocalScraperBtn.disabled = false;
       }
     });
 
