@@ -23,9 +23,16 @@
     },
     "localScraper": {
       "label": "Local Scraper",
-      "version": "v0.9.10",
+      "version": "v0.9.11",
       "description": "Parser / controls / proxy recommendations / run controls",
       "items": [
+        {
+          "version": "v0.9.11",
+          "date": "2026-04-01",
+          "title": "Added Save Keywords button with parser persistence",
+          "summary": "Keyword/ZIP parser input now stays after refresh until manually cleared.",
+          "commit": "ed8fc35"
+        },
         {
           "version": "v0.9.10",
           "date": "2026-03-31",
@@ -51,9 +58,16 @@
     },
     "updatesPage": {
       "label": "Updates Page",
-      "version": "v0.1.0",
+      "version": "v0.1.1",
       "description": "Human-readable update notes and rollback controls",
       "items": [
+        {
+          "version": "v0.1.1",
+          "date": "2026-04-01",
+          "title": "Split updates into separate track sections",
+          "summary": "Overview, Local Scraper, and Updates page now show independent notes and rollback tracks.",
+          "commit": "bf35cb2"
+        },
         {
           "version": "v0.1.0",
           "date": "2026-03-31",
