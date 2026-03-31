@@ -32,6 +32,7 @@ const OPENCLAW_SKILLS_DIR = process.env.OPENCLAW_SKILLS_DIR || path.join(OPENCLA
 const OPENCLAW_PACKAGE_JSON = path.join(OPENCLAW_ROOT_DIR, "package.json");
 const OPENCODE_TRIAL_CONFIG_PATH = path.join(__dirname, "OPENCODE_TRIAL.json");
 const OPS_HUB_GIT_FILES = ["public/index.html", "server.js"];
+const OPS_HUB_TRACKS_PATH = path.join(__dirname, "update-tracks.json");
 let OPENCLAW_VERSION = "unknown";
 try {
   const raw = fs.readFileSync(OPENCLAW_PACKAGE_JSON, "utf8");
@@ -1737,6 +1738,16 @@ app.get("/api/ops-hub/history", async (_req, res) => {
       });
 
     return res.json({ ok: true, items });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: String(err.message || err) });
+  }
+});
+
+app.get("/api/ops-hub/tracks", async (_req, res) => {
+  try {
+    const raw = await fs.promises.readFile(OPS_HUB_TRACKS_PATH, "utf8");
+    const json = JSON.parse(raw);
+    return res.json({ ok: true, tracks: json?.tracks || {} });
   } catch (err) {
     return res.status(500).json({ ok: false, error: String(err.message || err) });
   }

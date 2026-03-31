@@ -1,0 +1,67 @@
+{
+  "tracks": {
+    "overview": {
+      "label": "Overview",
+      "version": "v0.9.13",
+      "description": "Main dashboard / top bar / overview widgets",
+      "items": [
+        {
+          "version": "v0.9.13",
+          "date": "2026-03-31",
+          "title": "Added due-date badge and cleaner top-bar layout",
+          "summary": "Shows a short VPS due date badge and keeps the top-right controls cleaner.",
+          "commit": "70ef250"
+        },
+        {
+          "version": "v0.9.12",
+          "date": "2026-03-30",
+          "title": "Stabilized overview build",
+          "summary": "Kept the main overview running on the dedicated Ops Hub repo split.",
+          "commit": "677cf06"
+        }
+      ]
+    },
+    "localScraper": {
+      "label": "Local Scraper",
+      "version": "v0.9.10",
+      "description": "Parser / controls / proxy recommendations / run controls",
+      "items": [
+        {
+          "version": "v0.9.10",
+          "date": "2026-03-31",
+          "title": "Pause/Resume merged into one button",
+          "summary": "Run controls are simpler and the old Refresh button was removed.",
+          "commit": "70ef250"
+        },
+        {
+          "version": "v0.9.09",
+          "date": "2026-03-31",
+          "title": "Proxy-based recommended settings added",
+          "summary": "Recommended threads, gap, retry delay, and max listings now adapt after proxies are loaded.",
+          "commit": "70ef250"
+        },
+        {
+          "version": "v0.9.08",
+          "date": "2026-03-31",
+          "title": "Saved keywords and addresses now reload correctly",
+          "summary": "Restores saved Local Scraper input values after refresh/reopen.",
+          "commit": "70ef250"
+        }
+      ]
+    },
+    "updatesPage": {
+      "label": "Updates Page",
+      "version": "v0.1.0",
+      "description": "Human-readable update notes and rollback controls",
+      "items": [
+        {
+          "version": "v0.1.0",
+          "date": "2026-03-31",
+          "title": "Updates page added",
+          "summary": "Replaced Nodes with an Updates page and added rollback controls.",
+          "commit": "70ef250"
+        }
+      ]
+    }
+  }
+}

@@ -1215,25 +1215,15 @@
           <div class="lsSummaryGrid" style="margin-top:10px;">
             <div class="lsSummaryCard"><div class="k">Overview Version</div><div id="updatesOverviewVersion" class="v">-</div></div>
             <div class="lsSummaryCard"><div class="k">Local Scraper Version</div><div id="updatesLocalScraperVersion" class="v">-</div></div>
-            <div class="lsSummaryCard"><div class="k">Updated</div><div id="updatesVersionDate" class="v">-</div></div>
+            <div class="lsSummaryCard"><div class="k">Updates Page Version</div><div id="updatesPageVersion" class="v">-</div></div>
           </div>
         </section>
 
         <section class="card">
-          <div style="font-weight:600; margin-bottom:8px;">Available rollback points</div>
-          <div class="mono" style="margin-bottom:8px;">Shows git history for the main Ops Hub files. Rollback restores the tracked UI/app files for Overview + Local Scraper.</div>
-          <div class="ls-table-wrap">
-            <table class="ls-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Commit</th>
-                  <th>Change</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="updatesRows"><tr><td colspan="4" class="mono">No update history loaded yet.</td></tr></tbody>
-            </table>
+          <div style="font-weight:600; margin-bottom:8px;">Track updates</div>
+          <div class="mono" style="margin-bottom:8px;">Each area keeps its own short update list and rollback points, so you restore the relevant recent patch instead of jumping back to a random old version.</div>
+          <div id="updatesTracksWrap" style="display:grid; gap:12px;">
+            <div class="mono">No track updates loaded yet.</div>
           </div>
         </section>
       </div>
@@ -1323,10 +1313,10 @@
     const themeDarkBtn = document.getElementById('themeDarkBtn');
     const refreshUpdatesBtn = document.getElementById('refreshUpdatesBtn');
     const updatesStatusEl = document.getElementById('updatesStatus');
-    const updatesRowsEl = document.getElementById('updatesRows');
+    const updatesTracksWrapEl = document.getElementById('updatesTracksWrap');
     const updatesOverviewVersionEl = document.getElementById('updatesOverviewVersion');
     const updatesLocalScraperVersionEl = document.getElementById('updatesLocalScraperVersion');
-    const updatesVersionDateEl = document.getElementById('updatesVersionDate');
+    const updatesPageVersionEl = document.getElementById('updatesPageVersion');
     const claudeSyncRowEl = document.getElementById('claudeSyncRow');
     const claudeSyncTimeEl = document.getElementById('claudeSyncTime');
     const cc580CardsEl = document.getElementById('cc580Cards');
@@ -1558,6 +1548,7 @@
 
     const OPS_HUB_VERSION_OVERVIEW = 'v0.9.13';
     const OPS_HUB_VERSION_LOCAL_SCRAPER = 'v0.9.10';
+    const OPS_HUB_VERSION_UPDATES_PAGE = 'v0.1.1';
     const OPS_HUB_VERSION_UPDATED_AT = '2026-03-31';
 
     function setTab(tab, opts = {}) {
@@ -1964,48 +1955,82 @@
       skillsLoaded = true;
     };
 
-    const renderUpdatesRows = (items = []) => {
-      if (!updatesRowsEl) return;
-      if (!Array.isArray(items) || !items.length) {
-        setHtmlIfChanged(updatesRowsEl, '<tr><td colspan="4" class="mono">No update history found yet.</td></tr>');
+    const renderUpdateTracks = (tracks = {}) => {
+      if (!updatesTracksWrapEl) return;
+      const entries = Object.entries(tracks || {});
+      if (!entries.length) {
+        setHtmlIfChanged(updatesTracksWrapEl, '<div class="mono">No track updates found yet.</div>');
         return;
       }
 
-      const rows = items.slice(0, 20).map((item) => {
-        const commit = escapeHtml(item.shortCommit || item.commit || '-');
-        const fullCommit = escapeHtml(item.commit || '');
-        const date = escapeHtml(item.date || '-');
-        const subject = escapeHtml(item.subject || '-');
-        return `<tr>
-          <td>${date}</td>
-          <td class="mono" title="${fullCommit}">${commit}</td>
-          <td>${subject}</td>
-          <td><button class="themeBtn rollbackBtn" data-commit="${fullCommit}" style="padding:6px 10px;">Rollback</button></td>
-        </tr>`;
+      const html = entries.map(([key, track]) => {
+        const label = escapeHtml(track?.label || key);
+        const version = escapeHtml(track?.version || '-');
+        const description = escapeHtml(track?.description || '');
+        const items = Array.isArray(track?.items) ? track.items : [];
+        const rows = items.map((item) => {
+          const itemVersion = escapeHtml(item?.version || '-');
+          const itemDate = escapeHtml(item?.date || '-');
+          const title = escapeHtml(item?.title || '-');
+          const summary = escapeHtml(item?.summary || '-');
+          const commit = escapeHtml(item?.commit || '');
+          const shortCommit = escapeHtml(String(item?.commit || '').slice(0, 7) || '-');
+          return `<tr>
+            <td>${itemVersion}</td>
+            <td>${itemDate}</td>
+            <td><div style="font-weight:600; margin-bottom:4px;">${title}</div><div class="mono">${summary}</div></td>
+            <td class="mono" title="${commit}">${shortCommit}</td>
+            <td><button class="themeBtn rollbackBtn" data-track="${escapeHtml(key)}" data-commit="${commit}" style="padding:6px 10px;">Rollback</button></td>
+          </tr>`;
+        }).join('') || '<tr><td colspan="5" class="mono">No rollback points yet.</td></tr>';
+
+        return `<section class="card" style="padding:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:8px;">
+            <div>
+              <div style="font-weight:700;">${label} <span class="mono" style="font-weight:400;">${version}</span></div>
+              <div class="mono">${description}</div>
+            </div>
+          </div>
+          <div class="ls-table-wrap">
+            <table class="ls-table">
+              <thead>
+                <tr>
+                  <th>Version</th>
+                  <th>Date</th>
+                  <th>What changed</th>
+                  <th>Build</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>${rows}</tbody>
+            </table>
+          </div>
+        </section>`;
       }).join('');
 
-      setHtmlIfChanged(updatesRowsEl, rows);
+      setHtmlIfChanged(updatesTracksWrapEl, html);
     };
 
     const refreshUpdatesView = async () => {
       if (updatesOverviewVersionEl) updatesOverviewVersionEl.textContent = OPS_HUB_VERSION_OVERVIEW;
       if (updatesLocalScraperVersionEl) updatesLocalScraperVersionEl.textContent = OPS_HUB_VERSION_LOCAL_SCRAPER;
-      if (updatesVersionDateEl) updatesVersionDateEl.textContent = OPS_HUB_VERSION_UPDATED_AT;
-      if (updatesStatusEl) updatesStatusEl.textContent = 'Loading update history...';
+      if (updatesPageVersionEl) updatesPageVersionEl.textContent = OPS_HUB_VERSION_UPDATES_PAGE;
+      if (updatesStatusEl) updatesStatusEl.textContent = 'Loading update tracks...';
 
-      const res = await fetch('/api/ops-hub/history', { cache: 'no-store' });
+      const res = await fetch('/api/ops-hub/tracks', { cache: 'no-store' });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.ok === false) {
         throw new Error(data.error || `updates request failed (${res.status})`);
       }
 
-      renderUpdatesRows(Array.isArray(data.items) ? data.items : []);
-      if (updatesStatusEl) updatesStatusEl.textContent = `Loaded ${Number(data.items?.length || 0)} rollback points · ${new Date().toLocaleTimeString()}`;
+      renderUpdateTracks(data.tracks || {});
+      const count = Object.values(data.tracks || {}).reduce((sum, track) => sum + Number(Array.isArray(track?.items) ? track.items.length : 0), 0);
+      if (updatesStatusEl) updatesStatusEl.textContent = `Loaded ${count} patch notes across Overview, Local Scraper, and Updates page · ${new Date().toLocaleTimeString()}`;
     };
 
-    const rollbackOpsHubToCommit = async (commit) => {
+    const rollbackOpsHubToCommit = async (commit, track = 'selected track') => {
       const shortCommit = String(commit || '').slice(0, 7);
-      const ok = window.confirm(`Rollback Ops Hub tracked files to ${shortCommit}?\n\nThis restores the saved git version for Overview + Local Scraper UI files.`);
+      const ok = window.confirm(`Rollback ${track} to ${shortCommit}?\n\nThis should be used for recent patch rollback, not a random old full reset.`);
       if (!ok) return;
 
       if (updatesStatusEl) updatesStatusEl.textContent = `Rolling back to ${shortCommit}...`;
@@ -3060,13 +3085,14 @@
       }
     });
 
-    updatesRowsEl?.addEventListener('click', async (event) => {
+    updatesTracksWrapEl?.addEventListener('click', async (event) => {
       const button = event.target?.closest?.('.rollbackBtn');
       if (!button) return;
       const commit = String(button.getAttribute('data-commit') || '').trim();
+      const track = String(button.getAttribute('data-track') || 'selected track').trim();
       if (!commit) return;
       try {
-        await rollbackOpsHubToCommit(commit);
+        await rollbackOpsHubToCommit(commit, track);
       } catch (err) {
         if (updatesStatusEl) updatesStatusEl.textContent = `Rollback failed: ${err.message}`;
       }
