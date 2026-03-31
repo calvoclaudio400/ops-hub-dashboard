@@ -31,6 +31,7 @@ const OPENCLAW_ROOT_DIR = OPENCLAW_ROOT_CANDIDATES.find((dir) => {
 const OPENCLAW_SKILLS_DIR = process.env.OPENCLAW_SKILLS_DIR || path.join(OPENCLAW_ROOT_DIR, "skills");
 const OPENCLAW_PACKAGE_JSON = path.join(OPENCLAW_ROOT_DIR, "package.json");
 const OPENCODE_TRIAL_CONFIG_PATH = path.join(__dirname, "OPENCODE_TRIAL.json");
+const OPS_HUB_GIT_FILES = ["public/index.html", "server.js"];
 let OPENCLAW_VERSION = "unknown";
 try {
   const raw = fs.readFileSync(OPENCLAW_PACKAGE_JSON, "utf8");
@@ -1700,6 +1701,66 @@ app.get("/api/skills", async (_req, res) => {
 
     skills.sort((a, b) => String(a.name).localeCompare(String(b.name)));
     return res.json({ ok: true, skills });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: String(err.message || err) });
+  }
+});
+
+app.get("/api/ops-hub/history", async (_req, res) => {
+  try {
+    const args = [
+      "log",
+      "--date=short",
+      "--pretty=format:%H%x1f%h%x1f%ad%x1f%s",
+      "--",
+      ...OPS_HUB_GIT_FILES
+    ];
+    const { stdout } = await execFileAsync("git", args, {
+      cwd: __dirname,
+      timeout: 12000,
+      windowsHide: true,
+      maxBuffer: 512 * 1024
+    });
+
+    const items = String(stdout || "")
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean)
+      .map((line) => {
+        const [commit, shortCommit, date, subject] = line.split("\x1f");
+        return {
+          commit: String(commit || "").trim(),
+          shortCommit: String(shortCommit || "").trim(),
+          date: String(date || "").trim(),
+          subject: String(subject || "").trim()
+        };
+      });
+
+    return res.json({ ok: true, items });
+  } catch (err) {
+    return res.status(500).json({ ok: false, error: String(err.message || err) });
+  }
+});
+
+app.post("/api/ops-hub/rollback", async (req, res) => {
+  try {
+    const commit = String(req.body?.commit || "").trim();
+    if (!/^[0-9a-f]{7,40}$/i.test(commit)) {
+      return res.status(400).json({ ok: false, error: "Invalid commit hash" });
+    }
+
+    await execFileAsync("git", ["checkout", commit, "--", ...OPS_HUB_GIT_FILES], {
+      cwd: __dirname,
+      timeout: 15000,
+      windowsHide: true,
+      maxBuffer: 512 * 1024
+    });
+
+    return res.json({
+      ok: true,
+      message: "Rollback applied to Ops Hub tracked files. If server.js changed, restart Ops Hub to fully apply backend changes.",
+      commit
+    });
   } catch (err) {
     return res.status(500).json({ ok: false, error: String(err.message || err) });
   }

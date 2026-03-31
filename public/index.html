@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ops Hub</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="alternate icon" type="image/jpeg" href="/favicon.jpg" />
+  <link rel="shortcut icon" href="/favicon.svg" />
   <style>
     :root {
       --bg: #ffffff;
@@ -154,6 +157,13 @@
       flex: 0 0 auto;
     }
     .themeGroup { display:flex; gap:6px; flex-shrink:0; }
+    .topBarRight {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
     .themeBtn {
       border: 1px solid var(--line);
       background: var(--panel-soft);
@@ -858,7 +868,7 @@
 
         <div class="menuSection">Agent</div>
         <div class="menuItem agent" data-tab="skills"><span class="menuItemIcon">⚡</span><span>Skills</span></div>
-        <div class="menuItem agent"><span class="menuItemIcon">🖥</span><span>Nodes</span></div>
+        <div class="menuItem agent" data-tab="updates"><span class="menuItemIcon">⟲</span><span>Updates</span></div>
       </div>
     </aside>
 
@@ -871,11 +881,17 @@
           <div class="topBadge"><span class="topBadgeDot"></span><span id="overviewUiVersionBadge">Overview Build -</span></div>
           <div class="topBadge" id="openclawUpdateBadgeWrap" style="display:none; cursor:pointer;" title="Open OpenClaw dashboard"><span class="topBadgeDot"></span><span id="openclawUpdateBadge">Update -</span></div>
         </div>
-        <div class="themeGroup themeSwitch">
-          <span id="themeSwitchHighlight" class="themeSwitchHighlight"></span>
-          <button id="themeAutoBtn" class="themeModeBtn" title="Auto mode">🖥</button>
-          <button id="themeLightBtn" class="themeModeBtn" title="Light mode">☀</button>
-          <button id="themeDarkBtn" class="themeModeBtn" title="Dark mode">☾</button>
+        <div class="topBarRight">
+          <div class="topBadge" id="vpsDueBadge" title="VPS renewal reminder">
+            <span class="topBadgeDot" style="background: var(--warn); box-shadow: 0 0 0 2px rgba(251,191,36,.18);"></span>
+            <span id="vpsDueBadgeText">Due 17/05/2026</span>
+          </div>
+          <div class="themeGroup themeSwitch">
+            <span id="themeSwitchHighlight" class="themeSwitchHighlight"></span>
+            <button id="themeAutoBtn" class="themeModeBtn" title="Auto mode">🖥</button>
+            <button id="themeLightBtn" class="themeModeBtn" title="Light mode">☀</button>
+            <button id="themeDarkBtn" class="themeModeBtn" title="Dark mode">☾</button>
+          </div>
         </div>
       </section>
 
@@ -1012,10 +1028,8 @@
             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
               <button id="applySafePresetBtn" class="themeBtn" style="padding:8px 12px;">Apply Safe Browser Preset</button>
               <button id="startLocalScraperBtn" class="themeBtn ls-start-btn" style="padding:8px 12px;">Start Scraping</button>
-              <button id="pauseLocalScraperBtn" class="themeBtn" style="padding:8px 12px;">Pause</button>
-              <button id="resumeLocalScraperBtn" class="themeBtn" style="padding:8px 12px;">Resume</button>
+              <button id="pauseResumeLocalScraperBtn" class="themeBtn" style="padding:8px 12px;">Pause</button>
               <button id="stopLocalScraperBtn" class="themeBtn" style="padding:8px 12px;">Stop</button>
-              <button id="refreshLocalScraperBtn" class="themeBtn" style="padding:8px 12px;">Refresh</button>
             </div>
             <div class="mono" id="proxyStatus"></div>
           </article>
@@ -1190,6 +1204,39 @@
           <div id="skillsList" class="skillsList"></div>
         </section>
       </div>
+
+      <div id="updatesView" style="display:none;">
+        <section class="card" style="margin-bottom:12px;">
+          <div class="lsTop">
+            <div style="font-weight:600;">Ops Hub Updates & Rollback</div>
+            <button id="refreshUpdatesBtn" class="themeBtn" style="padding:8px 12px;">Refresh Updates</button>
+          </div>
+          <div class="mono" id="updatesStatus" style="margin-top:8px;">Loading update history...</div>
+          <div class="lsSummaryGrid" style="margin-top:10px;">
+            <div class="lsSummaryCard"><div class="k">Overview Version</div><div id="updatesOverviewVersion" class="v">-</div></div>
+            <div class="lsSummaryCard"><div class="k">Local Scraper Version</div><div id="updatesLocalScraperVersion" class="v">-</div></div>
+            <div class="lsSummaryCard"><div class="k">Updated</div><div id="updatesVersionDate" class="v">-</div></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <div style="font-weight:600; margin-bottom:8px;">Available rollback points</div>
+          <div class="mono" style="margin-bottom:8px;">Shows git history for the main Ops Hub files. Rollback restores the tracked UI/app files for Overview + Local Scraper.</div>
+          <div class="ls-table-wrap">
+            <table class="ls-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Commit</th>
+                  <th>Change</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="updatesRows"><tr><td colspan="4" class="mono">No update history loaded yet.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
 
@@ -1238,6 +1285,9 @@
         <button id="safePresetCloseBtn" class="topupCloseBtn" type="button" aria-label="Close">✕</button>
       </div>
       <div class="mono" style="margin-bottom:8px;">Adjust values, then Apply. Reset Defaults restores recommended values.</div>
+      <div id="safePresetRecommendationNote" class="mono" style="margin-bottom:10px; line-height:1.6; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--panel-soft);">
+        Recommended for normal users: load proxies first, then use the suggested safe values.
+      </div>
       <div class="ls-grid-2">
         <label class="mono" style="display:grid; gap:4px;"><span>Threads</span><input id="safePresetThreads" type="number" min="1" max="20" class="topupInput" /></label>
         <label class="mono" style="display:grid; gap:4px;"><span>Max Listings</span><input id="safePresetMaxListings" type="number" min="1" class="topupInput" /></label>
@@ -1271,6 +1321,12 @@
     const themeAutoBtn = document.getElementById('themeAutoBtn');
     const themeLightBtn = document.getElementById('themeLightBtn');
     const themeDarkBtn = document.getElementById('themeDarkBtn');
+    const refreshUpdatesBtn = document.getElementById('refreshUpdatesBtn');
+    const updatesStatusEl = document.getElementById('updatesStatus');
+    const updatesRowsEl = document.getElementById('updatesRows');
+    const updatesOverviewVersionEl = document.getElementById('updatesOverviewVersion');
+    const updatesLocalScraperVersionEl = document.getElementById('updatesLocalScraperVersion');
+    const updatesVersionDateEl = document.getElementById('updatesVersionDate');
     const claudeSyncRowEl = document.getElementById('claudeSyncRow');
     const claudeSyncTimeEl = document.getElementById('claudeSyncTime');
     const cc580CardsEl = document.getElementById('cc580Cards');
@@ -1287,6 +1343,7 @@
     const gmnRedeemCloseBtn = document.getElementById('gmnRedeemCloseBtn');
     const gmnRedeemStatusEl = document.getElementById('gmnRedeemStatus');
     const gmnUsageModalEl = document.getElementById('gmnUsageModal');
+    const updatesViewEl = document.getElementById('updatesView');
     const gmnUsageCloseBtn = document.getElementById('gmnUsageCloseBtn');
     const gmnUsageSummaryRowsEl = document.getElementById('gmnUsageSummaryRows');
     const gmnCardsEl = document.getElementById('gmnCards');
@@ -1367,15 +1424,14 @@
     const safePresetCancelBtn = document.getElementById('safePresetCancelBtn');
     const safePresetCloseBtn = document.getElementById('safePresetCloseBtn');
     const safePresetApplyBtn = document.getElementById('safePresetApplyBtn');
+    const safePresetRecommendationNoteEl = document.getElementById('safePresetRecommendationNote');
     const saveLocalScraperBtn = document.getElementById('saveLocalScraperBtn');
     const testProxyBtn = document.getElementById('testProxyBtn');
     const testProxyBtn2 = document.getElementById('testProxyBtn2');
     const testReoonBtn = document.getElementById('testReoonBtn');
     const startLocalScraperBtn = document.getElementById('startLocalScraperBtn');
-    const pauseLocalScraperBtn = document.getElementById('pauseLocalScraperBtn');
-    const resumeLocalScraperBtn = document.getElementById('resumeLocalScraperBtn');
+    const pauseResumeLocalScraperBtn = document.getElementById('pauseResumeLocalScraperBtn');
     const stopLocalScraperBtn = document.getElementById('stopLocalScraperBtn');
-    const refreshLocalScraperBtn = document.getElementById('refreshLocalScraperBtn');
 
     const localScraperSaveStatusEl = document.getElementById('localScraperSaveStatus');
     const localScraperRunStateEl = document.getElementById('localScraperRunState');
@@ -1500,18 +1556,20 @@
     const OPS_TAB_KEY = 'opsHubActiveTab';
     const OPS_LOCAL_SCRAPER_TAB_KEY = 'opsHubLocalScraperTab';
 
-    const OPS_HUB_VERSION_OVERVIEW = 'v0.9.12';
-    const OPS_HUB_VERSION_LOCAL_SCRAPER = 'v0.9.9';
+    const OPS_HUB_VERSION_OVERVIEW = 'v0.9.13';
+    const OPS_HUB_VERSION_LOCAL_SCRAPER = 'v0.9.10';
     const OPS_HUB_VERSION_UPDATED_AT = '2026-03-31';
 
     function setTab(tab, opts = {}) {
       const { persist = true } = opts;
-      const selectedTab = tab === 'local-scraper' || tab === 'skills' ? tab : 'dashboard';
+      const selectedTab = ['dashboard', 'local-scraper', 'skills', 'updates'].includes(tab) ? tab : 'dashboard';
       const isLocal = selectedTab === 'local-scraper';
       const isSkills = selectedTab === 'skills';
-      dashboardViewEl.style.display = (!isLocal && !isSkills) ? '' : 'none';
+      const isUpdates = selectedTab === 'updates';
+      dashboardViewEl.style.display = (!isLocal && !isSkills && !isUpdates) ? '' : 'none';
       localScraperViewEl.style.display = isLocal ? '' : 'none';
       skillsViewEl.style.display = isSkills ? '' : 'none';
+      if (updatesViewEl) updatesViewEl.style.display = isUpdates ? '' : 'none';
       tabMenuItems.forEach((el) => el.classList.toggle('active', el.dataset.tab === selectedTab));
 
       if (persist) {
@@ -1537,6 +1595,12 @@
       if (isSkills && !skillsLoaded) {
         refreshSkillsList().catch((err) => {
           skillsStatusEl.textContent = `Skills load failed: ${err.message}`;
+        });
+      }
+
+      if (isUpdates) {
+        refreshUpdatesView().catch((err) => {
+          if (updatesStatusEl) updatesStatusEl.textContent = `Updates load failed: ${err.message}`;
         });
       }
     }
@@ -1900,6 +1964,65 @@
       skillsLoaded = true;
     };
 
+    const renderUpdatesRows = (items = []) => {
+      if (!updatesRowsEl) return;
+      if (!Array.isArray(items) || !items.length) {
+        setHtmlIfChanged(updatesRowsEl, '<tr><td colspan="4" class="mono">No update history found yet.</td></tr>');
+        return;
+      }
+
+      const rows = items.slice(0, 20).map((item) => {
+        const commit = escapeHtml(item.shortCommit || item.commit || '-');
+        const fullCommit = escapeHtml(item.commit || '');
+        const date = escapeHtml(item.date || '-');
+        const subject = escapeHtml(item.subject || '-');
+        return `<tr>
+          <td>${date}</td>
+          <td class="mono" title="${fullCommit}">${commit}</td>
+          <td>${subject}</td>
+          <td><button class="themeBtn rollbackBtn" data-commit="${fullCommit}" style="padding:6px 10px;">Rollback</button></td>
+        </tr>`;
+      }).join('');
+
+      setHtmlIfChanged(updatesRowsEl, rows);
+    };
+
+    const refreshUpdatesView = async () => {
+      if (updatesOverviewVersionEl) updatesOverviewVersionEl.textContent = OPS_HUB_VERSION_OVERVIEW;
+      if (updatesLocalScraperVersionEl) updatesLocalScraperVersionEl.textContent = OPS_HUB_VERSION_LOCAL_SCRAPER;
+      if (updatesVersionDateEl) updatesVersionDateEl.textContent = OPS_HUB_VERSION_UPDATED_AT;
+      if (updatesStatusEl) updatesStatusEl.textContent = 'Loading update history...';
+
+      const res = await fetch('/api/ops-hub/history', { cache: 'no-store' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || `updates request failed (${res.status})`);
+      }
+
+      renderUpdatesRows(Array.isArray(data.items) ? data.items : []);
+      if (updatesStatusEl) updatesStatusEl.textContent = `Loaded ${Number(data.items?.length || 0)} rollback points · ${new Date().toLocaleTimeString()}`;
+    };
+
+    const rollbackOpsHubToCommit = async (commit) => {
+      const shortCommit = String(commit || '').slice(0, 7);
+      const ok = window.confirm(`Rollback Ops Hub tracked files to ${shortCommit}?\n\nThis restores the saved git version for Overview + Local Scraper UI files.`);
+      if (!ok) return;
+
+      if (updatesStatusEl) updatesStatusEl.textContent = `Rolling back to ${shortCommit}...`;
+      const res = await fetch('/api/ops-hub/rollback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ commit })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || `rollback failed (${res.status})`);
+      }
+
+      if (updatesStatusEl) updatesStatusEl.textContent = data.message || `Rollback applied to ${shortCommit}.`;
+      await refreshUpdatesView();
+    };
+
     const toggleProxyFields = () => {
       let enabled = Boolean(proxyEnabledEl.checked);
       const source = String(proxySourceEl.value || 'webshare');
@@ -1931,15 +2054,95 @@
       retryDelayMs: 4000
     };
 
+    let safePresetRecommended = { ...SAFE_PRESET_DEFAULTS };
+    let lastLoadedProxyCount = 0;
+
+    const getRecommendedSafePresetFromProxyCount = (count) => {
+      const available = Math.max(0, Number(count) || 0);
+
+      if (available <= 1) {
+        return {
+          threads: 1,
+          maxListings: 40,
+          gapSec: 8,
+          retryDelayMs: 7000,
+          note: 'Normal user recommendation: very low proxy pool. Stay on 1 thread, keep sessions short, and use slower gaps to reduce burn rate.'
+        };
+      }
+
+      if (available <= 3) {
+        return {
+          threads: 1,
+          maxListings: 60,
+          gapSec: 6,
+          retryDelayMs: 6000,
+          note: 'Normal user recommendation: small proxy pool. 1 thread is safest. Keep moderate gaps and smaller runs.'
+        };
+      }
+
+      if (available <= 8) {
+        return {
+          threads: 2,
+          maxListings: 80,
+          gapSec: 5,
+          retryDelayMs: 5000,
+          note: 'Normal user recommendation: small-to-medium proxy pool. 2 threads is a safe default for steady runs.'
+        };
+      }
+
+      if (available <= 15) {
+        return {
+          threads: 3,
+          maxListings: 120,
+          gapSec: 4,
+          retryDelayMs: 4500,
+          note: 'Normal user recommendation: healthy proxy pool. 3 threads gives decent speed without pushing too hard.'
+        };
+      }
+
+      if (available <= 30) {
+        return {
+          threads: 4,
+          maxListings: 160,
+          gapSec: 3,
+          retryDelayMs: 4000,
+          note: 'Normal user recommendation: strong proxy pool. 4 threads is a good balanced setting for most users.'
+        };
+      }
+
+      return {
+        threads: 5,
+        maxListings: 220,
+        gapSec: 2,
+        retryDelayMs: 3500,
+        note: 'Normal user recommendation: large proxy pool. 5 threads is still conservative; avoid jumping straight to aggressive settings.'
+      };
+    };
+
+    const updateSafePresetRecommendationNote = (count = lastLoadedProxyCount) => {
+      if (!safePresetRecommendationNoteEl) return;
+      const recommendation = getRecommendedSafePresetFromProxyCount(count);
+      const countLabel = Number(count) > 0 ? `${Number(count)} proxies detected.` : 'No proxy count detected yet.';
+      safePresetRecommendationNoteEl.innerHTML = `${escapeHtml(countLabel)}<br>${escapeHtml(recommendation.note)}<br><strong>Suggested:</strong> Threads ${recommendation.threads} · Max Listings ${recommendation.maxListings} · Gap ${recommendation.gapSec}s · Retry ${recommendation.retryDelayMs}ms`;
+    };
+
+    const refreshSafePresetRecommendation = (count = lastLoadedProxyCount) => {
+      lastLoadedProxyCount = Math.max(0, Number(count) || 0);
+      safePresetRecommended = getRecommendedSafePresetFromProxyCount(lastLoadedProxyCount);
+      updateSafePresetRecommendationNote(lastLoadedProxyCount);
+    };
+
     const resetSafePresetModalToDefaults = () => {
-      if (safePresetThreadsEl) safePresetThreadsEl.value = SAFE_PRESET_DEFAULTS.threads;
-      if (safePresetMaxListingsEl) safePresetMaxListingsEl.value = SAFE_PRESET_DEFAULTS.maxListings;
-      if (safePresetGapSecEl) safePresetGapSecEl.value = SAFE_PRESET_DEFAULTS.gapSec;
-      if (safePresetRetryDelayEl) safePresetRetryDelayEl.value = SAFE_PRESET_DEFAULTS.retryDelayMs;
+      if (safePresetThreadsEl) safePresetThreadsEl.value = safePresetRecommended.threads;
+      if (safePresetMaxListingsEl) safePresetMaxListingsEl.value = safePresetRecommended.maxListings;
+      if (safePresetGapSecEl) safePresetGapSecEl.value = safePresetRecommended.gapSec;
+      if (safePresetRetryDelayEl) safePresetRetryDelayEl.value = safePresetRecommended.retryDelayMs;
+      updateSafePresetRecommendationNote(lastLoadedProxyCount);
     };
 
     const openSafePresetModal = () => {
       if (!safePresetModalEl) return;
+      updateSafePresetRecommendationNote(lastLoadedProxyCount);
       if (safePresetThreadsEl) safePresetThreadsEl.value = Number(maxThreadsEl?.value || SAFE_PRESET_DEFAULTS.threads);
       if (safePresetMaxListingsEl) safePresetMaxListingsEl.value = Number(maxListingsEl?.value || SAFE_PRESET_DEFAULTS.maxListings);
       if (safePresetGapSecEl) safePresetGapSecEl.value = Number(waitTimeSecEl?.value || SAFE_PRESET_DEFAULTS.gapSec);
@@ -1960,16 +2163,16 @@
 
       timeoutMsEl.value = 30000;
       maxAttemptsEl.value = 2;
-      retryDelayMsEl.value = Number(overrides.retryDelayMs ?? SAFE_PRESET_DEFAULTS.retryDelayMs);
-      waitTimeSecEl.value = Number(overrides.gapSec ?? SAFE_PRESET_DEFAULTS.gapSec);
-      maxThreadsEl.value = Number(overrides.threads ?? SAFE_PRESET_DEFAULTS.threads);
-      maxListingsEl.value = Number(overrides.maxListings ?? SAFE_PRESET_DEFAULTS.maxListings);
+      retryDelayMsEl.value = Number(overrides.retryDelayMs ?? safePresetRecommended.retryDelayMs ?? SAFE_PRESET_DEFAULTS.retryDelayMs);
+      waitTimeSecEl.value = Number(overrides.gapSec ?? safePresetRecommended.gapSec ?? SAFE_PRESET_DEFAULTS.gapSec);
+      maxThreadsEl.value = Number(overrides.threads ?? safePresetRecommended.threads ?? SAFE_PRESET_DEFAULTS.threads);
+      maxListingsEl.value = Number(overrides.maxListings ?? safePresetRecommended.maxListings ?? SAFE_PRESET_DEFAULTS.maxListings);
 
       proxyEnabledEl.checked = true;
       if (proxySourceEl.value === 'none') proxySourceEl.value = 'webshare';
 
       toggleProxyFields();
-      localScraperSaveStatusEl.textContent = 'Safe browser preset applied. You can still edit any field.';
+      localScraperSaveStatusEl.textContent = `Safe browser preset applied using recommendation for ${Math.max(0, Number(lastLoadedProxyCount) || 0)} proxies. You can still edit any field.`;
     };
 
     const setLocalScraperForm = (config) => {
@@ -2000,10 +2203,18 @@
       proxyPasswordEl.value = proxy.password || '';
 
       urlTemplateEl.value = search.urlTemplate || '';
-      keywordsEl.value = '';
-      nicheKeywordsEl.value = '';
+      keywordsEl.value = Array.isArray(search.mainKeywords)
+        ? search.mainKeywords.join('\n')
+        : Array.isArray(search.keywords)
+          ? search.keywords.join('\n')
+          : '';
+      nicheKeywordsEl.value = Array.isArray(search.nicheKeywords)
+        ? search.nicheKeywords.join('\n')
+        : '';
       geminiApiKeyEl.value = search.geminiApiKey || '';
-      addressesEl.value = '';
+      addressesEl.value = Array.isArray(search.addresses)
+        ? search.addresses.join('\n')
+        : '';
 
       lastSavedApiKeys.webshare = String(proxy.webshareApiKey || '').trim();
       lastSavedApiKeys.gemini = String(search.geminiApiKey || '').trim();
@@ -2197,6 +2408,10 @@
         setTextIfChanged(lsSummarySuccessEl, '--');
         setTextIfChanged(lsSummaryJobsEl, '--');
         setTextIfChanged(lsSummaryDurationEl, '--');
+        if (pauseResumeLocalScraperBtn) {
+          pauseResumeLocalScraperBtn.textContent = 'Pause';
+          pauseResumeLocalScraperBtn.disabled = true;
+        }
         renderLocalScraperLogs(null);
         renderLocalScraperStats({ runState: null, latest });
         return;
@@ -2236,6 +2451,12 @@
       setTextIfChanged(lsSummarySuccessEl, successRate);
       setTextIfChanged(lsSummaryJobsEl, jobs > 0 ? `${success}/${jobs}` : '--');
       setTextIfChanged(lsSummaryDurationEl, avgDuration);
+
+      if (pauseResumeLocalScraperBtn) {
+        const canToggle = Boolean(runState.running) && !Boolean(runState.stopRequested);
+        pauseResumeLocalScraperBtn.disabled = !canToggle;
+        pauseResumeLocalScraperBtn.textContent = runState.paused ? 'Resume' : 'Pause';
+      }
 
       renderLocalScraperLogs(runState);
       renderLocalScraperStats({ runState, latest });
@@ -2551,6 +2772,18 @@
       }
     };
 
+    const applyRecommendedSettingsFromProxyCount = (count) => {
+      refreshSafePresetRecommendation(count);
+      const recommendation = safePresetRecommended;
+      if (maxThreadsEl) maxThreadsEl.value = recommendation.threads;
+      if (maxListingsEl) maxListingsEl.value = recommendation.maxListings;
+      if (waitTimeSecEl) waitTimeSecEl.value = recommendation.gapSec;
+      if (retryDelayMsEl) retryDelayMsEl.value = recommendation.retryDelayMs;
+      if (threadSuggestionHintEl) {
+        threadSuggestionHintEl.textContent = `Normal user auto-recommendation applied from ${Math.max(0, Number(count) || 0)} proxies: Threads ${recommendation.threads} · Max Listings ${recommendation.maxListings} · Gap ${recommendation.gapSec}s · Retry ${recommendation.retryDelayMs}ms.`;
+      }
+    };
+
     saveLocalScraperBtn?.addEventListener('click', async () => {
       try {
         await saveLocalScraperConfig();
@@ -2584,6 +2817,7 @@
         proxyCountriesSelected = new Set();
         proxyStatusEl.textContent = `Proxies fetched from API: ${fetched} (tested: ${tested})`;
         renderProxyPreview(Array.isArray(data.rows) ? data.rows : []);
+        applyRecommendedSettingsFromProxyCount(tested || fetched);
         updateThreadSuggestionFromProxyCount(tested || fetched);
         pushApiTestResult(`Proxy API OK · fetched=${fetched}, tested=${tested}`);
       } catch (err) {
@@ -2596,6 +2830,7 @@
 
     testProxyBtn?.addEventListener('click', runProxyTest);
     testProxyBtn2?.addEventListener('click', runProxyTest);
+    refreshSafePresetRecommendation(0);
 
     saveReoonApiKeyBtn?.addEventListener('click', async () => {
       try {
@@ -2789,21 +3024,14 @@
       }
     });
 
-    pauseLocalScraperBtn?.addEventListener('click', async () => {
+    pauseResumeLocalScraperBtn?.addEventListener('click', async () => {
       try {
-        await localScraperApi('/api/local-scraper/pause', 'POST');
+        const isPaused = String(pauseResumeLocalScraperBtn?.textContent || '').trim().toLowerCase() === 'resume';
+        await localScraperApi(isPaused ? '/api/local-scraper/resume' : '/api/local-scraper/pause', 'POST');
         await refreshLocalScraperStatus();
       } catch (err) {
-        localScraperSaveStatusEl.textContent = `Pause failed: ${err.message}`;
-      }
-    });
-
-    resumeLocalScraperBtn?.addEventListener('click', async () => {
-      try {
-        await localScraperApi('/api/local-scraper/resume', 'POST');
-        await refreshLocalScraperStatus();
-      } catch (err) {
-        localScraperSaveStatusEl.textContent = `Resume failed: ${err.message}`;
+        const action = String(pauseResumeLocalScraperBtn?.textContent || 'Toggle').trim();
+        localScraperSaveStatusEl.textContent = `${action} failed: ${err.message}`;
       }
     });
 
@@ -2816,20 +3044,31 @@
       }
     });
 
-    refreshLocalScraperBtn?.addEventListener('click', async () => {
-      try {
-        await refreshLocalScraperStatus();
-      } catch (err) {
-        localScraperSaveStatusEl.textContent = `Refresh failed: ${err.message}`;
-      }
-    });
-
-
     refreshSkillsBtn?.addEventListener('click', async () => {
       try {
         await refreshSkillsList();
       } catch (err) {
         skillsStatusEl.textContent = `Skills refresh failed: ${err.message}`;
+      }
+    });
+
+    refreshUpdatesBtn?.addEventListener('click', async () => {
+      try {
+        await refreshUpdatesView();
+      } catch (err) {
+        if (updatesStatusEl) updatesStatusEl.textContent = `Updates refresh failed: ${err.message}`;
+      }
+    });
+
+    updatesRowsEl?.addEventListener('click', async (event) => {
+      const button = event.target?.closest?.('.rollbackBtn');
+      if (!button) return;
+      const commit = String(button.getAttribute('data-commit') || '').trim();
+      if (!commit) return;
+      try {
+        await rollbackOpsHubToCommit(commit);
+      } catch (err) {
+        if (updatesStatusEl) updatesStatusEl.textContent = `Rollback failed: ${err.message}`;
       }
     });
 
