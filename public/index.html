@@ -1054,6 +1054,7 @@
               <textarea id="kcZipInput" placeholder="Paste keywords and ZIPs (one per line). Example: plumber | 10001" style="width:100%; min-height:90px; border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:10px; font-size:.85rem;"></textarea>
               <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
                 <button id="parseKcZipBtn" class="themeBtn" style="padding:8px 10px;">Parse</button>
+                <button id="saveKcZipBtn" class="themeBtn" style="padding:8px 10px;">Save Keywords</button>
                 <button id="selectAllKcZipBtn" class="themeBtn" style="padding:8px 10px;">Select All</button>
                 <select id="kcZipKeywordFilter" style="min-width:180px; border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:10px; padding:7px 10px; font-size:.82rem;">
                   <option value="">All keywords</option>
@@ -1383,6 +1384,7 @@
     const addressesEl = document.getElementById('addresses');
     const kcZipInputEl = document.getElementById('kcZipInput');
     const parseKcZipBtn = document.getElementById('parseKcZipBtn');
+    const saveKcZipBtn = document.getElementById('saveKcZipBtn');
     const selectAllKcZipBtn = document.getElementById('selectAllKcZipBtn');
     const kcZipKeywordFilterEl = document.getElementById('kcZipKeywordFilter');
     const kcZipStatusEl = document.getElementById('kcZipStatus');
@@ -1545,6 +1547,7 @@
 
     const OPS_TAB_KEY = 'opsHubActiveTab';
     const OPS_LOCAL_SCRAPER_TAB_KEY = 'opsHubLocalScraperTab';
+    const OPS_KCZIP_INPUT_KEY = 'opsHubLocalScraperKcZipInput';
 
     const OPS_HUB_VERSION_OVERVIEW = 'v0.9.13';
     const OPS_HUB_VERSION_LOCAL_SCRAPER = 'v0.9.10';
@@ -2490,6 +2493,7 @@
     const loadLocalScraperConfig = async () => {
       const data = await localScraperApi('/api/local-scraper/config');
       setLocalScraperForm(data.config || {});
+      loadSavedKcZipInput();
       localScraperConfigLoaded = true;
       localScraperSaveStatusEl.textContent = `Config loaded (${new Date().toLocaleTimeString()})`;
     };
@@ -2652,6 +2656,25 @@
     geminiApiKeyEl?.addEventListener('input', refreshApiSaveButtons);
     reoonApiKeyEl?.addEventListener('input', refreshApiSaveButtons);
 
+    const saveKcZipInput = () => {
+      if (!kcZipInputEl) return;
+      try {
+        localStorage.setItem(OPS_KCZIP_INPUT_KEY, String(kcZipInputEl.value || ''));
+      } catch {}
+    };
+
+    const loadSavedKcZipInput = () => {
+      if (!kcZipInputEl) return;
+      try {
+        const saved = String(localStorage.getItem(OPS_KCZIP_INPUT_KEY) || '');
+        if (saved.trim()) {
+          kcZipInputEl.value = saved;
+          parseKcZipBtn?.click();
+          if (kcZipStatusEl) kcZipStatusEl.textContent = 'Loaded saved parser data.';
+        }
+      } catch {}
+    };
+
     parseKcZipBtn?.addEventListener('click', () => {
       const lines = String(kcZipInputEl?.value || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       const keywordPool = [];
@@ -2700,6 +2723,12 @@
       parsedStandaloneZips = uniqZips;
       renderKcZipRows();
       if (kcZipStatusEl) kcZipStatusEl.textContent = `Parsed rows: ${rows.length} · keywords: ${uniqKeywords.length} · zips: ${uniqZips.length}`;
+      saveKcZipInput();
+    });
+
+    saveKcZipBtn?.addEventListener('click', () => {
+      saveKcZipInput();
+      if (kcZipStatusEl) kcZipStatusEl.textContent = 'Keywords saved. They will stay after refresh until cleared.';
     });
 
     selectAllKcZipBtn?.addEventListener('click', () => {
@@ -3819,7 +3848,13 @@
       const claudeRunning = claudeSessions.some(s => String(s.status || '').toLowerCase() === 'running');
       const claudeConnected = external?.claude?.connected !== false;
       const claudeDown = !claudeRunning || !claudeConnected;
-      const formatTaskLine = (s) => `${escapeHtml(s.id || '-')}: ${escapeHtml(s.task || '-')}`;
+      const formatTaskLine = (s) => {
+        const model = String(s.model || '').trim() || 'worker';
+        const action = String(s.currentAction || '').trim();
+        const task = String(s.task || s.latestPrompt || 'Processing request').trim();
+        const mode = /wait|queue|pending/i.test(action) ? 'waiting' : 'working';
+        return `${escapeHtml(model)} · ${escapeHtml(mode)} · ${escapeHtml(task)}`;
+      };
       const taskQueueHtml = `
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
           <div class="mono">Active: ${activeTasks.length} · Queued: ${queuedTasks.length}</div>
