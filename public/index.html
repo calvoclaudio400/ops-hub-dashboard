@@ -2493,9 +2493,11 @@
     const loadLocalScraperConfig = async () => {
       const data = await localScraperApi('/api/local-scraper/config');
       setLocalScraperForm(data.config || {});
-      loadSavedKcZipInput();
       localScraperConfigLoaded = true;
       localScraperSaveStatusEl.textContent = `Config loaded (${new Date().toLocaleTimeString()})`;
+      
+      // Load saved keyword/ZIP parser data from localStorage after config loads
+      setTimeout(() => loadSavedKcZipInput(), 100);
     };
 
     const saveLocalScraperConfig = async () => {
