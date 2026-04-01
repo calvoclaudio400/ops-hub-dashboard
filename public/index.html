@@ -3899,6 +3899,13 @@
         const mode = /wait|queue|pending/i.test(action) ? 'waiting to start' : 'working now';
         return `${escapeHtml(model)} · ${escapeHtml(mode)} · ${escapeHtml(task)}`;
       };
+      const formatTaskWithTime = (s, status) => {
+        const ts = s.startedAt || s.createdAt || Date.now();
+        const timeStr = new Date(ts).toLocaleTimeString();
+        const elapsed = Math.floor((Date.now() - ts) / 1000);
+        const durStr = elapsed >= 60 ? `${Math.floor(elapsed/60)}m ${elapsed%60}s` : `${elapsed}s`;
+        return `<div class="event"><div><strong>${status}</strong> · ${formatTaskLine(s)}</div><div class="et">${timeStr} · ${durStr}</div></div>`;
+      };
       const taskQueueHtml = `
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:8px;">
           <div class="mono">Active: ${activeTasks.length} · Queued: ${queuedTasks.length}</div>
@@ -3909,8 +3916,8 @@
           </div>
         </div>
         <div style="display:grid; gap:6px;">
-          ${activeTasks.slice(0, 5).map(s => `<div class="event"><div><strong>DOING</strong> · ${formatTaskLine(s)}</div></div>`).join('') || '<div class="mono">No active tasks</div>'}
-          ${queuedTasks.slice(0, 5).map(s => `<div class="event"><div><strong>QUEUED</strong> · ${formatTaskLine(s)}</div></div>`).join('') || '<div class="mono">No queued tasks</div>'}
+          ${activeTasks.slice(0, 5).map(s => formatTaskWithTime(s, 'DOING')).join('') || '<div class="mono">No active tasks</div>'}
+          ${queuedTasks.slice(0, 5).map(s => formatTaskWithTime(s, 'QUEUED')).join('') || '<div class="mono">No queued tasks</div>'}
         </div>
       `;
       setHtmlIfChanged(overviewTasksEl, taskQueueHtml);
