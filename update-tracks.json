@@ -2,9 +2,16 @@
   "tracks": {
     "overview": {
       "label": "Overview",
-      "version": "v0.9.13",
+      "version": "v0.9.14",
       "description": "Main dashboard / top bar / overview widgets",
       "items": [
+        {
+          "version": "v0.9.14",
+          "date": "2026-04-01",
+          "title": "Added timestamps and live timers to task cards",
+          "summary": "Tasks & Queue now show start time and live duration (e.g., 2m 15s) matching Events format.",
+          "commit": "3bfa0dc"
+        },
         {
           "version": "v0.9.13",
           "date": "2026-03-31",
