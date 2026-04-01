@@ -1,6 +1,6 @@
 {
   "name": "ops-hub",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Realtime Ops Hub dashboard for sub-agent observability",
   "main": "server.js",
   "scripts": {
