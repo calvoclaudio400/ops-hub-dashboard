@@ -1,10 +1,17 @@
 {
   "tracks": {
     "overview": {
-      "label": "Overview",
-      "version": "v0.9.14",
-      "description": "Main dashboard / top bar / overview widgets",
+      "label": "Dashboard",
+      "version": "v0.9.15",
+      "description": "Main dashboard / top bar / dashboard widgets",
       "items": [
+        {
+          "version": "v0.9.15",
+          "date": "2026-04-02",
+          "title": "Renamed Overview to Dashboard",
+          "summary": "All user-facing 'Overview' labels changed to 'Dashboard' for clarity.",
+          "commit": "pending"
+        },
         {
           "version": "v0.9.14",
           "date": "2026-04-01",

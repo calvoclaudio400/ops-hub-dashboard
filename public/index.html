@@ -863,7 +863,7 @@
       <div class="brandSub">Realtime observability</div>
       <div class="menu">
         <div class="menuSection">Control</div>
-        <div class="menuItem active" data-tab="dashboard"><span class="menuItemIcon">▮</span><span>Overview</span></div>
+        <div class="menuItem active" data-tab="dashboard"><span class="menuItemIcon">▮</span><span>Dashboard</span></div>
         <div class="menuItem" data-tab="local-scraper"><span class="menuItemIcon">▦</span><span>Local Scraper</span></div>
 
         <div class="menuSection">Agent</div>
@@ -878,7 +878,7 @@
         <div class="topBadges">
           <div class="topBadge"><span class="topBadgeDot"></span><span id="openclawVersionBadge">OpenClaw -</span></div>
           <div class="topBadge"><span class="topBadgeDot"></span><span id="openclawHealthBadge">Health -</span></div>
-          <div class="topBadge"><span class="topBadgeDot"></span><span id="overviewUiVersionBadge">Overview Build -</span></div>
+          <div class="topBadge"><span class="topBadgeDot"></span><span id="overviewUiVersionBadge">Dashboard Build -</span></div>
           <div class="topBadge" id="openclawUpdateBadgeWrap" style="display:none; cursor:pointer;" title="Open OpenClaw dashboard"><span class="topBadgeDot"></span><span id="openclawUpdateBadge">Update -</span></div>
         </div>
         <div class="topBarRight">
@@ -1213,7 +1213,7 @@
           </div>
           <div class="mono" id="updatesStatus" style="margin-top:8px;">Loading update history...</div>
           <div class="lsSummaryGrid" style="margin-top:10px;">
-            <div class="lsSummaryCard"><div class="k">Overview Version</div><div id="updatesOverviewVersion" class="v">-</div></div>
+            <div class="lsSummaryCard"><div class="k">Dashboard Version</div><div id="updatesOverviewVersion" class="v">-</div></div>
             <div class="lsSummaryCard"><div class="k">Local Scraper Version</div><div id="updatesLocalScraperVersion" class="v">-</div></div>
             <div class="lsSummaryCard"><div class="k">Updates Page Version</div><div id="updatesPageVersion" class="v">-</div></div>
           </div>
@@ -1548,7 +1548,7 @@
     const OPS_LOCAL_SCRAPER_TAB_KEY = 'opsHubLocalScraperTab';
     const OPS_KCZIP_INPUT_KEY = 'opsHubLocalScraperKcZipInput';
 
-    const OPS_HUB_VERSION_OVERVIEW = 'v0.9.13';
+    const OPS_HUB_VERSION_OVERVIEW = 'v0.9.15';
     const OPS_HUB_VERSION_LOCAL_SCRAPER = 'v0.9.11';
     const OPS_HUB_VERSION_UPDATES_PAGE = 'v0.1.1';
     const OPS_HUB_VERSION_UPDATED_AT = '2026-04-01';
@@ -2028,7 +2028,7 @@
 
       renderUpdateTracks(data.tracks || {});
       const count = Object.values(data.tracks || {}).reduce((sum, track) => sum + Number(Array.isArray(track?.items) ? track.items.length : 0), 0);
-      if (updatesStatusEl) updatesStatusEl.textContent = `Loaded ${count} patch notes across Overview, Local Scraper, and Updates page · ${new Date().toLocaleTimeString()}`;
+      if (updatesStatusEl) updatesStatusEl.textContent = `Loaded ${count} patch notes across Dashboard, Local Scraper, and Updates page · ${new Date().toLocaleTimeString()}`;
     };
 
     const rollbackOpsHubToCommit = async (commit, track = 'selected track') => {
