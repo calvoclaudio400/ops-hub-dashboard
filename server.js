@@ -1391,14 +1391,20 @@ async function syncClaudeFrom580() {
     if (CC580_ROTATION_ENABLED && shouldRotateKey(item)) {
       state.external.claude.rotationStatus = "rotating";
       addEvent("sync", "claude key rotation triggered");
-      await createNewTokenOn580();
-      state.external.claude.lastRotation = new Date().toISOString();
-      state.external.claude.rotationStatus = "rotated";
+      try {
+        await createNewTokenOn580();
+        state.external.claude.lastRotation = new Date().toISOString();
+        state.external.claude.rotationStatus = "rotated";
 
-      // re-fetch latest token list after create
-      json = await fetchList();
-      items = json?.data?.items || [];
-      item = items[0] || item;
+        // re-fetch latest token list after create
+        json = await fetchList();
+        items = json?.data?.items || [];
+        item = items[0] || item;
+      } catch (rotateErr) {
+        state.external.claude.rotationStatus = "error";
+        state.external.claude.lastError = `rotation_failed:${String(rotateErr?.message || rotateErr)}`;
+        addEvent("warn", `claude rotation failed, keeping existing key: ${String(rotateErr?.message || rotateErr)}`);
+      }
     } else {
       state.external.claude.rotationStatus = "idle";
     }
@@ -1497,9 +1503,35 @@ async function fetchTavilyDetails() {
       if (!res.ok) throw new Error(`http_${res.status}`);
       const json = await res.json().catch(() => ({}));
       const data = json?.data || json || {};
-      const used = toNum(pickPath(data, ["credits_used", "used_credits", "usage.credits_used", "usage.used"]));
-      const limit = toNum(pickPath(data, ["credits_limit", "total_credits", "plan.credits_limit", "usage.limit"]));
-      const remaining = toNum(pickPath(data, ["credits_remaining", "remaining_credits", "usage.remaining"]));
+      const used = toNum(pickPath(data, [
+        "credits_used",
+        "used_credits",
+        "usage.credits_used",
+        "usage.used",
+        "account.plan_usage",
+        "key.usage",
+        "plan_usage"
+      ]));
+      const limit = toNum(pickPath(data, [
+        "credits_limit",
+        "total_credits",
+        "plan.credits_limit",
+        "usage.limit",
+        "account.plan_limit",
+        "key.limit",
+        "plan_limit"
+      ]));
+      let remaining = toNum(pickPath(data, [
+        "credits_remaining",
+        "remaining_credits",
+        "usage.remaining",
+        "account.plan_remaining",
+        "remaining"
+      ]));
+
+      if (remaining === null && used !== null && limit !== null && limit > 0) {
+        remaining = Math.max(0, limit - used);
+      }
 
       let pct = null;
       if (remaining !== null && limit && limit > 0) pct = Math.round((remaining / limit) * 100);
