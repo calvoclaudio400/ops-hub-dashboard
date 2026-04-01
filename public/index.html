@@ -3881,11 +3881,22 @@
       const claudeRunning = claudeSessions.some(s => String(s.status || '').toLowerCase() === 'running');
       const claudeConnected = external?.claude?.connected !== false;
       const claudeDown = !claudeRunning || !claudeConnected;
+      const humanizeTask = (rawTask) => {
+        const t = String(rawTask || '').trim();
+        if (!t) return 'Processing current request';
+        const lower = t.toLowerCase();
+        if (lower.includes('etl pipeline hardening')) return 'Improving data flow reliability (import -> process -> output)';
+        if (lower.includes('log parser tuning')) return 'Improving log reading so errors are clearer and easier to track';
+        if (lower.includes('ui observability panel')) return 'Updating dashboard UI cards and live status display';
+        if (lower.includes('gmn dashboard mirror telemetry')) return 'Syncing GMN usage, cost, and token stats into dashboard';
+        return t;
+      };
+
       const formatTaskLine = (s) => {
         const model = String(s.model || '').trim() || 'worker';
         const action = String(s.currentAction || '').trim();
-        const task = String(s.task || s.latestPrompt || 'Processing request').trim();
-        const mode = /wait|queue|pending/i.test(action) ? 'waiting' : 'working';
+        const task = humanizeTask(String(s.task || s.latestPrompt || 'Processing request').trim());
+        const mode = /wait|queue|pending/i.test(action) ? 'waiting to start' : 'working now';
         return `${escapeHtml(model)} · ${escapeHtml(mode)} · ${escapeHtml(task)}`;
       };
       const taskQueueHtml = `
