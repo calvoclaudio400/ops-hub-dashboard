@@ -1,0 +1,32 @@
+<service>
+	<id>opshub.exe</id>
+	<name>OpsHub</name>
+	<description>Ops Hub Dashboard - Independent monitoring service</description>
+	<executable>C:\Program Files\nodejs\node.exe</executable>
+	<argument>--max-old-space-size=512</argument>
+	<argument>C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\node_modules\node-windows\lib\wrapper.js</argument>
+	<argument>--file</argument>
+	<argument>C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js</argument>
+	<argument>--scriptoptions=</argument>
+	<argument>--log</argument>
+	<argument>OpsHub wrapper</argument>
+	<argument>--grow</argument>
+	<argument>0.25</argument>
+	<argument>--wait</argument>
+	<argument>1</argument>
+	<argument>--maxrestarts</argument>
+	<argument>3</argument>
+	<argument>--abortonerror</argument>
+	<argument>n</argument>
+	<argument>--stopparentfirst</argument>
+	<argument>undefined</argument>
+	<logmode>rotate</logmode>
+	<stoptimeout>30sec</stoptimeout>
+	<env name="NODE_ENV" value="production"/>
+	<serviceaccount>
+		<domain>DTZWDZGMCW</domain>
+		<user>LocalSystem</user>
+		<password></password>
+	</serviceaccount>
+	<workingdirectory>C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub</workingdirectory>
+</service>
