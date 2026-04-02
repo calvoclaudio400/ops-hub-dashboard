@@ -11,6 +11,9 @@ const { pathToFileURL } = require("url");
 
 const execFileAsync = promisify(execFile);
 
+// Huawei LLM Agent scraper
+const { syncHuaweiData, getHuaweiData, setToken, HUAWEI_CONFIG } = require("./huawei-llm-scraper");
+
 const app = express();
 const PORT = process.env.PORT || 4312;
 const OPENCLAW_ROOT_CANDIDATES = [
@@ -2519,9 +2522,45 @@ app.get("/api/stream", (req, res) => {
   });
 });
 
+// Huawei LLM Agent API endpoints
+app.get("/api/huawei-llm", (_req, res) => {
+  res.json({ ok: true, data: getHuaweiData() });
+});
+
+app.post("/api/huawei-llm/sync", async (_req, res) => {
+  try {
+    const data = await syncHuaweiData();
+    res.json({ ok: true, data });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: String(err.message || err) });
+  }
+});
+
+app.post("/api/huawei-llm/token", (req, res) => {
+  const { token } = req.body || {};
+  if (!token || typeof token !== "string") {
+    return res.status(400).json({ ok: false, error: "token string required" });
+  }
+  setToken(token);
+  res.json({ ok: true, message: "Token saved" });
+});
+
+// Start Huawei sync interval
+setInterval(async () => {
+  try {
+    await syncHuaweiData();
+  } catch (err) {
+    console.error("Huawei sync error:", err.message);
+  }
+}, HUAWEI_CONFIG.refreshIntervalMs);
+
+// Initial sync
+syncHuaweiData().catch(err => console.error("Initial Huawei sync error:", err.message));
+
 app.listen(PORT, () => {
   console.log(`Ops Hub running: http://localhost:${PORT}`);
   if (CLAUDE_SYNC_ENABLED) {
     console.log(`Claude sync enabled: ${CC580_BASE_URL}${CC580_TOKEN_PATH}`);
   }
+  console.log(`Huawei LLM sync enabled: ${HUAWEI_CONFIG.baseUrl}`);
 });
