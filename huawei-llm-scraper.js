@@ -6,9 +6,31 @@ const path = require("path");
 
 const execFileAsync = promisify(execFile);
 
+const CONFIG_FILE = path.join(__dirname, ".huawei-config.json");
+
+function loadPersistedToken() {
+  try {
+    if (fs.existsSync(CONFIG_FILE)) {
+      const cfg = JSON.parse(fs.readFileSync(CONFIG_FILE, "utf8"));
+      return cfg.apiToken || "";
+    }
+  } catch (err) {
+    console.error("Failed to load persisted token:", err.message);
+  }
+  return "";
+}
+
+function savePersistedToken(token) {
+  try {
+    fs.writeFileSync(CONFIG_FILE, JSON.stringify({ apiToken: token }, null, 2));
+  } catch (err) {
+    console.error("Failed to save persisted token:", err.message);
+  }
+}
+
 const HUAWEI_CONFIG = {
   baseUrl: process.env.HUAWEI_LLM_URL || "https://huawei.llm-agent.cc",
-  apiToken: process.env.HUAWEI_LLM_TOKEN || "",
+  apiToken: process.env.HUAWEI_LLM_TOKEN || loadPersistedToken(),
   refreshIntervalMs: Number(process.env.HUAWEI_SYNC_INTERVAL_MS || 60000 * 5) // 5 min default
 };
 
@@ -182,6 +204,7 @@ function getHuaweiData() {
 // Set API token
 function setToken(token) {
   HUAWEI_CONFIG.apiToken = token;
+  savePersistedToken(token);
   // Trigger immediate sync
   syncHuaweiData().catch(err => console.error("Sync after token set failed:", err.message));
   return { saved: true };
