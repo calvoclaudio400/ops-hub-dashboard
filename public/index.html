@@ -918,6 +918,12 @@
         <div class="gmnDeck" id="jnmCards"></div>
         <div class="mono" id="jnmError" style="margin-top:8px"></div>
 
+        <div style="font-weight:600; margin:12px 0 8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div><a href="https://huawei.llm-agent.cc/" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:none;">Huawei LLM (Kimi) ↗</a> <span class="mono" id="huaweiSyncTime"></span></div>
+        </div>
+        <div class="ccDeck" id="huaweiCards"></div>
+        <div class="mono" id="huaweiError" style="margin-top:8px"></div>
+
       </section>
 
       <section class="grid3">
@@ -3975,6 +3981,85 @@
       };
     }
 
+    let lastHuaweiData = null;
+    async function fetchHuaweiData() {
+      try {
+        const res = await fetch('/api/huawei-llm', { cache: 'no-store' });
+        if (!res.ok) return;
+        const payload = await res.json();
+        if (!payload.ok) return;
+        lastHuaweiData = payload.data || null;
+        renderHuawei(lastHuaweiData);
+      } catch {}
+    }
+
+    function renderHuawei(data) {
+      if (!data) return;
+      const huaweiCardsEl = document.getElementById('huaweiCards');
+      const huaweiSyncTimeEl = document.getElementById('huaweiSyncTime');
+      const huaweiErrorEl = document.getElementById('huaweiError');
+      if (!huaweiCardsEl) return;
+
+      const logs = Array.isArray(data.logs) ? data.logs : [];
+      const totalQuota = logs.reduce((s, r) => s + (Number(r.quota) || 0), 0);
+      const totalPrompt = logs.reduce((s, r) => s + (Number(r.prompt_tokens) || 0), 0);
+      const totalCompletion = logs.reduce((s, r) => s + (Number(r.completion_tokens) || 0), 0);
+      const successCount = logs.filter(r => r.type === 2).length;
+      const errorCount = logs.filter(r => r.type === 5).length;
+      const lastEntry = logs[0] || {};
+      const tokenName = lastEntry.token_name || 'N/A';
+      const modelName = lastEntry.model_name || 'kimi-for-coding';
+
+      const panels = [
+        {
+          title: 'Usage Summary',
+          rows: [
+            { icon: '💰', iconClass: 'balance', label: 'Total Quota Used', value: totalQuota.toLocaleString() },
+            { icon: '✅', iconClass: 'success', label: 'Successful Requests', value: successCount.toLocaleString() },
+            { icon: '❌', iconClass: 'error', label: 'Errors', value: errorCount.toLocaleString() }
+          ]
+        },
+        {
+          title: 'Token Stats',
+          rows: [
+            { icon: '▶', iconClass: 'prompt', label: 'Prompt Tokens', value: totalPrompt.toLocaleString() },
+            { icon: '◀', iconClass: 'completion', label: 'Completion Tokens', value: totalCompletion.toLocaleString() },
+            { icon: 'Σ', iconClass: 'total', label: 'Total Tokens', value: (totalPrompt + totalCompletion).toLocaleString() }
+          ]
+        },
+        {
+          title: 'Token Info',
+          rows: [
+            { icon: '🔑', iconClass: 'token', label: 'Token Name', value: tokenName },
+            { icon: '🤖', iconClass: 'model', label: 'Model', value: modelName }
+          ]
+        }
+      ];
+
+      const html = panels.map(panel => `
+        <div class="ccPanel">
+          <div class="ccTitle">${escapeHtml(panel.title)}</div>
+          <div class="ccRows">
+            ${panel.rows.map(row => `
+              <div class="ccRow">
+                <span class="ccIcon ${escapeHtml(row.iconClass)}">${escapeHtml(row.icon)}</span>
+                <div class="ccRowMain">
+                  <div>
+                    <div class="ccLabel">${escapeHtml(row.label)}</div>
+                    <div class="ccValue">${escapeHtml(row.value)}</div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      setHtmlIfChanged(huaweiCardsEl, html);
+      setTextIfChanged(huaweiSyncTimeEl, data.lastSync ? `· last sync ${new Date(data.lastSync).toLocaleTimeString()}` : '');
+      setTextIfChanged(huaweiErrorEl, data.lastError ? `error: ${data.lastError}` : '');
+    }
+
     if (overviewUiVersionBadgeEl) overviewUiVersionBadgeEl.textContent = `Version ${OPS_HUB_VERSION_OVERVIEW} · Updated ${OPS_HUB_VERSION_UPDATED_AT}`;
     if (localScraperUiVersionBadgeEl) localScraperUiVersionBadgeEl.textContent = `Version ${OPS_HUB_VERSION_LOCAL_SCRAPER} · Updated ${OPS_HUB_VERSION_UPDATED_AT}`;
 
@@ -4003,6 +4088,9 @@
     setInterval(() => {
       renderJNMResetCountdown();
     }, 1000);
+
+    fetchHuaweiData();
+    setInterval(fetchHuaweiData, 30000);
   </script>
 </body>
 </html>
