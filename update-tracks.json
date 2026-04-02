@@ -44,9 +44,16 @@
     },
     "localScraper": {
       "label": "Local Scraper",
-      "version": "v0.9.11",
+      "version": "v0.9.17",
       "description": "Parser / controls / proxy recommendations / run controls",
       "items": [
+        {
+          "version": "v0.9.17",
+          "date": "2026-04-03",
+          "title": "Fixed browser launch crash (Edge/Chrome compatibility)",
+          "summary": "Updated browser launch args to prevent Edge crash with safer defaults.",
+          "commit": "045701d"
+        },
         {
           "version": "v0.9.11",
           "date": "2026-04-01",
