@@ -204,32 +204,32 @@ const CC580_TOPUP_RATE_LIMIT_WINDOW_MS = Number(process.env.CC580_TOPUP_RATE_LIM
 const CC580_TOPUP_RATE_LIMIT_MAX_ATTEMPTS = Number(process.env.CC580_TOPUP_RATE_LIMIT_MAX_ATTEMPTS || 5);
 const CC580_TOPUP_LOCKOUT_MS = Number(process.env.CC580_TOPUP_LOCKOUT_MS || 15 * 60 * 1000);
 
-const GMN_BASE_URL = process.env.GMN_BASE_URL || "https://gmn.chuangzuoli.com";
-const GMN_API_KEY = process.env.GMN_API_KEY || "";
-const GMN_MODELS_PATH = process.env.GMN_MODELS_PATH || "/v1/models";
-const GMN_SYNC_INTERVAL_MS = Number(process.env.GMN_SYNC_INTERVAL_MS || 30000);
-const GMN_SESSION_COOKIE = process.env.GMN_SESSION_COOKIE || "";
-const GMN_COOKIE_FULL = process.env.GMN_COOKIE_FULL || "";
-const GMN_LOGIN_PATH = process.env.GMN_LOGIN_PATH || "/api/v1/auth/login";
-const GMN_LOGIN_EMAIL = process.env.GMN_LOGIN_EMAIL || "";
-const GMN_LOGIN_PASSWORD = process.env.GMN_LOGIN_PASSWORD || "";
-const GMN_DASHBOARD_STATS_PATH = process.env.GMN_DASHBOARD_STATS_PATH || "/api/v1/usage/dashboard/stats";
-const GMN_DASHBOARD_TREND_PATH = process.env.GMN_DASHBOARD_TREND_PATH || "/api/v1/usage/dashboard/trend";
-const GMN_DASHBOARD_MODELS_PATH = process.env.GMN_DASHBOARD_MODELS_PATH || "/api/v1/usage/dashboard/models";
-const GMN_USAGE_STATS_PATH = process.env.GMN_USAGE_STATS_PATH || "/api/v1/usage/stats";
-const GMN_KEYS_PATH = process.env.GMN_KEYS_PATH || "/api/v1/keys";
-const GMN_SUBSCRIPTIONS_PATH = process.env.GMN_SUBSCRIPTIONS_PATH || "/api/v1/subscriptions";
-const GMN_REDEEM_PATH = process.env.GMN_REDEEM_PATH || "/api/v1/redeem";
-const GMN_REDEEM_FALLBACK_PATHS = (process.env.GMN_REDEEM_FALLBACK_PATHS || "/api/redeem")
+const JNM_BASE_URL = process.env.JNM_BASE_URL || "https://www.jnm.lol";
+const JNM_API_KEY = process.env.JNM_API_KEY || "";
+const JNM_MODELS_PATH = process.env.JNM_MODELS_PATH || "/v1/models";
+const JNM_SYNC_INTERVAL_MS = Number(process.env.JNM_SYNC_INTERVAL_MS || 10000);
+const JNM_SESSION_COOKIE = process.env.JNM_SESSION_COOKIE || "";
+const JNM_COOKIE_FULL = process.env.JNM_COOKIE_FULL || "";
+const JNM_LOGIN_PATH = process.env.JNM_LOGIN_PATH || "/api/v1/auth/login";
+const JNM_LOGIN_EMAIL = process.env.JNM_LOGIN_EMAIL || "";
+const JNM_LOGIN_PASSWORD = process.env.JNM_LOGIN_PASSWORD || "";
+const JNM_DASHBOARD_STATS_PATH = process.env.JNM_DASHBOARD_STATS_PATH || "/api/v1/usage/dashboard/stats";
+const JNM_DASHBOARD_TREND_PATH = process.env.JNM_DASHBOARD_TREND_PATH || "/api/v1/usage/dashboard/trend";
+const JNM_DASHBOARD_MODELS_PATH = process.env.JNM_DASHBOARD_MODELS_PATH || "/api/v1/usage/dashboard/models";
+const JNM_USAGE_STATS_PATH = process.env.JNM_USAGE_STATS_PATH || "/api/v1/usage/stats";
+const JNM_KEYS_PATH = process.env.JNM_KEYS_PATH || "/api/v1/keys";
+const JNM_SUBSCRIPTIONS_PATH = process.env.JNM_SUBSCRIPTIONS_PATH || "/api/v1/subscriptions";
+const JNM_REDEEM_PATH = process.env.JNM_REDEEM_PATH || "/api/v1/redeem";
+const JNM_REDEEM_FALLBACK_PATHS = (process.env.JNM_REDEEM_FALLBACK_PATHS || "/api/redeem")
   .split(",")
   .map((v) => String(v || "").trim())
   .filter(Boolean);
-const GMN_REDEEM_CODE_FIELDS = (process.env.GMN_REDEEM_CODE_FIELDS || "code,key,redeem_code,redemption_code")
+const JNM_REDEEM_CODE_FIELDS = (process.env.JNM_REDEEM_CODE_FIELDS || "code,key,redeem_code,redemption_code")
   .split(",")
   .map((v) => String(v || "").trim())
   .filter(Boolean);
-const GMN_DAILY_MAX_USD = Number(process.env.GMN_DAILY_MAX_USD || 90);
-const GMN_RESET_TIMEZONE = process.env.GMN_RESET_TIMEZONE || "Asia/Shanghai";
+const JNM_DAILY_MAX_USD = Number(process.env.JNM_DAILY_MAX_USD || 90);
+const JNM_RESET_TIMEZONE = process.env.JNM_RESET_TIMEZONE || "Asia/Shanghai";
 
 const TAVILY_API_KEY = process.env.TAVILY_API_KEY || "";
 const TAVILY_BASE_URL = process.env.TAVILY_BASE_URL || "https://api.tavily.com";
@@ -250,7 +250,7 @@ function readOpenCodeTrialConfig() {
       enabled: json?.enabled !== false,
       mode: String(json?.mode || "trial-safe"),
       applyTo: Array.isArray(json?.applyTo) ? json.applyTo.map((x) => String(x)) : ["coding-tasks-only"],
-      fallback: String(json?.fallback || "gmn-codex"),
+      fallback: String(json?.fallback || "Jnm-codex"),
       maxParallelTasks: Number(json?.maxParallelTasks || 1),
       notes: String(json?.notes || "")
     };
@@ -259,7 +259,7 @@ function readOpenCodeTrialConfig() {
       enabled: true,
       mode: "trial-safe",
       applyTo: ["coding-tasks-only"],
-      fallback: "gmn-codex",
+      fallback: "Jnm-codex",
       maxParallelTasks: 1,
       notes: "OpenCode safe trial mode"
     };
@@ -279,14 +279,14 @@ const CC580_SYNC_INTERVAL_MS = Number(process.env.CC580_SYNC_INTERVAL_MS || 1000
 let runtimeCookieFull = (CC580_COOKIE_FULL || (CC580_SESSION_COOKIE ? `session=${CC580_SESSION_COOKIE}` : "")).trim();
 let loginInFlight = null;
 
-let runtimeGmnCookieFull = (GMN_COOKIE_FULL || (GMN_SESSION_COOKIE ? `session=${GMN_SESSION_COOKIE}` : "")).trim();
-let runtimeGmnBearer = GMN_API_KEY ? `Bearer ${GMN_API_KEY}` : "";
-let gmnLoginInFlight = null;
+let runtimeJnmCookieFull = (JNM_COOKIE_FULL || (JNM_SESSION_COOKIE ? `session=${JNM_SESSION_COOKIE}` : "")).trim();
+let runtimeJnmBearer = JNM_API_KEY ? `Bearer ${JNM_API_KEY}` : "";
+let jnmLoginInFlight = null;
 
 const cc580TopupPaths = [...new Set([CC580_TOPUP_PATH, ...CC580_TOPUP_FALLBACK_PATHS])];
 const cc580TopupCodeFields = CC580_TOPUP_CODE_FIELDS.length ? CC580_TOPUP_CODE_FIELDS : ["key", "code", "redemption_code"];
-const gmnRedeemPaths = [...new Set([GMN_REDEEM_PATH, ...GMN_REDEEM_FALLBACK_PATHS])];
-const gmnRedeemCodeFields = GMN_REDEEM_CODE_FIELDS.length ? GMN_REDEEM_CODE_FIELDS : ["code", "key", "redeem_code", "redemption_code"];
+const jnmRedeemPaths = [...new Set([JNM_REDEEM_PATH, ...JNM_REDEEM_FALLBACK_PATHS])];
+const jnmRedeemCodeFields = JNM_REDEEM_CODE_FIELDS.length ? JNM_REDEEM_CODE_FIELDS : ["code", "key", "redeem_code", "redemption_code"];
 const topupAuthState = new Map();
 
 function getClientIp(req) {
@@ -446,10 +446,10 @@ const state = {
       lastSync: null,
       lastError: null
     },
-    gmn: {
-      configured: Boolean(GMN_API_KEY || GMN_COOKIE_FULL || GMN_SESSION_COOKIE || (GMN_LOGIN_EMAIL && GMN_LOGIN_PASSWORD)),
+    Jnm: {
+      configured: Boolean(JNM_API_KEY || JNM_COOKIE_FULL || JNM_SESSION_COOKIE || (JNM_LOGIN_EMAIL && JNM_LOGIN_PASSWORD)),
       connected: false,
-      baseUrl: GMN_BASE_URL,
+      baseUrl: JNM_BASE_URL,
       modelsCount: null,
       sampleModels: [],
       codexModels: [],
@@ -461,7 +461,7 @@ const state = {
       lastSync: null,
       lastError: null,
       lastWarning: null,
-      loginConfigured: Boolean(GMN_LOGIN_EMAIL && GMN_LOGIN_PASSWORD)
+      loginConfigured: Boolean(JNM_LOGIN_EMAIL && JNM_LOGIN_PASSWORD)
     },
     tavily: {
       configured: Boolean(TAVILY_API_KEY || Number.isFinite(TAVILY_CREDITS_LEFT_PCT) || (Number.isFinite(TAVILY_CREDITS_LEFT) && Number.isFinite(TAVILY_CREDITS_TOTAL))),
@@ -808,7 +808,7 @@ function refreshTotals() {
   }
 
   if (state.external.claude.lastError) alerts.push(`claude sync: ${state.external.claude.lastError}`);
-  if (state.external.gmn.lastError && state.external.gmn.configured) alerts.push(`gmn sync: ${state.external.gmn.lastError}`);
+  if (state.external.Jnm.lastError && state.external.Jnm.configured) alerts.push(`Jnm sync: ${state.external.Jnm.lastError}`);
 
   state.platform.alerts = alerts;
   recomputeModelAnalytics();
@@ -1049,7 +1049,7 @@ function buildRecentDailyUsageFromTrend(trendSource, dashboard) {
     });
   }
 
-  const recentKeys = getRecentDateKeysInTimezone(GMN_RESET_TIMEZONE, 3);
+  const recentKeys = getRecentDateKeysInTimezone(JNM_RESET_TIMEZONE, 3);
   return recentKeys.map((dateKey, idx) => {
     const found = rowByDate.get(dateKey);
     if (found) return found;
@@ -1067,45 +1067,45 @@ function buildRecentDailyUsageFromTrend(trendSource, dashboard) {
   });
 }
 
-function getGmnHeaders(extra = {}) {
+function getJnmHeaders(extra = {}) {
   const headers = {
     Accept: "application/json, text/plain, */*",
-    Referer: `${GMN_BASE_URL}/dashboard`,
+    Referer: `${JNM_BASE_URL}/dashboard`,
     ...extra
   };
 
-  if (runtimeGmnCookieFull) headers.Cookie = runtimeGmnCookieFull;
-  if (!runtimeGmnCookieFull && runtimeGmnBearer && !headers.Authorization) headers.Authorization = runtimeGmnBearer;
+  if (runtimeJnmCookieFull) headers.Cookie = runtimeJnmCookieFull;
+  if (!runtimeJnmCookieFull && runtimeJnmBearer && !headers.Authorization) headers.Authorization = runtimeJnmBearer;
 
   return headers;
 }
 
-async function loginToGmn() {
-  if (!GMN_LOGIN_EMAIL || !GMN_LOGIN_PASSWORD) throw new Error("gmn_login_credentials_missing");
-  if (gmnLoginInFlight) return gmnLoginInFlight;
+async function loginToJnm() {
+  if (!JNM_LOGIN_EMAIL || !JNM_LOGIN_PASSWORD) throw new Error("JNM_login_credentials_missing");
+  if (JnmLoginInFlight) return JnmLoginInFlight;
 
-  gmnLoginInFlight = (async () => {
-    const res = await fetch(joinUrl(GMN_BASE_URL, GMN_LOGIN_PATH), {
+  JnmLoginInFlight = (async () => {
+    const res = await fetch(joinUrl(JNM_BASE_URL, JNM_LOGIN_PATH), {
       method: "POST",
       headers: {
         Accept: "application/json, text/plain, */*",
         "Content-Type": "application/json",
-        Referer: `${GMN_BASE_URL}/login`
+        Referer: `${JNM_BASE_URL}/login`
       },
       body: JSON.stringify({
-        email: GMN_LOGIN_EMAIL,
-        password: GMN_LOGIN_PASSWORD
+        email: JNM_LOGIN_EMAIL,
+        password: JNM_LOGIN_PASSWORD
       })
     });
 
-    if (!res.ok) throw new Error(`gmn_login_http_${res.status}`);
+    if (!res.ok) throw new Error(`JNM_login_http_${res.status}`);
 
     const json = await res.json().catch(() => ({}));
-    if (json?.success === false) throw new Error("gmn_login_failed");
+    if (json?.success === false) throw new Error("JNM_login_failed");
 
     const cookiePairs = extractCookiePairsFromSetCookie(res);
     if (cookiePairs.length) {
-      runtimeGmnCookieFull = cookiePairs.join("; ");
+      runtimeJnmCookieFull = cookiePairs.join("; ");
     }
 
     const tokenCandidate = pickPath(json, [
@@ -1116,36 +1116,36 @@ async function loginToGmn() {
       "accessToken",
       "access_token"
     ]);
-    if (!runtimeGmnCookieFull && tokenCandidate) {
-      runtimeGmnBearer = String(tokenCandidate).startsWith("Bearer ") ? String(tokenCandidate) : `Bearer ${tokenCandidate}`;
+    if (!runtimeJnmCookieFull && tokenCandidate) {
+      runtimeJnmBearer = String(tokenCandidate).startsWith("Bearer ") ? String(tokenCandidate) : `Bearer ${tokenCandidate}`;
     }
 
-    if (!runtimeGmnCookieFull && !runtimeGmnBearer) throw new Error("gmn_login_no_auth_material");
+    if (!runtimeJnmCookieFull && !runtimeJnmBearer) throw new Error("JNM_login_no_auth_material");
 
-    addEvent("sync", "gmn auto-login refreshed auth");
+    addEvent("sync", "Jnm auto-login refreshed auth");
     return true;
   })();
 
   try {
-    return await gmnLoginInFlight;
+    return await JnmLoginInFlight;
   } finally {
-    gmnLoginInFlight = null;
+    JnmLoginInFlight = null;
   }
 }
 
-async function gmnFetchJson(pathLike, opts = {}) {
-  const url = joinUrl(GMN_BASE_URL, pathLike);
+async function JnmFetchJson(pathLike, opts = {}) {
+  const url = joinUrl(JNM_BASE_URL, pathLike);
 
   const doReq = () => fetch(url, {
     method: opts.method || "GET",
-    headers: getGmnHeaders(opts.headers || {}),
+    headers: getJnmHeaders(opts.headers || {}),
     body: opts.body
   });
 
   let res = await doReq();
 
-  if (res.status === 401 && GMN_LOGIN_EMAIL && GMN_LOGIN_PASSWORD) {
-    await loginToGmn();
+  if (res.status === 401 && JNM_LOGIN_EMAIL && JNM_LOGIN_PASSWORD) {
+    await loginToJnm();
     res = await doReq();
   }
 
@@ -1153,49 +1153,49 @@ async function gmnFetchJson(pathLike, opts = {}) {
   return res.json();
 }
 
-async function gmnFetchFirst(paths) {
+async function JnmFetchFirst(paths) {
   let lastErr = null;
   for (const p of paths) {
     try {
-      return await gmnFetchJson(p);
+      return await JnmFetchJson(p);
     } catch (err) {
       lastErr = err;
     }
   }
-  throw lastErr || new Error("gmn_fetch_failed");
+  throw lastErr || new Error("JNM_fetch_failed");
 }
 
-async function fetchGmnRouterDetails() {
-  state.external.gmn.configured = Boolean(
-    GMN_API_KEY || runtimeGmnCookieFull || (GMN_LOGIN_EMAIL && GMN_LOGIN_PASSWORD)
+async function fetchJnmRouterDetails() {
+  state.external.Jnm.configured = Boolean(
+    JNM_API_KEY || runtimeJnmCookieFull || (JNM_LOGIN_EMAIL && JNM_LOGIN_PASSWORD)
   );
-  state.external.gmn.baseUrl = GMN_BASE_URL;
+  state.external.Jnm.baseUrl = JNM_BASE_URL;
 
-  if (!state.external.gmn.configured) {
-    state.external.gmn.connected = false;
-    state.external.gmn.lastSync = new Date().toISOString();
-    state.external.gmn.lastError = "gmn_auth_missing";
-    state.external.gmn.lastWarning = null;
-    state.external.gmn.modelsCount = null;
-    state.external.gmn.sampleModels = [];
-    state.external.gmn.codexModels = [];
-    state.external.gmn.dashboard = null;
-    state.external.gmn.statsRaw = null;
-    state.external.gmn.trendRaw = null;
-    state.external.gmn.modelsRaw = null;
-    state.external.gmn.keysRaw = null;
+  if (!state.external.Jnm.configured) {
+    state.external.Jnm.connected = false;
+    state.external.Jnm.lastSync = new Date().toISOString();
+    state.external.Jnm.lastError = "JNM_auth_missing";
+    state.external.Jnm.lastWarning = null;
+    state.external.Jnm.modelsCount = null;
+    state.external.Jnm.sampleModels = [];
+    state.external.Jnm.codexModels = [];
+    state.external.Jnm.dashboard = null;
+    state.external.Jnm.statsRaw = null;
+    state.external.Jnm.trendRaw = null;
+    state.external.Jnm.modelsRaw = null;
+    state.external.Jnm.keysRaw = null;
     return;
   }
 
   try {
     const [modelsRes, statsRes, trendRes, modelsUsageRes, usageStatsRes, keysRes, subscriptionsRes] = await Promise.allSettled([
-      gmnFetchFirst([GMN_MODELS_PATH, "/api/v1/models"]),
-      gmnFetchJson(GMN_DASHBOARD_STATS_PATH),
-      gmnFetchJson(GMN_DASHBOARD_TREND_PATH),
-      gmnFetchJson(GMN_DASHBOARD_MODELS_PATH),
-      gmnFetchJson(GMN_USAGE_STATS_PATH),
-      gmnFetchFirst([GMN_KEYS_PATH, "/api/v1/keys"]),
-      gmnFetchFirst([GMN_SUBSCRIPTIONS_PATH, "/api/v1/subscriptions", "/subscriptions"])
+      JnmFetchFirst([JNM_MODELS_PATH, "/api/v1/models"]),
+      JnmFetchJson(JNM_DASHBOARD_STATS_PATH),
+      JnmFetchJson(JNM_DASHBOARD_TREND_PATH),
+      JnmFetchJson(JNM_DASHBOARD_MODELS_PATH),
+      JnmFetchJson(JNM_USAGE_STATS_PATH),
+      JnmFetchFirst([JNM_KEYS_PATH, "/api/v1/keys"]),
+      JnmFetchFirst([JNM_SUBSCRIPTIONS_PATH, "/api/v1/subscriptions", "/subscriptions"])
     ]);
 
     const modelsJson = modelsRes.status === "fulfilled" ? modelsRes.value : null;
@@ -1216,79 +1216,45 @@ async function fetchGmnRouterDetails() {
       .map((m) => (typeof m === "string" ? m : m?.id || m?.name || null))
       .filter(Boolean);
 
-    const codexModels = modelNames.filter((n) => /codex|gpt-5|gmn/i.test(String(n)));
+    const codexModels = modelNames.filter((n) => /codex|gpt-5|Jnm/i.test(String(n)));
 
     const dashboardData = dashboardStatsJson?.data || dashboardStatsJson || {};
     const usageStatsData = usageStatsJson?.data || usageStatsJson || {};
     const keysData = keysJson?.data || keysJson || [];
 
     const dashboard = {
-      todayRequests: toNum(pickPath(dashboardData, ["today_requests", "today.requests", "requests_today", "request_count_today", "stats.today_requests"])),
-      todayCost: toNum(pickPath(dashboardData, ["today_cost", "today.cost", "cost_today", "stats.today_cost"])),
-      todayTokens: toNum(pickPath(dashboardData, ["today_tokens", "today.tokens", "tokens_today", "stats.today_tokens"])),
-      totalTokens: toNum(pickPath(dashboardData, ["total_tokens", "total.tokens", "stats.total_tokens", "usage.total_tokens"])),
-      avgResponseMs: toNum(pickPath(dashboardData, ["avg_response_ms", "avg_response_time", "average_duration_ms", "performance.avg_response_ms", "stats.avg_response_ms", "stats.average_duration_ms"])),
-      rpm: toNum(pickPath(dashboardData, ["rpm", "avg_rpm", "stats.rpm", "stats.avg_rpm", "performance.rpm"])),
-      tpm: toNum(pickPath(dashboardData, ["tpm", "avg_tpm", "stats.tpm", "stats.avg_tpm", "performance.tpm"])),
-      activeKeys: Array.isArray(keysData) ? keysData.length : toNum(pickPath(keysData, ["total", "count"])),
-      dailyMaxUsd: Number.isFinite(GMN_DAILY_MAX_USD) ? GMN_DAILY_MAX_USD : 90,
-      dailyRemainingUsd: null,
-      dailyUsedPct: null,
-      resetTimezone: GMN_RESET_TIMEZONE,
-      nextResetAt: getNextMidnightIsoInTimezone(GMN_RESET_TIMEZONE),
-      subscriptionExpiresAt: null,
-      subscriptionDaysLeft: null,
-      dailyHistory: []
+      balance: toNum(pickPath(dashboardData, ["balance", "current_balance", "account.balance"])) || 0,
+      dailyQuota: toNum(pickPath(dashboardData, ["daily_quota", "quota", "daily_limit"])) || 200000000,
+      todayUsed: toNum(pickPath(dashboardData, ["today_used", "used_today", "today_consumption"])) || 0,
+      inputTokens: toNum(pickPath(usageStatsData, ["input_tokens", "total_input_tokens", "tokens.input"])) || 0,
+      outputTokens: toNum(pickPath(usageStatsData, ["output_tokens", "total_output_tokens", "tokens.output"])) || 0,
+      requests: toNum(pickPath(dashboardData, ["requests", "total_requests", "request_count"])) || 0,
+      successRequests: toNum(pickPath(dashboardData, ["success_requests", "successful_requests"])) || 0,
+      failedRequests: toNum(pickPath(dashboardData, ["failed_requests", "failure_count"])) || 0
     };
-
-    if (dashboard.rpm === null) dashboard.rpm = toNum(pickPath(usageStatsData, ["rpm", "avg_rpm", "stats.rpm"]));
-    if (dashboard.tpm === null) dashboard.tpm = toNum(pickPath(usageStatsData, ["tpm", "avg_tpm", "stats.tpm"]));
-
-    if (dashboard.todayCost !== null && dashboard.dailyMaxUsd > 0) {
-      dashboard.dailyRemainingUsd = Math.max(0, dashboard.dailyMaxUsd - dashboard.todayCost);
-      dashboard.dailyUsedPct = Math.min(100, Math.round((dashboard.todayCost / dashboard.dailyMaxUsd) * 100));
-    }
-
-    dashboard.dailyHistory = buildRecentDailyUsageFromTrend(trendJson, dashboard);
-
-    const subscriptionsData = subscriptionsJson?.data || subscriptionsJson || {};
-    const subscriptionsItems = Array.isArray(subscriptionsData)
-      ? subscriptionsData
-      : Array.isArray(subscriptionsData?.items)
-      ? subscriptionsData.items
-      : Array.isArray(subscriptionsData?.subscriptions)
-      ? subscriptionsData.subscriptions
-      : [];
-    const sub = subscriptionsItems[0] || subscriptionsData?.current || null;
-    const expiresRaw = pickPath(sub, ["expires_at", "expire_at", "expiry_date", "expired_at", "end_at"]);
-    const expiresAtIso = expiresRaw ? new Date(expiresRaw).toISOString() : null;
-    if (expiresAtIso && !Number.isNaN(new Date(expiresAtIso).getTime())) {
-      dashboard.subscriptionExpiresAt = expiresAtIso;
-      dashboard.subscriptionDaysLeft = Math.max(0, Math.ceil((new Date(expiresAtIso).getTime() - Date.now()) / (24 * 60 * 60 * 1000)));
-    }
 
     const failed = [modelsRes, statsRes, trendRes, modelsUsageRes, usageStatsRes, keysRes, subscriptionsRes].filter((r) => r.status === "rejected");
     const failureMsg = failed.length ? String(failed[0].reason?.message || failed[0].reason || "partial_fetch_failed") : null;
     const hasCoreDashboardMetrics = [dashboard.todayRequests, dashboard.todayCost, dashboard.todayTokens, dashboard.totalTokens]
       .some((v) => v !== null && v !== undefined);
 
-    state.external.gmn.connected = hasCoreDashboardMetrics || modelNames.length > 0 || failed.length === 0;
-    state.external.gmn.lastSync = new Date().toISOString();
-    state.external.gmn.lastError = hasCoreDashboardMetrics ? null : failureMsg;
-    state.external.gmn.lastWarning = hasCoreDashboardMetrics && failureMsg ? failureMsg : null;
-    state.external.gmn.modelsCount = modelNames.length;
-    state.external.gmn.sampleModels = modelNames.slice(0, 6);
-    state.external.gmn.codexModels = codexModels.slice(0, 6);
-    state.external.gmn.dashboard = dashboard;
-    state.external.gmn.statsRaw = dashboardStatsJson?.data || dashboardStatsJson || null;
-    state.external.gmn.trendRaw = trendJson?.data || trendJson || null;
-    state.external.gmn.modelsRaw = modelsUsageJson?.data || modelsUsageJson || null;
-    state.external.gmn.keysRaw = keysData;
+    state.external.Jnm.connected = hasCoreDashboardMetrics || modelNames.length > 0 || failed.length === 0;
+    state.external.Jnm.lastSync = new Date().toISOString();
+    state.external.Jnm.lastError = hasCoreDashboardMetrics ? null : failureMsg;
+    state.external.Jnm.lastWarning = hasCoreDashboardMetrics && failureMsg ? failureMsg : null;
+    state.external.Jnm.modelsCount = modelNames.length;
+    state.external.Jnm.sampleModels = modelNames.slice(0, 6);
+    state.external.Jnm.codexModels = codexModels.slice(0, 6);
+    state.external.Jnm.dashboard = dashboard;
+    state.external.Jnm.statsRaw = dashboardStatsJson?.data || dashboardStatsJson || null;
+    state.external.Jnm.trendRaw = trendJson?.data || trendJson || null;
+    state.external.Jnm.modelsRaw = modelsUsageJson?.data || modelsUsageJson || null;
+    state.external.Jnm.keysRaw = keysData;
   } catch (err) {
-    state.external.gmn.connected = false;
-    state.external.gmn.lastSync = new Date().toISOString();
-    state.external.gmn.lastError = String(err.message || err);
-    state.external.gmn.lastWarning = null;
+    state.external.Jnm.connected = false;
+    state.external.Jnm.lastSync = new Date().toISOString();
+    state.external.Jnm.lastError = String(err.message || err);
+    state.external.Jnm.lastWarning = null;
   }
 }
 
@@ -1344,18 +1310,18 @@ async function redeemTopupCodeOn580(code) {
   throw new Error(lastError);
 }
 
-async function redeemCodeOnGmn(code) {
-  let lastError = "gmn_redeem_failed";
+async function redeemCodeOnJnm(code) {
+  let lastError = "JNM_redeem_failed";
 
-  for (const pathLike of gmnRedeemPaths) {
-    for (const fieldName of gmnRedeemCodeFields) {
+  for (const pathLike of JnmRedeemPaths) {
+    for (const fieldName of JnmRedeemCodeFields) {
       try {
         const payload = { [fieldName]: code };
-        const json = await gmnFetchJson(pathLike, {
+        const json = await JnmFetchJson(pathLike, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Referer: `${GMN_BASE_URL}/redeem`
+            Referer: `${JNM_BASE_URL}/redeem`
           },
           body: JSON.stringify(payload)
         });
@@ -1644,11 +1610,11 @@ function mutateState() {
 refreshTotals();
 setInterval(mutateState, 2400);
 setInterval(syncClaudeFrom580, CC580_SYNC_INTERVAL_MS);
-setInterval(fetchGmnRouterDetails, GMN_SYNC_INTERVAL_MS);
+setInterval(fetchJnmRouterDetails, JNM_SYNC_INTERVAL_MS);
 setInterval(fetchTavilyDetails, TAVILY_SYNC_INTERVAL_MS);
 setInterval(fetchOpenCodeDetails, OPENCODE_SYNC_INTERVAL_MS);
 syncClaudeFrom580();
-fetchGmnRouterDetails();
+fetchJnmRouterDetails();
 fetchTavilyDetails();
 fetchOpenCodeDetails();
 
@@ -1687,26 +1653,26 @@ app.post("/api/cc580/topup", async (req, res) => {
   }
 });
 
-app.post("/api/gmn/redeem", async (req, res) => {
+app.post("/api/Jnm/redeem", async (req, res) => {
   const code = String(req.body?.code || "").trim();
   if (!code) {
     return res.status(400).json({ ok: false, error: "Please enter a redemption code." });
   }
 
-  if (!(runtimeGmnCookieFull || runtimeGmnBearer || (GMN_LOGIN_EMAIL && GMN_LOGIN_PASSWORD))) {
-    return res.status(400).json({ ok: false, error: "GMN auth is not configured. Set cookie/API key or login credentials first." });
+  if (!(runtimeJnmCookieFull || runtimeJnmBearer || (JNM_LOGIN_EMAIL && JNM_LOGIN_PASSWORD))) {
+    return res.status(400).json({ ok: false, error: "Jnm auth is not configured. Set cookie/API key or login credentials first." });
   }
 
   try {
-    const result = await redeemCodeOnGmn(code);
+    const result = await redeemCodeOnJnm(code);
     const message = pickPath(result.response, ["message", "msg", "data.message"]) || (result.ok ? "Redeem code submitted." : "Redeem failed.");
 
     if (!result.ok) {
       return res.status(400).json({ ok: false, error: message, response: result.response });
     }
 
-    addEvent("sync", `gmn redeem submitted (${result.path})`);
-    fetchGmnRouterDetails().catch(() => {});
+    addEvent("sync", `Jnm redeem submitted (${result.path})`);
+    fetchJnmRouterDetails().catch(() => {});
 
     return res.json({ ok: true, message, response: result.response });
   } catch (err) {
