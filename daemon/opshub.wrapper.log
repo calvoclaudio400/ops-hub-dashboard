@@ -82,3 +82,19 @@
 2026-04-03 07:43:45 - Finished opshub.exe
 2026-04-03 07:43:45 - Starting C:\Program Files\nodejs\node.exe  --max-old-space-size=512 C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\node_modules\node-windows\lib\wrapper.js --file C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js --scriptoptions= --log "OpsHub wrapper" --grow 0.25 --wait 1 --maxrestarts 3 --abortonerror n --stopparentfirst undefined
 2026-04-03 07:43:46 - Started 8392
+2026-04-03 07:58:53 - Stopping opshub.exe
+2026-04-03 07:58:53 - ProcessKill 8392
+2026-04-03 07:58:53 - Found child process: 9552 Name: conhost.exe
+2026-04-03 07:58:53 - Found child process: 160 Name: node.exe
+2026-04-03 07:58:53 - Stopping process 9552
+2026-04-03 07:58:53 - Send SIGINT 9552
+2026-04-03 07:58:53 - SIGINT to 9552 failed - Killing as fallback
+2026-04-03 07:58:53 - Stopping process 160
+2026-04-03 07:58:53 - Send SIGINT 160
+2026-04-03 07:58:53 - SIGINT to 160 failed - Killing as fallback
+2026-04-03 07:58:53 - Stopping process 8392
+2026-04-03 07:58:53 - Send SIGINT 8392
+2026-04-03 07:58:53 - SIGINT to 8392 failed - Killing as fallback
+2026-04-03 07:58:53 - Finished opshub.exe
+2026-04-03 07:58:53 - Starting C:\Program Files\nodejs\node.exe  --max-old-space-size=512 C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\node_modules\node-windows\lib\wrapper.js --file C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js --scriptoptions= --log "OpsHub wrapper" --grow 0.25 --wait 1 --maxrestarts 3 --abortonerror n --stopparentfirst undefined
+2026-04-03 07:58:53 - Started 11136

@@ -854,6 +854,7 @@
         grid-template-columns: 1fr;
       }
     }
+    #jnmCards, #jnmError, #jnmSyncTime, #jnmUsageHistory, #jnmSessionDetails, #jnmRedeemModal, #jnmUsageModal { display: none !important; }
   </style>
 </head>
 <body>
@@ -912,13 +913,6 @@
         <div class="mono" id="cc580Error" style="margin-top:8px"></div>
 
         <div style="font-weight:600; margin:12px 0 8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <div><a href="https://www.jnm.lol/dashboard" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:none;">JNM + Codex Mirror ↗</a> <span class="mono" id="jnmSyncTime"></span></div>
-          <div class="gmnHistory" id="jnmUsageHistory"></div>
-        </div>
-        <div class="gmnDeck" id="jnmCards"></div>
-        <div class="mono" id="jnmError" style="margin-top:8px"></div>
-
-        <div style="font-weight:600; margin:12px 0 8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
           <a href="https://huawei.llm-agent.cc/" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:none;">Huawei LLM (Kimi)</a>
           <span class="mono" id="huaweiSyncTime"></span>
         </div>
@@ -957,7 +951,6 @@
           </thead>
           <tbody id="sessionRows"></tbody>
         </table>
-        <div id="jnmSessionDetails" class="syncRow" style="margin-top:8px"></div>
       </section>
       </div>
 
@@ -1251,29 +1244,7 @@
     </div>
   </div>
 
-  <div id="jnmRedeemModal" class="topupModal" hidden>
-    <div class="topupDialog" role="dialog" aria-modal="true" aria-labelledby="jnmRedeemModalTitle">
-      <div class="topupDialogHead">
-        <div id="jnmRedeemModalTitle" class="topupTitle">🎁 Please enter the redemption code</div>
-        <button id="jnmRedeemCloseBtn" class="topupCloseBtn" type="button" aria-label="Close">✕</button>
-      </div>
-      <input id="jnmRedeemCode" class="topupInput" type="text" placeholder="Please enter the redemption code" autocomplete="off" />
-      <div class="mono" id="jnmRedeemStatus" style="margin-top:8px;"></div>
-      <div class="topupModalActions">
-        <button id="jnmRedeemSubmitBtn" class="topupBtn" type="button">Redeem Balance</button>
-      </div>
-    </div>
-  </div>
 
-  <div id="jnmUsageModal" class="topupModal" hidden>
-    <div class="topupDialog" role="dialog" aria-modal="true" aria-labelledby="jnmUsageModalTitle">
-      <div class="topupDialogHead">
-        <div id="jnmUsageModalTitle" class="topupTitle">📊 JNM Usage Totals</div>
-        <button id="jnmUsageCloseBtn" class="topupCloseBtn" type="button" aria-label="Close">✕</button>
-      </div>
-      <div class="usageRows" id="jnmUsageSummaryRows"></div>
-    </div>
-  </div>
 
   <div id="safePresetModal" class="topupModal" hidden>
     <div class="topupDialog" role="dialog" aria-modal="true" aria-labelledby="safePresetTitle">
@@ -1336,17 +1307,7 @@
     const cc580TopupStatusEl = document.getElementById('cc580TopupStatus');
     const jnmRedeemModalEl = document.getElementById('jnmRedeemModal');
     const jnmRedeemCodeEl = document.getElementById('jnmRedeemCode');
-    const jnmRedeemSubmitBtn = document.getElementById('jnmRedeemSubmitBtn');
-    const jnmRedeemCloseBtn = document.getElementById('jnmRedeemCloseBtn');
-    const jnmRedeemStatusEl = document.getElementById('jnmRedeemStatus');
-    const jnmUsageModalEl = document.getElementById('jnmUsageModal');
     const updatesViewEl = document.getElementById('updatesView');
-    const jnmUsageCloseBtn = document.getElementById('jnmUsageCloseBtn');
-    const jnmUsageSummaryRowsEl = document.getElementById('jnmUsageSummaryRows');
-    const jnmCardsEl = document.getElementById('jnmCards');
-    const jnmUsageHistoryEl = document.getElementById('jnmUsageHistory');
-    const jnmSyncTimeEl = document.getElementById('jnmSyncTime');
-    const jnmErrorEl = document.getElementById('jnmError');
 
     const issuesLineEl = document.getElementById('issuesLine');
     const opencodeLineEl = document.getElementById('opencodeLine');
@@ -3384,18 +3345,6 @@
         return;
       }
 
-      const openJNMBtn = event.target.closest('[data-action="open-JNM-redeem"]');
-      if (openJNMBtn) {
-        openjnmRedeemModal();
-        return;
-      }
-
-      const openUsageBtn = event.target.closest('[data-action="open-JNM-usage"]');
-      if (openUsageBtn) {
-        openjnmUsageModal();
-        return;
-      }
-
       const copyKeyChip = event.target.closest('[data-copy-key]');
       if (copyKeyChip) {
         const fullKey = String(copyKeyChip.getAttribute('data-copy-key') || '').trim();
@@ -3412,19 +3361,10 @@
       if (event.target === cc580TopupModalEl) {
         closeCc580TopupModal();
       }
-      if (event.target === jnmRedeemModalEl) {
-        closejnmRedeemModal();
-      }
-      if (event.target === jnmUsageModalEl) {
-        closejnmUsageModal();
-      }
     });
 
     cc580TopupSubmitBtn?.addEventListener('click', submitCc580TopupCode);
     cc580TopupCloseBtn?.addEventListener('click', closeCc580TopupModal);
-    jnmRedeemSubmitBtn?.addEventListener('click', submitjnmRedeemCode);
-    jnmRedeemCloseBtn?.addEventListener('click', closejnmRedeemModal);
-    jnmUsageCloseBtn?.addEventListener('click', closejnmUsageModal);
 
     const topupFieldKeydown = (event) => {
       if (event.key === 'Enter') {
@@ -3438,27 +3378,9 @@
     };
     cc580TopupCodeEl?.addEventListener('keydown', topupFieldKeydown);
 
-    const jnmRedeemKeydown = (event) => {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        submitjnmRedeemCode();
-      }
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        closejnmRedeemModal();
-      }
-    };
-    jnmRedeemCodeEl?.addEventListener('keydown', jnmRedeemKeydown);
-
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && cc580TopupModalEl && !cc580TopupModalEl.hidden) {
         closeCc580TopupModal();
-      }
-      if (event.key === 'Escape' && jnmRedeemModalEl && !jnmRedeemModalEl.hidden) {
-        closejnmRedeemModal();
-      }
-      if (event.key === 'Escape' && jnmUsageModalEl && !jnmUsageModalEl.hidden) {
-        closejnmUsageModal();
       }
     });
 
@@ -3675,26 +3597,6 @@
         return `${n}`;
       };
 
-      const JNMStats = JNM.statsRaw || {};
-      const JNMModelName = JNM.modelsRaw?.models?.[0]?.model || JNM.sampleModels?.[0] || JNM.codexModels?.[0] || 'JNM-codex';
-      const todayInput = num(JNMStats.today_input_tokens);
-      const todayOutput = num(JNMStats.today_output_tokens);
-      const totalInput = num(JNMStats.total_input_tokens);
-      const totalOutput = num(JNMStats.total_output_tokens);
-      const todayCostNum = num(jnmDash.todayCost);
-      const dailyMaxUsd = num(jnmDash.dailyMaxUsd) ?? 90;
-      const dailyRemainingUsd = num(jnmDash.dailyRemainingUsd);
-      const dailyUsedPct = num(jnmDash.dailyUsedPct);
-      const nextResetAtMs = jnmDash.nextResetAt ? new Date(jnmDash.nextResetAt).getTime() : NaN;
-      JNMResetTargetAtMs = Number.isFinite(nextResetAtMs) ? nextResetAtMs : null;
-      const avgResponseSec = jnmDash.avgResponseMs !== null && jnmDash.avgResponseMs !== undefined
-        ? (Number(jnmDash.avgResponseMs) / 1000)
-        : null;
-      const subExpiryText = jnmDash.subscriptionExpiresAt
-        ? new Date(jnmDash.subscriptionExpiresAt).toLocaleDateString()
-        : 'n/a';
-      const subDaysLeft = Number(jnmDash.subscriptionDaysLeft);
-      const subDaysText = Number.isFinite(subDaysLeft) ? `${subDaysLeft}d left` : 'n/a';
       const tavily = external.tavily || {};
       const tavilyPct = Number.isFinite(Number(tavily.creditsLeftPct)) ? Math.max(0, Math.min(100, Number(tavily.creditsLeftPct))) : null;
       const tavilyUsed = Number.isFinite(Number(tavily.creditsUsed)) ? Number(tavily.creditsUsed) : null;
@@ -3705,93 +3607,16 @@
             ? `${Math.max(0, tavilyLimit - tavilyUsed).toLocaleString()} / ${tavilyLimit.toLocaleString()} left`
             : (tavilyPct === 0 ? 'depleted' : (tavilyPct !== null ? `${tavilyPct}% left` : 'n/a')));
 
-      const jnmBalance = num(jnmDash.balance) ?? 0;
-      const jnmQuota = num(jnmDash.dailyQuota) ?? 200000000;
-      const jnmUsed = num(jnmDash.todayUsed) ?? 0;
-      const jnmInputTokens = num(jnmDash.inputTokens) ?? 0;
-      const jnmOutputTokens = num(jnmDash.outputTokens) ?? 0;
-      const jnmRequests = num(jnmDash.requests) ?? 0;
-      const jnmSuccess = num(jnmDash.successRequests) ?? 0;
-      const jnmFailed = num(jnmDash.failedRequests) ?? 0;
-      const jnmUsedPct = jnmQuota > 0 ? Math.round((jnmUsed / jnmQuota) * 100) : 0;
-
-      const jnmCards = [
-        { icon: '💰', iconClass: 'balance', k: 'Balance', v: money(jnmBalance), sub: 'Current balance', action: 'open-jnm-redeem', actionText: 'Top Up' },
-        { icon: '📊', iconClass: 'cost', k: 'Daily Quota', v: compactNum(jnmQuota), sub: `Used: ${compactNum(jnmUsed)} (${jnmUsedPct}%)`, progressPct: jnmUsedPct },
-        { icon: '📥', iconClass: 'tok', k: 'Input Tokens', v: compactNum(jnmInputTokens), sub: 'Total input' },
-        { icon: '📤', iconClass: 'tok', k: 'Output Tokens', v: compactNum(jnmOutputTokens), sub: 'Total output' },
-        { icon: '📶', iconClass: 'req', k: 'Requests', v: jnmRequests, sub: `Success: ${jnmSuccess} / Failed: ${jnmFailed}` },
-        { icon: '🔎', iconClass: 'perf', k: 'Tavily', v: tavilyPct !== null ? `${tavilyPct}%` : 'n/a', sub: tavilySub }
-      ];
-
-      const jnmCardsHtml = jnmCards.map(c => `
-        <div class="gmnStat">
-          <div class="gmnHead">
-            <span class="gmnIcon ${escapeHtml(c.iconClass)}">${escapeHtml(c.icon)}</span>
-            <div>
-              <div class="gmnLabel">${escapeHtml(c.k)}</div>
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:2px;">
-                <div class="gmnValue" style="margin-top:0;">${escapeHtml(c.v)}</div>
-                ${c.action ? `<button class="topupInlineBtn" data-action="${escapeHtml(c.action)}" type="button" style="padding:5px 12px;">${escapeHtml(c.actionText || 'Top Up')}</button>` : ''}
-              </div>
-              <div class="gmnSub">${escapeHtml(c.sub)}</div>
-              ${c.progressPct !== null && c.progressPct !== undefined ? `
-                <div class="meter"><div class="${fillClass(c.progressPct)}" style="width:${c.progressPct}%"></div></div>
-              ` : ''}
-            </div>
-          </div>
-        </div>
-      `).join('');
-      setHtmlIfChanged(jnmCardsEl, jnmCardsHtml);
-
-      const jnmHistoryHtml = `
-        <div class="gmnHistoryHead">
-          <button class="usageChipBtn" type="button" data-action="open-jnm-usage">Usage totals</button>
-        </div>
-      `;
-      setHtmlIfChanged(jnmUsageHistoryEl, jnmHistoryHtml);
-
-      setTextIfChanged(jnmSyncTimeEl, JNM.lastSync ? `· last sync ${new Date(JNM.lastSync).toLocaleTimeString()}` : '');
-      setTextIfChanged(jnmErrorEl, JNM.lastError
-        ? `error: ${JNM.lastError}`
-        : '');
-
-
       const modelDist = modelAnalytics.distribution || [];
-      const JNMCostForModel = num(jnmDash.todayCost);
-      const JNMTokensForModel = num(jnmDash.todayTokens);
-      const hasJNMModelMetrics = [JNMCostForModel, JNMTokensForModel]
-        .some(v => v !== null && v !== undefined && Number.isFinite(Number(v)));
-
-      const JNMModelRows = hasJNMModelMetrics
-        ? [{
-            model: `${JNMModelName} (JNM)`,
-            isJNMSynthetic: true,
-            usd: JNMCostForModel ?? 0,
-            budgetUsd: null,
-            budgetLeft: null,
-            tokens: JNMTokensForModel ?? 0,
-            tokenQuota: null,
-            tokenLeft: null,
-            tokenUsedPct: null,
-            budgetUsedPct: null,
-            expiresAt: null,
-            daysLeft: null,
-            hoursLeft: null
-          }]
-        : [];
-
-      const combinedDist = [...JNMModelRows, ...modelDist];
-      const maxUsd = Math.max(...combinedDist.map(d => Number(d.usd || 0)), 0.001);
-      const modelRowsHtml = combinedDist.map(d => {
-        const isJNM = !!d.isJNMSynthetic;
+      const maxUsd = Math.max(...modelDist.map(d => Number(d.usd || 0)), 0.001);
+      const modelRowsHtml = modelDist.map(d => {
         const exp = d.expiresAt && !String(d.expiresAt).startsWith('1969') ? `${d.daysLeft}d (${d.hoursLeft}h)` : 'unlimited / n.a.';
         const costPct = d.budgetUsedPct ?? Math.max(4, Math.round((Number(d.usd || 0) / maxUsd) * 100));
         const tokenPct = d.tokenUsedPct ?? 0;
         return `
           <div class="mrow">
             <div>
-              <div>${isJNM ? '🧭 ' : ''}${escapeHtml(d.model)}</div>
+              <div>${escapeHtml(d.model)}</div>
               <div class="mono">cost ${money(d.usd)} / ${d.budgetUsd ? money(d.budgetUsd) : 'n/a'} · left ${d.budgetUsd ? money(d.budgetLeft) : 'n/a'}</div>
               <div class="meter"><div class="${fillClass(costPct)}" style="width:${Math.max(4, costPct)}%"></div></div>
               <div class="mono" style="margin-top:4px">tokens ${(d.tokens || 0).toLocaleString()} / ${d.tokenQuota ? d.tokenQuota.toLocaleString() : 'n/a'} · left ${d.tokenQuota ? (d.tokenLeft || 0).toLocaleString() : 'n/a'}</div>
@@ -3805,30 +3630,7 @@
       }).join('') || '<div class="mono">No model data</div>';
       setHtmlIfChanged(modelRowsEl, modelRowsHtml);
 
-      const hasJNMMetrics = [jnmDash.todayTokens, jnmDash.todayCost, jnmDash.todayRequests]
-        .some(v => v !== null && v !== undefined && v !== '' && Number.isFinite(Number(v)));
-
-      const jnmSessionRow = hasJNMMetrics
-        ? [{
-            id: 'subagent-JNM-04',
-            status: JNM.connected ? 'running' : 'idle',
-            model: `JNM (${JNMModelName})`,
-            task: 'JNM dashboard mirror telemetry',
-            latestPrompt: 'Aggregating live today usage stats from JNM',
-            currentAction: JNM.connected ? 'syncing' : 'waiting',
-            tools: ['JNM api', 'stats', 'keys'],
-            token: {
-              total: Number(jnmDash.todayTokens || 0),
-              quota: 1,
-              usd: Number(jnmDash.todayCost || 0)
-            },
-            errors: JNM.lastError ? [JNM.lastError] : []
-          }]
-        : [];
-
-      const combinedSessions = [...jnmSessionRow, ...sessions];
-
-      const sessionRowsHtml = combinedSessions.map(s => {
+      const sessionRowsHtml = sessions.map(s => {
         const up = pct(s.token?.total || 0, s.token?.quota || 1);
         return `
           <tr>
@@ -3853,21 +3655,6 @@
       }).join('') || '<tr><td colspan="5" class="mono">No sessions yet</td></tr>';
       setHtmlIfChanged(sessionRowsEl, sessionRowsHtml);
 
-      const jnmSessionChips = [
-        { label: 'JNM Agent', value: JNM.connected ? 'connected' : (JNM.configured ? 'disconnected' : 'not configured'), cls: JNM.connected ? 'ok' : (JNM.configured ? 'err' : '') },
-        { label: 'Today Req', value: jnmDash.todayRequests ?? 'n/a' },
-        { label: 'Today Cost', value: jnmDash.todayCost !== null && jnmDash.todayCost !== undefined ? money(jnmDash.todayCost) : 'n/a' },
-        { label: 'Today Tokens', value: jnmDash.todayTokens !== null && jnmDash.todayTokens !== undefined ? Number(jnmDash.todayTokens).toLocaleString() : 'n/a' },
-        { label: 'RPM/TPM', value: `${jnmDash.rpm ?? 'n/a'} / ${jnmDash.tpm ?? 'n/a'}` },
-        { label: 'Active Keys', value: jnmDash.activeKeys ?? 'n/a' },
-        { label: 'Last Sync', value: JNM.lastSync ? new Date(JNM.lastSync).toLocaleTimeString() : 'n/a' }
-      ];
-      if (JNM.lastError) jnmSessionChips.push({ label: 'Error', value: JNM.lastError, cls: 'err' });
-      const jnmSessionDetailsHtml = jnmSessionChips
-        .map(c => `<span class="chip ${c.cls || ''}">${escapeHtml(c.label)}: ${escapeHtml(c.value)}</span>`)
-        .join('');
-      setHtmlIfChanged(jnmSessionDetailsEl, jnmSessionDetailsHtml);
-
       const eventsHtml = events.slice(0, 10).map(e => `
         <div class="event">
           <div><strong>${escapeHtml(String(e.type || '').toUpperCase())}</strong> · ${escapeHtml(e.text || '')}</div>
@@ -3876,13 +3663,13 @@
       `).join('') || '<div class="mono">No events</div>';
       setHtmlIfChanged(eventsEl, eventsHtml);
 
-      const activeTasks = combinedSessions.filter(s => String(s.status || '').toLowerCase() === 'running');
-      const queuedTasks = combinedSessions.filter(s => {
+      const activeTasks = sessions.filter(s => String(s.status || '').toLowerCase() === 'running');
+      const queuedTasks = sessions.filter(s => {
         const st = String(s.status || '').toLowerCase();
         const action = String(s.currentAction || '').toLowerCase();
         return st !== 'running' || action.includes('wait') || action.includes('queue') || action.includes('pending');
       });
-      const claudeSessions = combinedSessions.filter(s => String(s.model || '').toLowerCase().includes('claude'));
+      const claudeSessions = sessions.filter(s => String(s.model || '').toLowerCase().includes('claude'));
       const claudeRunning = claudeSessions.some(s => String(s.status || '').toLowerCase() === 'running');
       const claudeConnected = external?.claude?.connected !== false;
       const claudeDown = !claudeRunning || !claudeConnected;
@@ -4085,10 +3872,6 @@
         refreshLocalScraperStatus().catch(() => {});
       }
     }, 4000);
-
-    setInterval(() => {
-      renderJNMResetCountdown();
-    }, 1000);
 
     fetchHuaweiData();
     setInterval(fetchHuaweiData, 30000);
