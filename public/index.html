@@ -919,7 +919,8 @@
         <div class="mono" id="jnmError" style="margin-top:8px"></div>
 
         <div style="font-weight:600; margin:12px 0 8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-          <div><a href="https://huawei.llm-agent.cc/" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:none;">Huawei LLM (Kimi) ↗</a> <span class="mono" id="huaweiSyncTime"></span></div>
+          <a href="https://huawei.llm-agent.cc/" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:none;">Huawei LLM (Kimi)</a>
+          <span class="mono" id="huaweiSyncTime"></span>
         </div>
         <div class="ccDeck" id="huaweiCards"></div>
         <div class="mono" id="huaweiError" style="margin-top:8px"></div>
@@ -4056,7 +4057,7 @@
       `).join('');
 
       setHtmlIfChanged(huaweiCardsEl, html);
-      setTextIfChanged(huaweiSyncTimeEl, data.lastSync ? `· last sync ${new Date(data.lastSync).toLocaleTimeString()}` : '');
+      setTextIfChanged(huaweiSyncTimeEl, data.lastSync ? `. last sync ${new Date(data.lastSync).toLocaleTimeString()}` : '');
       setTextIfChanged(huaweiErrorEl, data.lastError ? `error: ${data.lastError}` : '');
     }
 
