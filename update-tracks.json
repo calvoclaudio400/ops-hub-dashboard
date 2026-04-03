@@ -2,9 +2,16 @@
   "tracks": {
     "overview": {
       "label": "Dashboard",
-      "version": "v0.9.16",
+      "version": "v0.9.17",
       "description": "Main dashboard / top bar / dashboard widgets",
       "items": [
+        {
+          "version": "v0.9.17",
+          "date": "2026-04-04",
+          "title": "Added premium SaaS-style hero and operator summary",
+          "summary": "Dashboard now opens with a more product-like hero section and clearer high-level operator summary cards.",
+          "commit": "pending"
+        },
         {
           "version": "v0.9.16",
           "date": "2026-04-03",
@@ -44,9 +51,16 @@
     },
     "localScraper": {
       "label": "Local Scraper",
-      "version": "v0.9.17",
+      "version": "v0.9.18",
       "description": "Parser / controls / proxy recommendations / run controls",
       "items": [
+        {
+          "version": "v0.9.18",
+          "date": "2026-04-04",
+          "title": "Reworked scraper onboarding and quick actions",
+          "summary": "Local Scraper now emphasizes safer setup order with sticky quick actions and a clearer beginner path.",
+          "commit": "pending"
+        },
         {
           "version": "v0.9.17",
           "date": "2026-04-03",

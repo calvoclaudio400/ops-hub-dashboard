@@ -530,7 +530,21 @@ let localScraperControl = null;
 let localScraperModulesPromise = null;
 
 function localScraperLibFile(name) {
-  return path.join(__dirname, "..", "local-scraper", "src", "lib", name);
+  const candidates = [
+    path.join(__dirname, "..", "local-scraper", "src", "lib", name),
+    path.join(__dirname, "..", "..", "github-backups", "calvoclaudio400", "openclaw-workspace", "local-scraper", "src", "lib", name),
+    path.join(__dirname, "..", "..", "github-backups", "github-backups", "calvoclaudio400", "openclaw-workspace", "local-scraper", "src", "lib", name)
+  ];
+
+  const found = candidates.find((file) => {
+    try {
+      return fs.existsSync(file);
+    } catch {
+      return false;
+    }
+  });
+
+  return found || candidates[0];
 }
 
 async function loadLocalScraperModules() {

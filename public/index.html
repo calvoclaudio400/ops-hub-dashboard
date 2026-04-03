@@ -42,7 +42,430 @@
       margin: 0;
       font-family: Inter, Segoe UI, system-ui, -apple-system, sans-serif;
       color: var(--text);
-      background: var(--bg);
+      background:
+        radial-gradient(circle at top left, color-mix(in oklab, var(--accent), transparent 84%), transparent 30%),
+        radial-gradient(circle at top right, color-mix(in oklab, var(--accent-2), transparent 86%), transparent 34%),
+        var(--bg);
+    }
+
+    .heroCard {
+      position: relative;
+      overflow: hidden;
+      padding: 18px;
+      border-radius: 18px;
+      background:
+        linear-gradient(135deg, color-mix(in oklab, var(--panel), var(--accent) 10%), color-mix(in oklab, var(--panel), var(--accent-2) 12%));
+      border: 1px solid color-mix(in oklab, var(--accent), var(--line) 62%);
+      box-shadow: 0 16px 40px rgba(20, 33, 62, .16);
+    }
+    .heroCard::after {
+      content: "";
+      position: absolute;
+      inset: auto -40px -60px auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 999px;
+      background: radial-gradient(circle, color-mix(in oklab, var(--accent-2), transparent 76%), transparent 66%);
+      pointer-events: none;
+    }
+    .heroRow {
+      display: grid;
+      grid-template-columns: 1.35fr .95fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+    .heroTitle {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      margin-bottom: 8px;
+    }
+    .heroText {
+      color: var(--muted);
+      max-width: 760px;
+      line-height: 1.55;
+      font-size: .88rem;
+    }
+    .heroPills,
+    .premiumPills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .heroPill,
+    .premiumPill {
+      border: 1px solid color-mix(in oklab, var(--accent), var(--line) 64%);
+      background: color-mix(in oklab, var(--panel), var(--panel-soft) 48%);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: .74rem;
+      font-weight: 600;
+    }
+    .heroStats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .heroStat {
+      border: 1px solid color-mix(in oklab, var(--accent), var(--line) 70%);
+      background: color-mix(in oklab, var(--panel-soft), var(--panel) 20%);
+      border-radius: 14px;
+      padding: 12px;
+      min-height: 92px;
+    }
+    .heroStatLabel {
+      font-size: .72rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .heroStatValue {
+      font-size: 1.15rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+    .heroStatSub {
+      margin-top: 6px;
+      font-size: .72rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .sectionHeader {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .sectionTitleBlock {
+      display: grid;
+      gap: 4px;
+    }
+    .sectionEyebrow {
+      color: var(--accent);
+      font-size: .7rem;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .sectionTitle {
+      font-size: .98rem;
+      font-weight: 700;
+    }
+    .sectionSub {
+      color: var(--muted);
+      font-size: .76rem;
+      line-height: 1.45;
+    }
+    .premiumGrid3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .premiumInfoCard {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: linear-gradient(180deg, color-mix(in oklab, var(--panel-soft), var(--panel) 18%), var(--panel));
+      padding: 12px;
+    }
+    .premiumInfoTitle {
+      font-size: .82rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .premiumInfoText {
+      color: var(--muted);
+      font-size: .75rem;
+      line-height: 1.5;
+    }
+    .premiumActions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    .premiumActionBtn {
+      border: 1px solid color-mix(in oklab, var(--accent), var(--line) 56%);
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: .8rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 24px color-mix(in oklab, var(--accent), transparent 72%);
+    }
+    .premiumActionBtn.ghost {
+      background: var(--panel-soft);
+      color: var(--text);
+      box-shadow: none;
+    }
+    .processList {
+      display: grid;
+      gap: 8px;
+    }
+    .processItem {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: color-mix(in oklab, var(--panel-soft), var(--panel) 22%);
+      padding: 10px 12px;
+    }
+    .processHead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .processTitle {
+      font-weight: 700;
+      font-size: .82rem;
+    }
+    .processText {
+      color: var(--muted);
+      font-size: .74rem;
+      line-height: 1.45;
+    }
+    .skillFoot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .skillBenefit {
+      color: var(--muted);
+      font-size: .73rem;
+    }
+    .insightGrid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .insightCard {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: color-mix(in oklab, var(--panel-soft), var(--panel) 18%);
+      padding: 12px;
+    }
+    .insightLabel {
+      color: var(--muted);
+      font-size: .72rem;
+      margin-bottom: 6px;
+    }
+    .insightValue {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .insightSub {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: .72rem;
+      line-height: 1.45;
+    }
+    .quickGuide {
+      border: 1px solid color-mix(in oklab, var(--accent), var(--line) 70%);
+      border-radius: 14px;
+      background: linear-gradient(180deg, color-mix(in oklab, var(--panel-soft), var(--panel) 15%), var(--panel));
+      padding: 12px;
+    }
+    .quickGuideSteps {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .quickGuideStep {
+      display: grid;
+      grid-template-columns: 26px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    .quickGuideIndex {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: .74rem;
+      font-weight: 700;
+    }
+    .quickGuideText {
+      color: var(--muted);
+      font-size: .77rem;
+      line-height: 1.5;
+    }
+    .stickyActionBar {
+      position: sticky;
+      top: 8px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border: 1px solid color-mix(in oklab, var(--accent), var(--line) 68%);
+      border-radius: 14px;
+      background: color-mix(in oklab, var(--panel), var(--panel-soft) 40%);
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .stickyActionText {
+      color: var(--muted);
+      font-size: .76rem;
+      line-height: 1.45;
+    }
+    .stickyActionButtons {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .skillsHeroGrid {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .capabilityList {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .capabilityItem {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: color-mix(in oklab, var(--panel-soft), var(--panel) 18%);
+      padding: 10px 12px;
+    }
+    .capabilityTitle {
+      font-size: .8rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .capabilityText {
+      color: var(--muted);
+      font-size: .74rem;
+      line-height: 1.45;
+    }
+    .highlightChip {
+      border: 1px solid color-mix(in oklab, var(--accent), var(--line) 62%);
+      background: color-mix(in oklab, var(--accent), var(--panel) 88%);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: .7rem;
+      font-weight: 700;
+    }
+    .localScraperLeadGrid {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .focusCard {
+      border: 1px solid color-mix(in oklab, var(--accent), var(--line) 68%);
+      border-radius: 14px;
+      background: linear-gradient(180deg, color-mix(in oklab, var(--panel-soft), var(--panel) 15%), var(--panel));
+      padding: 12px;
+    }
+    .focusTitle {
+      font-size: .85rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .focusText {
+      color: var(--muted);
+      font-size: .75rem;
+      line-height: 1.5;
+    }
+    .focusChecklist {
+      display: grid;
+      gap: 7px;
+      margin-top: 9px;
+    }
+    .focusChecklistItem {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--muted);
+      font-size: .74rem;
+      line-height: 1.45;
+    }
+    .helperBadgeRow {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .helperBadge {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: .68rem;
+      color: var(--muted);
+      background: var(--panel-soft);
+    }
+    .helperBadge.ok { color: var(--ok); }
+    .helperBadge.warn { color: var(--warn); }
+    .helperBadge.err { color: var(--err); }
+    .btnSecondaryGlow {
+      border: 1px solid color-mix(in oklab, var(--accent), var(--line) 58%);
+      background: color-mix(in oklab, var(--panel-soft), var(--panel) 20%);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-size: .8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btnSecondaryGlow:hover,
+    .premiumActionBtn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 24px color-mix(in oklab, var(--accent), transparent 78%);
+    }
+    .statusMatrix {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .statusMatrixCard {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: color-mix(in oklab, var(--panel-soft), var(--panel) 18%);
+      padding: 12px;
+    }
+    .statusMatrixTitle {
+      font-size: .78rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .statusMatrixText {
+      color: var(--muted);
+      font-size: .73rem;
+      line-height: 1.45;
+    }
+    .statusMatrixValue {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 1400px) {
+      .heroRow,
+      .localScraperLeadGrid,
+      .skillsHeroGrid,
+      .premiumGrid3,
+      .statusMatrix,
+      .insightGrid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .app {
@@ -933,6 +1356,74 @@
 
     <main class="main">
       <div id="dashboardView" class="dashboardStack">
+      <section class="heroCard viewHeaderCard">
+        <div class="heroRow">
+          <div>
+            <div class="sectionEyebrow">Ops Hub control center</div>
+            <div class="heroTitle">Premium SaaS-style command view for Dashboard, Local Scraper, and agent operations.</div>
+            <div class="heroText">I?ve now switched the direction toward a Lovable / Bolt / Framer-style UI: cleaner hierarchy, clearer actions, tighter cards, and less raw internal-tool feel. This pass prioritizes faster scanning, safer scraper flow, and more polished operator UX.</div>
+            <div class="heroPills">
+              <span class="heroPill">Dashboard polish enabled</span>
+              <span class="heroPill">Local Scraper flow tightened</span>
+              <span class="heroPill">Skills surfaced for real use</span>
+            </div>
+            <div class="premiumActions">
+              <button class="premiumActionBtn" type="button" onclick="setTab('dashboard')">Open Dashboard</button>
+              <button class="premiumActionBtn ghost" type="button" onclick="setTab('local-scraper')">Go to Local Scraper</button>
+            </div>
+          </div>
+          <div class="heroStats">
+            <div class="heroStat">
+              <div class="heroStatLabel">Current priority</div>
+              <div class="heroStatValue">Ops Hub UI uplift</div>
+              <div class="heroStatSub">Applying premium SaaS layout patterns to the highest-traffic screens first.</div>
+            </div>
+            <div class="heroStat">
+              <div class="heroStatLabel">Focus area</div>
+              <div class="heroStatValue">Dashboard + Scraper</div>
+              <div class="heroStatSub">These are the screens that most need fast scanability and confidence.</div>
+            </div>
+            <div class="heroStat">
+              <div class="heroStatLabel">Mode</div>
+              <div class="heroStatValue">Live operator UI</div>
+              <div class="heroStatSub">Designed to feel like a real product, not just a dev panel.</div>
+            </div>
+            <div class="heroStat">
+              <div class="heroStatLabel">Design stack</div>
+              <div class="heroStatValue">ui-craft + saas-ui-master</div>
+              <div class="heroStatSub">Using the new skill direction as guidance for this repo now.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="sectionHeader">
+          <div class="sectionTitleBlock">
+            <div class="sectionEyebrow">Operator summary</div>
+            <div class="sectionTitle">What matters right now</div>
+            <div class="sectionSub">Short, human-readable summaries for the things that matter before diving into detailed cards.</div>
+          </div>
+        </div>
+        <div class="statusMatrix">
+          <div class="statusMatrixCard">
+            <div class="statusMatrixTitle">Platform health</div>
+            <div class="statusMatrixText">OpenClaw version, gateway health, and update visibility in one place.</div>
+            <div class="statusMatrixValue">Runtime + gateway</div>
+          </div>
+          <div class="statusMatrixCard">
+            <div class="statusMatrixTitle">Model stack</div>
+            <div class="statusMatrixText">Token usage, quotas, and provider availability across your active model paths.</div>
+            <div class="statusMatrixValue">Cost-aware routing</div>
+          </div>
+          <div class="statusMatrixCard">
+            <div class="statusMatrixTitle">Execution queue</div>
+            <div class="statusMatrixText">Sessions, running actions, alerts, and work-in-progress without noisy clutter.</div>
+            <div class="statusMatrixValue">Fast scan view</div>
+          </div>
+        </div>
+      </section>
+
       <section class="topBar card">
         <div class="topBadges">
           <div class="topBadge"><span class="topBadgeDot"></span><span id="openclawVersionBadge">OpenClaw -</span></div>
@@ -1067,6 +1558,42 @@
       </div>
 
       <div id="localScraperView" style="display:none;">
+        <section class="heroCard viewHeaderCard">
+          <div class="localScraperLeadGrid">
+            <div>
+              <div class="sectionEyebrow">Local Scraper</div>
+              <div class="heroTitle">Safer, cleaner scraping flow with clearer setup order.</div>
+              <div class="heroText">This screen now emphasizes the real operator path: load proxies, verify safety, save targets, then run. The goal is less confusion, fewer missed steps, and more confidence before launch.</div>
+              <div class="helperBadgeRow">
+                <span class="helperBadge ok">Proxy-first workflow</span>
+                <span class="helperBadge warn">Beginner guide visible</span>
+                <span class="helperBadge">Safer action emphasis</span>
+              </div>
+            </div>
+            <div class="focusCard">
+              <div class="focusTitle">Recommended operating sequence</div>
+              <div class="focusChecklist">
+                <div class="focusChecklistItem"><span>1.</span><span><b>Load and test proxies</b> before any scrape run.</span></div>
+                <div class="focusChecklistItem"><span>2.</span><span><b>Save keywords / ZIPs</b> so the run target is stable.</span></div>
+                <div class="focusChecklistItem"><span>3.</span><span><b>Apply safe preset</b> before starting if you want lower detection risk.</span></div>
+                <div class="focusChecklistItem"><span>4.</span><span><b>Start only after green checks</b> on proxy state and run readiness.</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div class="stickyActionBar">
+          <div>
+            <div class="sectionTitle" style="font-size:.9rem;">Quick actions</div>
+            <div class="stickyActionText">Use these first so the Local Scraper setup follows the safest order.</div>
+          </div>
+          <div class="stickyActionButtons">
+            <button id="applySafePresetBtnTop" class="premiumActionBtn ghost" type="button">Apply Safe Preset</button>
+            <button id="jumpProxySettingsBtn" class="btnSecondaryGlow" type="button">Jump to Proxy Settings</button>
+            <button id="jumpRunControlsBtn" class="btnSecondaryGlow" type="button">Jump to Run Controls</button>
+          </div>
+        </div>
+
         <section class="card" style="margin-bottom:12px;">
           <div class="lsTop">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1076,12 +1603,12 @@
             <div class="mono" id="localScraperSaveStatus">Ready.</div>
           </div>
           <div id="localScraperRunState" class="lsStatusLine"></div>
-          <div style="margin:8px 0 10px; border:1px solid var(--line); border-radius:10px; padding:10px; background:var(--panel-soft);">
-            <div style="font-weight:600; margin-bottom:6px;">Quick Start (Beginner)</div>
-            <div class="mono" style="line-height:1.6;">
-              1) Set Proxy + Test Proxies<br/>
-              2) Add Keywords + Addresses<br/>
-              3) Click Start Scraping
+          <div class="quickGuide">
+            <div class="sectionTitle" style="font-size:.9rem;">Quick Start (Beginner)</div>
+            <div class="quickGuideSteps">
+              <div class="quickGuideStep"><span class="quickGuideIndex">1</span><div class="quickGuideText">Enable proxies, save the API key or proxy list, then click <b>Load Proxies</b> and <b>Test Proxies</b>.</div></div>
+              <div class="quickGuideStep"><span class="quickGuideIndex">2</span><div class="quickGuideText">Paste keywords + ZIPs, parse them, then save the selected rows as your active target set.</div></div>
+              <div class="quickGuideStep"><span class="quickGuideIndex">3</span><div class="quickGuideText">Apply the safe preset, confirm run stats look healthy, then start scraping.</div></div>
             </div>
           </div>
           <div class="lsSummaryGrid">
@@ -1307,9 +1834,36 @@
       </div>
 
       <div id="skillsView" style="display:none;">
+        <section class="heroCard viewHeaderCard">
+          <div class="skillsHeroGrid">
+            <div>
+              <div class="sectionEyebrow">Installed skills</div>
+              <div class="heroTitle">Use skills as product capability modules, not hidden background extras.</div>
+              <div class="heroText">This view now makes the installed skill stack feel more like a capability library. The new SaaS/UI skills are part of the active design system direction for Ops Hub, especially on Dashboard and Local Scraper.</div>
+              <div class="premiumPills">
+                <span class="premiumPill">ui-craft active</span>
+                <span class="premiumPill">saas-ui-master active</span>
+                <span class="premiumPill">ui-ux-pro-max available</span>
+              </div>
+            </div>
+            <div class="softCard">
+              <div class="softTitle">Where they?re being applied</div>
+              <div class="capabilityList">
+                <div class="capabilityItem"><div class="capabilityTitle">Dashboard</div><div class="capabilityText">Stronger visual hierarchy, hero summary, cleaner operator cards, more product-like layout.</div></div>
+                <div class="capabilityItem"><div class="capabilityTitle">Local Scraper</div><div class="capabilityText">Safer setup order, clearer quick-start path, and reduced friction in high-risk actions.</div></div>
+                <div class="capabilityItem"><div class="capabilityTitle">Future Ops Hub screens</div><div class="capabilityText">Updates, settings, metrics, and any weak UI section that still feels too raw.</div></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <section class="card" style="margin-bottom:12px;">
-          <div class="lsTop">
-            <div style="font-weight:600;">Skills</div>
+          <div class="sectionHeader">
+            <div class="sectionTitleBlock">
+              <div class="sectionEyebrow">Capability inventory</div>
+              <div class="sectionTitle">Skills available inside Ops Hub workflow</div>
+              <div class="sectionSub">Installed skills that can shape design, automation, monitoring, and implementation decisions.</div>
+            </div>
             <button id="refreshSkillsBtn" class="themeBtn" style="padding:8px 12px;">Refresh Skills</button>
           </div>
           <div class="mono" id="skillsStatus" style="margin-top:8px;">Loading skills...</div>
@@ -1486,6 +2040,9 @@
     const saveReoonApiKeyBtn = document.getElementById('saveReoonApiKeyBtn');
 
     const applySafePresetBtn = document.getElementById('applySafePresetBtn');
+    const applySafePresetBtnTop = document.getElementById('applySafePresetBtnTop');
+    const jumpProxySettingsBtn = document.getElementById('jumpProxySettingsBtn');
+    const jumpRunControlsBtn = document.getElementById('jumpRunControlsBtn');
     const safePresetModalEl = document.getElementById('safePresetModal');
     const safePresetThreadsEl = document.getElementById('safePresetThreads');
     const safePresetMaxListingsEl = document.getElementById('safePresetMaxListings');
@@ -1628,10 +2185,10 @@
     const OPS_LOCAL_SCRAPER_TAB_KEY = 'opsHubLocalScraperTab';
     const OPS_KCZIP_INPUT_KEY = 'opsHubLocalScraperKcZipInput';
 
-    const OPS_HUB_VERSION_OVERVIEW = 'v0.9.15';
-    const OPS_HUB_VERSION_LOCAL_SCRAPER = 'v0.9.11';
+    const OPS_HUB_VERSION_OVERVIEW = 'v0.9.17';
+    const OPS_HUB_VERSION_LOCAL_SCRAPER = 'v0.9.18';
     const OPS_HUB_VERSION_UPDATES_PAGE = 'v0.1.1';
-    const OPS_HUB_VERSION_UPDATED_AT = '2026-04-01';
+    const OPS_HUB_VERSION_UPDATED_AT = '2026-04-04';
 
     function setTab(tab, opts = {}) {
       const { persist = true } = opts;
@@ -2009,14 +2566,34 @@
       const items = Array.isArray(data.skills) ? data.skills : [];
       const iconForSkill = (name) => {
         const key = String(name || '').toLowerCase();
-        if (key.includes('coding')) return '🧩';
-        if (key.includes('health')) return '🛡';
-        if (key.includes('ui')) return '🎨';
-        if (key.includes('weather')) return '☁';
-        if (key.includes('video')) return '🎬';
-        if (key.includes('github') || key.includes('git')) return '🐙';
-        if (key.includes('slack') || key.includes('discord') || key.includes('telegram')) return '💬';
-        return '⚙';
+        if (key.includes('coding')) return '??';
+        if (key.includes('health')) return '??';
+        if (key.includes('ui') || key.includes('saas')) return '??';
+        if (key.includes('weather')) return '?';
+        if (key.includes('video')) return '??';
+        if (key.includes('github') || key.includes('git')) return '??';
+        if (key.includes('slack') || key.includes('discord') || key.includes('telegram')) return '??';
+        return '?';
+      };
+      const benefitForSkill = (name, description) => {
+        const key = String(name || '').toLowerCase();
+        if (key.includes('saas-ui-master')) return 'Used as the visual direction for premium SaaS layout polish in Ops Hub.';
+        if (key.includes('ui-craft')) return 'Used to push cleaner product-style layout and stronger interface composition.';
+        if (key.includes('ui-ux-pro-max')) return 'Best fit for polishing flows, hierarchy, accessibility, and implementation guidance.';
+        if (key.includes('coding')) return 'Useful when a UI improvement grows into multi-file implementation work.';
+        if (key.includes('health')) return 'Useful for hardening and operational safety checks around the stack.';
+        return description || 'Installed and available for workflow use.';
+      };
+      const sourceForSkill = (name) => {
+        const key = String(name || '').toLowerCase();
+        if (key.includes('saas-ui-master') || key.includes('ui-craft')) return 'newly installed';
+        if (key.includes('ui-ux-pro-max')) return 'already installed';
+        return 'available';
+      };
+      const priorityForSkill = (name) => {
+        const key = String(name || '').toLowerCase();
+        if (key.includes('saas-ui-master') || key.includes('ui-craft') || key.includes('ui-ux-pro-max')) return 'active for Ops Hub';
+        return 'ready';
       };
 
       const listHtml = items.map((s) => `
@@ -2027,14 +2604,18 @@
           </div>
           <div class="mono">${escapeHtml(s.description || 'No description')}</div>
           <div class="skillMeta">
-            <span class="skillTag">openclaw-bundled</span>
-            <span class="skillTag ok">eligible</span>
+            <span class="skillTag">${escapeHtml(sourceForSkill(s.name))}</span>
+            <span class="skillTag ok">${escapeHtml(priorityForSkill(s.name))}</span>
+          </div>
+          <div class="skillFoot">
+            <div class="skillBenefit">${escapeHtml(benefitForSkill(s.name, s.description || ''))}</div>
+            <div><span class="highlightChip">${escapeHtml(iconForSkill(s.name))} capability</span></div>
           </div>
         </div>
       `).join('') || '<div class="mono">No skills found.</div>';
 
       setHtmlIfChanged(skillsListEl, listHtml);
-      skillsStatusEl.textContent = `${items.length} skills loaded · ${new Date().toLocaleTimeString()}`;
+      skillsStatusEl.textContent = `${items.length} skills loaded ? ${new Date().toLocaleTimeString()}`;
       skillsLoaded = true;
     };
 
@@ -3219,6 +3800,14 @@
       } catch (err) {
         skillsStatusEl.textContent = `Skills refresh failed: ${err.message}`;
       }
+    });
+
+    applySafePresetBtnTop?.addEventListener('click', () => applySafePresetBtn?.click());
+    jumpProxySettingsBtn?.addEventListener('click', () => {
+      document.getElementById('proxyEnabled')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    jumpRunControlsBtn?.addEventListener('click', () => {
+      document.getElementById('startLocalScraperBtn')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     });
 
     refreshUpdatesBtn?.addEventListener('click', async () => {
