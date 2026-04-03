@@ -1,19 +1,19 @@
 {
   "keys": [
     {
-      "token": "sk-QVRdyzcjwumqy3wBKgDMw92ReZ77uLgRoqtc71jynSADaehk",
-      "addedAt": "2026-04-03T01:17:36.035Z",
+      "token": "sk-AmqCe0rf0aJMCBu8RdFNxdEBEQCRDqjJFUYrxwvfdPsM053Z",
+      "addedAt": "2026-04-03T01:22:00.000Z",
       "status": "active",
-      "lastUsed": null,
+      "lastUsed": "2026-04-03T01:31:11.710Z",
       "quota": null,
       "used": null,
       "remaining": null,
       "remainingUsd": null,
       "usagePct": null,
-      "totalLogs": null,
+      "totalLogs": 29,
       "models": [],
       "lastError": null
     }
   ],
-  "activeKey": "sk-QVRdyzcjwumqy3wBKgDMw92ReZ77uLgRoqtc71jynSADaehk"
+  "activeKey": "sk-AmqCe0rf0aJMCBu8RdFNxdEBEQCRDqjJFUYrxwvfdPsM053Z"
 }
