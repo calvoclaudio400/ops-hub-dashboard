@@ -958,10 +958,10 @@
       <section class="card" style="margin-bottom:12px;">
         <div style="font-weight:700; margin-bottom:10px; font-size:.9rem;">AI APIs & Quotas</div>
         <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
-          <!-- GMN / Codex -->
+          <!-- Codex -->
           <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:10px; padding:12px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
-              <div style="font-size:.75rem; font-weight:600; color:var(--accent);">GMN Codex</div>
+              <div style="font-size:.75rem; font-weight:600; color:var(--accent);">Codex (Auth Login)</div>
               <div style="font-size:.65rem; color:var(--ok);" id="gmnStatus">loading</div>
             </div>
             <div style="font-size:1.2rem; font-weight:800; color:var(--text);" id="gmnMonthlyUsed">—</div>
@@ -4149,9 +4149,9 @@
       } catch {}
     }
 
-    async function fetchGmnData() {
+    async function fetchCodexData() {
       try {
-        const res = await fetch('/api/gmn-usage', { cache: 'no-store' });
+        const res = await fetch('/api/codex-usage', { cache: 'no-store' });
         const payload = await res.json();
         const d = payload.data || {};
         const monthlyLimit = d.monthlyLimit || 90;
@@ -4176,8 +4176,8 @@
     fetchTavilyData();
     setInterval(fetchTavilyData, 1000 * 60 * 30); // refresh every 30 min
 
-    fetchGmnData();
-    setInterval(fetchGmnData, 1000 * 60 * 5); // refresh every 5 min
+    fetchCodexData();
+    setInterval(fetchCodexData, 1000 * 60 * 5); // refresh every 5 min
   </script>
 
   <!-- Huawei LLM Key Management Modal -->

@@ -2594,24 +2594,24 @@ app.get("/api/tavily-usage", async (_req, res) => {
 });
 
 // GMN (Codex) usage endpoint
-let gmnCache = { valid: false, remaining: null, totalCost: 0, monthlyUsed: 0, dailyUsed: 0, models: [], lastFetch: null };
-const GMN_CACHE_MS = 1000 * 60 * 10;
-const GMN_USAGE_FILE = path.join(__dirname, ".gmn-usage.json");
+let codexCache = { valid: false, remaining: null, totalCost: 0, monthlyUsed: 0, dailyUsed: 0, models: [], lastFetch: null };
+const CODEX_CACHE_MS = 1000 * 60 * 10;
+const CODEX_USAGE_FILE = path.join(__dirname, ".codex-usage.json");
 
 try {
-  if (fs.existsSync(GMN_USAGE_FILE)) {
-    gmnCache = JSON.parse(fs.readFileSync(GMN_USAGE_FILE, "utf8"));
+  if (fs.existsSync(CODEX_USAGE_FILE)) {
+    codexCache = JSON.parse(fs.readFileSync(CODEX_USAGE_FILE, "utf8"));
   }
 } catch {}
 
-function persistGmnCache() {
-  try { fs.writeFileSync(GMN_USAGE_FILE, JSON.stringify(gmnCache, null, 2)); } catch {}
+function persistCodexCache() {
+  try { fs.writeFileSync(CODEX_USAGE_FILE, JSON.stringify(codexCache, null, 2)); } catch {}
 }
 
-app.get("/api/gmn-usage", async (_req, res) => {
+app.get("/api/codex-usage", async (_req, res) => {
   const now = Date.now();
-  if (gmnCache.lastFetch && (now - gmnCache.lastFetch) < GMN_CACHE_MS) {
-    return res.json({ ok: true, data: gmnCache });
+  if (codexCache.lastFetch && (now - codexCache.lastFetch) < CODEX_CACHE_MS) {
+    return res.json({ ok: true, data: codexCache });
   }
   let gmnKey = process.env.GMN_API_KEY || "";
   if (!gmnKey) {
@@ -2627,7 +2627,7 @@ app.get("/api/gmn-usage", async (_req, res) => {
     } catch {}
   }
   if (!gmnKey) {
-    return res.json({ ok: false, error: "No GMN API key", data: gmnCache });
+    return res.json({ ok: false, error: "No Codex API key", data: codexCache });
   }
   try {
     const { stdout } = await execFileAsync("curl.exe", [
@@ -2637,11 +2637,11 @@ app.get("/api/gmn-usage", async (_req, res) => {
     ], { timeout: 20000, windowsHide: true });
     const data = JSON.parse(stdout);
     if (!data.isValid) {
-      gmnCache = { valid: false, lastFetch: now };
-      persistGmnCache();
-      return res.json({ ok: false, data: gmnCache });
+      codexCache = { valid: false, lastFetch: now };
+      persistCodexCache();
+      return res.json({ ok: false, data: codexCache });
     }
-    gmnCache = {
+    codexCache = {
       valid: true,
       remaining: data.remaining,
       unit: data.unit,
@@ -2667,10 +2667,10 @@ app.get("/api/gmn-usage", async (_req, res) => {
       })),
       lastFetch: now
     };
-    persistGmnCache();
-    res.json({ ok: true, data: gmnCache });
+    persistCodexCache();
+    res.json({ ok: true, data: codexCache });
   } catch (err) {
-    res.json({ ok: false, error: String(err.message || err), data: gmnCache });
+    res.json({ ok: false, error: String(err.message || err), data: codexCache });
   }
 });
 
