@@ -1,14 +1,14 @@
 {
-  "quota": 99777381,
-  "used": 54486155,
-  "remaining": 45291226,
-  "quotaUsd": 199.55,
-  "usedUsd": 108.97,
-  "remainingUsd": 90.58,
-  "usagePct": 45.4,
+  "quota": 100000000,
+  "used": 61121488,
+  "remaining": 38878512,
+  "quotaUsd": 200,
+  "usedUsd": 122.24,
+  "remainingUsd": 77.76,
+  "usagePct": 38.9,
   "models": [
     "kimi-for-coding"
   ],
   "totalLogs": 1000,
-  "scrapedAt": "2026-04-03T00:20:02.935Z"
+  "scrapedAt": "2026-04-03T00:30:56.960Z"
 }

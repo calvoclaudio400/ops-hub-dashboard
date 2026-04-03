@@ -823,7 +823,11 @@
       .main { padding: 6px; }
       .topBar {
         justify-content: flex-end;
+        padding: 8px;
       }
+      .topBadges { flex-wrap: wrap; gap: 4px; }
+      .topBarRight { gap: 4px; }
+      .themeGroup { padding: 4px; }
       .syncInline {
         flex-wrap: wrap;
         overflow-x: visible;
@@ -833,7 +837,7 @@
         flex-wrap: wrap;
         white-space: normal;
       }
-      .card { padding: 10px; }
+      .card { padding: 8px; }
       .usageRow {
         grid-template-columns: 1fr;
         gap: 5px;
@@ -847,12 +851,66 @@
       .ls-grid-2,
       .ls-grid-3,
       .ls-webshare-grid,
-      .ls-request-grid {
+      .ls-request-grid,
+      .ls-proxy-grid,
+      .ls-keyword-grid {
         grid-template-columns: 1fr;
       }
       .lsSummaryGrid {
         grid-template-columns: 1fr;
       }
+      /* All grids single column on mobile */
+      .metrics { grid-template-columns: 1fr 1fr; gap: 6px; }
+      .ccDeck { grid-template-columns: 1fr; }
+      .dashboardStack { gap: 8px; }
+      /* Tables scroll horizontally */
+      .ls-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      .ls-table, table { font-size: .75rem; min-width: 400px; }
+      /* Smaller cards and padding */
+      .ccPanel { padding: 8px; }
+      .ccTitle { font-size: .7rem; margin-bottom: 4px; }
+      .ccRow { padding: 6px 0; }
+      .ccLabel { font-size: .65rem; }
+      .ccValue { font-size: .85rem; }
+      /* Local scraper - compact forms */
+      #localScraperView { padding: 8px; }
+      .ls-section-title { font-size: .85rem; margin-bottom: 6px; }
+      input[type="text"],
+      input[type="password"],
+      textarea,
+      select {
+        font-size: .85rem;
+        padding: 8px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      .ls-form-grid { display: flex; flex-direction: column; gap: 8px; }
+      .ls-btn-row { display: flex; flex-direction: column; gap: 6px; }
+      .ls-btn-row button { width: 100%; padding: 10px; font-size: .85rem; }
+      .ls-filter-row { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+      .ls-filter-row select,
+      .ls-filter-row input { width: 100%; }
+      /* Skills page compact */
+      #skillsView { padding: 8px; }
+      .skillsList { gap: 6px; }
+      .skillItem { padding: 8px; font-size: .8rem; }
+      /* Updates page compact */
+      #updatesView { padding: 8px; }
+      .updateCard { padding: 8px; font-size: .8rem; }
+      .updateActions { flex-direction: column; gap: 4px; }
+      /* Menu items smaller */
+      .menuItem { font-size: .8rem; padding: 6px 10px; }
+      .menuSection { font-size: .65rem; margin: 6px 0 2px; }
+      /* Top bar badges small */
+      .topBadge { font-size: .7rem; padding: 2px 6px; }
+      .topBadgeDot { width: 6px; height: 6px; }
+      /* Overview cards */
+      .overview-grid { grid-template-columns: 1fr; }
+      .overview-card { padding: 8px; }
+      .overview-value { font-size: 1.2rem; }
+      /* Scrollbar hide on mobile */
+      ::-webkit-scrollbar { height: 4px; width: 4px; }
+      ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.1); }
     }
     #jnmCards, #jnmError, #jnmSyncTime, #jnmUsageHistory, #jnmSessionDetails, #jnmRedeemModal, #jnmUsageModal { display: none !important; }
   </style>
@@ -3799,40 +3857,40 @@
       const rUsd = data.remainingUsd !== null ? `≈ $${data.remainingUsd.toFixed(2)}` : '';
 
       const html = `
-        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-bottom:8px;">
-          <div style="background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; text-align:center;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:6px; margin-bottom:6px;">
+          <div style="background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 10px; text-align:center;">
             <div style="font-size:.65rem; color:var(--muted); margin-bottom:2px;">Remaining</div>
             <div style="font-size:.95rem; font-weight:700; color:var(--ok); line-height:1.2;">${r}</div>
             <div style="font-size:.6rem; color:var(--muted); margin-top:2px;">${rUsd}</div>
-            <div style="margin-top:6px; height:4px; background:rgba(255,255,255,0.1); border-radius:2px; overflow:hidden;">
+            <div style="margin-top:5px; height:4px; background:rgba(255,255,255,0.1); border-radius:2px; overflow:hidden;">
               <div style="width:${pct}%; height:100%; background:linear-gradient(90deg,#22c55e,#16a34a); border-radius:2px;"></div>
             </div>
             <div style="font-size:.6rem; color:var(--muted); margin-top:2px;">${pct}% left</div>
           </div>
           
-          <div style="background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; text-align:center;">
+          <div style="background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 10px; text-align:center;">
             <div style="font-size:.65rem; color:var(--muted); margin-bottom:2px;">Used</div>
             <div style="font-size:.95rem; font-weight:700; color:var(--warn); line-height:1.2;">${u}</div>
             <div style="font-size:.6rem; color:var(--muted); margin-top:2px;">${uUsd}</div>
           </div>
           
-          <div style="background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 12px; text-align:center;">
+          <div style="background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 10px; text-align:center;">
             <div style="font-size:.65rem; color:var(--muted); margin-bottom:2px;">Total Quota</div>
             <div style="font-size:.95rem; font-weight:700; color:var(--accent); line-height:1.2;">${q}</div>
             <div style="font-size:.6rem; color:var(--muted); margin-top:2px;">${qUsd}</div>
           </div>
         </div>
         
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:6px; padding:7px 12px; display:flex; align-items:center; gap:6px;">
-            <span style="font-size:.9rem;">📝</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:6px; padding:6px 10px; display:flex; align-items:center; gap:5px;">
+            <span style="font-size:.85rem;">📝</span>
             <div>
               <div style="font-size:.6rem; color:var(--muted);">Logs</div>
               <div style="font-size:.8rem; font-weight:600;">${logs}</div>
             </div>
           </div>
-          <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:6px; padding:7px 12px; display:flex; align-items:center; gap:6px;">
-            <span style="font-size:.9rem;">🤖</span>
+          <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:6px; padding:6px 10px; display:flex; align-items:center; gap:5px;">
+            <span style="font-size:.85rem;">🤖</span>
             <div>
               <div style="font-size:.6rem; color:var(--muted);">Model</div>
               <div style="font-size:.8rem; font-weight:600;">${escapeHtml(models)}</div>
