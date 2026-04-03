@@ -3788,38 +3788,31 @@
       const huaweiErrorEl = document.getElementById('huaweiError');
       if (!huaweiCardsEl) return;
 
-      const logs = Array.isArray(data.logs) ? data.logs : [];
-      const totalQuota = logs.reduce((s, r) => s + (Number(r.quota) || 0), 0);
-      const totalPrompt = logs.reduce((s, r) => s + (Number(r.prompt_tokens) || 0), 0);
-      const totalCompletion = logs.reduce((s, r) => s + (Number(r.completion_tokens) || 0), 0);
-      const successCount = logs.filter(r => r.type === 2).length;
-      const errorCount = logs.filter(r => r.type === 5).length;
-      const lastEntry = logs[0] || {};
-      const tokenName = lastEntry.token_name || 'N/A';
-      const modelName = lastEntry.model_name || 'kimi-for-coding';
+      const q = data.quota !== null ? data.quota.toLocaleString() : 'n/a';
+      const u = data.used !== null ? data.used.toLocaleString() : 'n/a';
+      const r = data.remaining !== null ? data.remaining.toLocaleString() : 'n/a';
+      const pct = data.usagePct !== null ? `${data.usagePct}%` : 'n/a';
+      const logs = data.totalLogs !== null ? data.totalLogs.toLocaleString() : 'n/a';
+      const models = Array.isArray(data.models) && data.models.length ? data.models.join(', ') : (data.modelName || 'kimi-for-coding');
+      const qUsd = data.quotaUsd !== null ? `$${data.quotaUsd.toFixed(2)}` : '';
+      const uUsd = data.usedUsd !== null ? `$${data.usedUsd.toFixed(2)}` : '';
+      const rUsd = data.remainingUsd !== null ? `$${data.remainingUsd.toFixed(2)}` : '';
 
       const panels = [
         {
-          title: 'Usage Summary',
+          title: 'Quota Summary',
           rows: [
-            { icon: '💰', iconClass: 'balance', label: 'Total Quota Used', value: totalQuota.toLocaleString() },
-            { icon: '✅', iconClass: 'success', label: 'Successful Requests', value: successCount.toLocaleString() },
-            { icon: '❌', iconClass: 'error', label: 'Errors', value: errorCount.toLocaleString() }
+            { icon: '📊', iconClass: 'quota', label: 'Total Quota', value: `${q} ${qUsd}` },
+            { icon: '▶', iconClass: 'used', label: 'Used', value: `${u} ${uUsd}` },
+            { icon: '◀', iconClass: 'remain', label: 'Remaining', value: `${r} ${rUsd}` }
           ]
         },
         {
-          title: 'Token Stats',
+          title: 'Usage Stats',
           rows: [
-            { icon: '▶', iconClass: 'prompt', label: 'Prompt Tokens', value: totalPrompt.toLocaleString() },
-            { icon: '◀', iconClass: 'completion', label: 'Completion Tokens', value: totalCompletion.toLocaleString() },
-            { icon: 'Σ', iconClass: 'total', label: 'Total Tokens', value: (totalPrompt + totalCompletion).toLocaleString() }
-          ]
-        },
-        {
-          title: 'Token Info',
-          rows: [
-            { icon: '🔑', iconClass: 'token', label: 'Token Name', value: tokenName },
-            { icon: '🤖', iconClass: 'model', label: 'Model', value: modelName }
+            { icon: '📈', iconClass: 'pct', label: 'Usage %', value: pct },
+            { icon: '📝', iconClass: 'logs', label: 'Total Logs', value: logs },
+            { icon: '🤖', iconClass: 'model', label: 'Model', value: models }
           ]
         }
       ];
@@ -3844,7 +3837,8 @@
       `).join('');
 
       setHtmlIfChanged(huaweiCardsEl, html);
-      setTextIfChanged(huaweiSyncTimeEl, data.lastSync ? `. last sync ${new Date(data.lastSync).toLocaleTimeString()}` : '');
+      const syncLabel = data.scrapedAt ? `. scraped ${new Date(data.scrapedAt).toLocaleTimeString()}` : (data.lastSync ? `. sync ${new Date(data.lastSync).toLocaleTimeString()}` : '');
+      setTextIfChanged(huaweiSyncTimeEl, syncLabel);
       setTextIfChanged(huaweiErrorEl, data.lastError ? `error: ${data.lastError}` : '');
     }
 

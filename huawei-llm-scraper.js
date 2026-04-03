@@ -196,8 +196,37 @@ async function syncHuaweiData() {
   }
 }
 
-// Get current cached data
+const SCRAPED_FILE = path.join(__dirname, ".huawei-scraped.json");
+
+function loadScrapedSummary() {
+  try {
+    if (fs.existsSync(SCRAPED_FILE)) {
+      return JSON.parse(fs.readFileSync(SCRAPED_FILE, "utf8"));
+    }
+  } catch (err) {
+    console.error("Failed to load scraped summary:", err.message);
+  }
+  return null;
+}
+
+// Get current cached data (merged with scraped summary)
 function getHuaweiData() {
+  const summary = loadScrapedSummary();
+  if (summary) {
+    return {
+      ...cachedData,
+      quota: summary.quota ?? cachedData.quota,
+      used: summary.used ?? cachedData.used,
+      remaining: summary.remaining ?? cachedData.remaining,
+      quotaUsd: summary.quotaUsd ?? cachedData.quotaUsd,
+      usedUsd: summary.usedUsd ?? cachedData.usedUsd,
+      remainingUsd: summary.remainingUsd ?? cachedData.remainingUsd,
+      usagePct: summary.usagePct ?? cachedData.usagePct,
+      totalLogs: summary.totalLogs ?? cachedData.totalLogs,
+      models: summary.models?.length ? summary.models : cachedData.models,
+      scrapedAt: summary.scrapedAt || cachedData.scrapedAt
+    };
+  }
   return cachedData;
 }
 

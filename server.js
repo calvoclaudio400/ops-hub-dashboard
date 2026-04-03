@@ -2554,6 +2554,20 @@ setInterval(async () => {
   }
 }, HUAWEI_CONFIG.refreshIntervalMs);
 
+// Run Huawei summary scraper every 15 minutes
+const SCRAPER_PATH = path.join(__dirname, "scripts", "scrape-huawei-summary.js");
+function runHuaweiScraper() {
+  execFile("node", [SCRAPER_PATH], { timeout: 120000, windowsHide: true }, (err) => {
+    if (err) {
+      console.error("Huawei scraper error:", err.message);
+    } else {
+      console.log("Huawei scraper completed");
+    }
+  });
+}
+setInterval(runHuaweiScraper, 15 * 60 * 1000);
+runHuaweiScraper();
+
 // Initial sync
 syncHuaweiData().catch(err => console.error("Initial Huawei sync error:", err.message));
 
