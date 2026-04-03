@@ -2545,6 +2545,15 @@ app.post("/api/huawei-llm/token", (req, res) => {
   res.json({ ok: true, message: "Token saved" });
 });
 
+app.post("/api/huawei-llm/scrape", (req, res) => {
+  try {
+    fs.writeFileSync(path.join(__dirname, ".huawei-scraped.json"), JSON.stringify(req.body || {}, null, 2));
+    res.json({ ok: true, message: "Live summary saved" });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: String(err.message || err) });
+  }
+});
+
 // Start Huawei sync interval
 setInterval(async () => {
   try {
