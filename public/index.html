@@ -3791,54 +3791,59 @@
       const q = data.quota !== null ? data.quota.toLocaleString() : 'n/a';
       const u = data.used !== null ? data.used.toLocaleString() : 'n/a';
       const r = data.remaining !== null ? data.remaining.toLocaleString() : 'n/a';
-      const pct = data.usagePct !== null ? `${data.usagePct}%` : 'n/a';
+      const pct = data.usagePct !== null ? data.usagePct : 0;
       const logs = data.totalLogs !== null ? data.totalLogs.toLocaleString() : 'n/a';
       const models = Array.isArray(data.models) && data.models.length ? data.models.join(', ') : (data.modelName || 'kimi-for-coding');
-      const qUsd = data.quotaUsd !== null ? `$${data.quotaUsd.toFixed(2)}` : '';
-      const uUsd = data.usedUsd !== null ? `$${data.usedUsd.toFixed(2)}` : '';
-      const rUsd = data.remainingUsd !== null ? `$${data.remainingUsd.toFixed(2)}` : '';
+      const qUsd = data.quotaUsd !== null ? `≈ $${data.quotaUsd.toFixed(2)}` : '';
+      const uUsd = data.usedUsd !== null ? `≈ $${data.usedUsd.toFixed(2)}` : '';
+      const rUsd = data.remainingUsd !== null ? `≈ $${data.remainingUsd.toFixed(2)}` : '';
 
-      const panels = [
-        {
-          title: 'Quota Summary',
-          rows: [
-            { icon: '📊', iconClass: 'quota', label: 'Total Quota', value: `${q} ${qUsd}` },
-            { icon: '▶', iconClass: 'used', label: 'Used', value: `${u} ${uUsd}` },
-            { icon: '◀', iconClass: 'remain', label: 'Remaining', value: `${r} ${rUsd}` }
-          ]
-        },
-        {
-          title: 'Usage Stats',
-          rows: [
-            { icon: '📈', iconClass: 'pct', label: 'Usage %', value: pct },
-            { icon: '📝', iconClass: 'logs', label: 'Total Logs', value: logs },
-            { icon: '🤖', iconClass: 'model', label: 'Model', value: models }
-          ]
-        }
-      ];
-
-      const html = panels.map(panel => `
-        <div class="ccPanel">
-          <div class="ccTitle">${escapeHtml(panel.title)}</div>
-          <div class="ccRows">
-            ${panel.rows.map(row => `
-              <div class="ccRow">
-                <span class="ccIcon ${escapeHtml(row.iconClass)}">${escapeHtml(row.icon)}</span>
-                <div class="ccRowMain">
-                  <div>
-                    <div class="ccLabel">${escapeHtml(row.label)}</div>
-                    <div class="ccValue">${escapeHtml(row.value)}</div>
-                  </div>
-                </div>
-              </div>
-            `).join('')}
+      const html = `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:12px;">
+          <div style="background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; text-align:center;">
+            <div style="font-size:0.75rem; color:var(--muted); margin-bottom:4px;">剩余额度 / Remaining</div>
+            <div style="font-size:1.6rem; font-weight:700; color:var(--ok); line-height:1.2;">${r}</div>
+            <div style="font-size:0.7rem; color:var(--muted); margin-top:4px;">Token ${rUsd}</div>
+            <div style="margin-top:8px; height:6px; background:rgba(255,255,255,0.1); border-radius:3px; overflow:hidden;">
+              <div style="width:${pct}%; height:100%; background:linear-gradient(90deg,#22c55e,#16a34a); border-radius:3px;"></div>
+            </div>
+            <div style="font-size:0.7rem; color:var(--muted); margin-top:4px;">${pct}% 可用</div>
+          </div>
+          
+          <div style="background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; text-align:center;">
+            <div style="font-size:0.75rem; color:var(--muted); margin-bottom:4px;">已用 / Used</div>
+            <div style="font-size:1.6rem; font-weight:700; color:var(--warn); line-height:1.2;">${u}</div>
+            <div style="font-size:0.7rem; color:var(--muted); margin-top:4px;">Token ${uUsd}</div>
+          </div>
+          
+          <div style="background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:16px; text-align:center;">
+            <div style="font-size:0.75rem; color:var(--muted); margin-bottom:4px;">总额度 / Total Quota</div>
+            <div style="font-size:1.6rem; font-weight:700; color:var(--accent); line-height:1.2;">${q}</div>
+            <div style="font-size:0.7rem; color:var(--muted); margin-top:4px;">Token ${qUsd}</div>
           </div>
         </div>
-      `).join('');
+        
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:8px; padding:10px 16px; display:flex; align-items:center; gap:8px;">
+            <span style="font-size:1.2rem;">📝</span>
+            <div>
+              <div style="font-size:0.7rem; color:var(--muted);">Total Logs</div>
+              <div style="font-size:1rem; font-weight:600;">${logs}</div>
+            </div>
+          </div>
+          <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:8px; padding:10px 16px; display:flex; align-items:center; gap:8px;">
+            <span style="font-size:1.2rem;">🤖</span>
+            <div>
+              <div style="font-size:0.7rem; color:var(--muted);">Model</div>
+              <div style="font-size:1rem; font-weight:600;">${escapeHtml(models)}</div>
+            </div>
+          </div>
+        </div>
+      `;
 
       setHtmlIfChanged(huaweiCardsEl, html);
-      const syncLabel = data.scrapedAt ? `. scraped ${new Date(data.scrapedAt).toLocaleTimeString()}` : (data.lastSync ? `. sync ${new Date(data.lastSync).toLocaleTimeString()}` : '');
-      setTextIfChanged(huaweiSyncTimeEl, syncLabel);
+      const syncLabel = data.scrapedAt ? `scraped ${new Date(data.scrapedAt).toLocaleTimeString()}` : (data.lastSync ? `sync ${new Date(data.lastSync).toLocaleTimeString()}` : '');
+      setTextIfChanged(huaweiSyncTimeEl, syncLabel ? `· ${syncLabel}` : '');
       setTextIfChanged(huaweiErrorEl, data.lastError ? `error: ${data.lastError}` : '');
     }
 
