@@ -1,0 +1,19 @@
+{
+  "keys": [
+    {
+      "token": "sk-QVRdyzcjwumqy3wBKgDMw92ReZ77uLgRoqtc71jynSADaehk",
+      "addedAt": "2026-04-03T01:17:36.035Z",
+      "status": "active",
+      "lastUsed": null,
+      "quota": null,
+      "used": null,
+      "remaining": null,
+      "remainingUsd": null,
+      "usagePct": null,
+      "totalLogs": null,
+      "models": [],
+      "lastError": null
+    }
+  ],
+  "activeKey": "sk-QVRdyzcjwumqy3wBKgDMw92ReZ77uLgRoqtc71jynSADaehk"
+}

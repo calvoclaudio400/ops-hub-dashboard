@@ -12,7 +12,7 @@ const { pathToFileURL } = require("url");
 const execFileAsync = promisify(execFile);
 
 // Huawei LLM Agent scraper
-const { syncHuaweiData, getHuaweiData, setToken, HUAWEI_CONFIG } = require("./huawei-llm-scraper");
+const { syncHuaweiData, getHuaweiData, setToken, addKey, removeKey, getAllKeys, setActiveKey, getNextAvailableKey, HUAWEI_CONFIG, LOW_BALANCE_THRESHOLD } = require("./huawei-llm-scraper");
 
 const app = express();
 const PORT = process.env.PORT || 4312;
@@ -2541,8 +2541,36 @@ app.post("/api/huawei-llm/token", (req, res) => {
   if (!token || typeof token !== "string") {
     return res.status(400).json({ ok: false, error: "token string required" });
   }
-  setToken(token);
-  res.json({ ok: true, message: "Token saved" });
+  const result = setToken(token);
+  res.json({ ok: true, ...result });
+});
+
+app.get("/api/huawei-keys", (_req, res) => {
+  res.json({ ok: true, data: getAllKeys() });
+});
+
+app.post("/api/huawei-keys", (req, res) => {
+  const { token } = req.body || {};
+  if (!token || typeof token !== "string") {
+    return res.status(400).json({ ok: false, error: "token required" });
+  }
+  const result = addKey(token);
+  if (result.added === false) {
+    return res.json({ ok: false, ...result });
+  }
+  res.json({ ok: true, ...result });
+});
+
+app.delete("/api/huawei-keys/:token", (req, res) => {
+  const result = removeKey(req.params.token);
+  res.json({ ok: true, ...result });
+});
+
+app.post("/api/huawei-keys/switch", (req, res) => {
+  const { token } = req.body || {};
+  if (!token) return res.status(400).json({ ok: false, error: "token required" });
+  const result = setActiveKey(token);
+  res.json({ ok: true, ...result });
 });
 
 app.post("/api/huawei-llm/scrape", (req, res) => {

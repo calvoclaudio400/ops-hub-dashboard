@@ -3,8 +3,24 @@ const fs = require('fs');
 const path = require('path');
 
 const BRAVE_PATH = 'C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe';
-const TOKEN = 'sk-QVRdyzcjwumqy3wBKgDMw92ReZ77uLgRoqtc71jynSADaehk';
+const KEYS_FILE = path.join(__dirname, '..', '.huawei-keys.json');
 const OUT_FILE = path.join(__dirname, '..', '.huawei-scraped.json');
+
+function getActiveToken() {
+  try {
+    if (fs.existsSync(KEYS_FILE)) {
+      const data = JSON.parse(fs.readFileSync(KEYS_FILE, 'utf8'));
+      return data.activeKey || null;
+    }
+  } catch {}
+  return null;
+}
+
+const TOKEN = getActiveToken();
+if (!TOKEN) {
+  console.log('No active Huawei API key found. Skipping scrape.');
+  process.exit(0);
+}
 
 function extractNumberAfter(text, keywords, minVal = 1000) {
   for (const kw of keywords) {

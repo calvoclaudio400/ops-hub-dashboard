@@ -973,6 +973,8 @@
         <div style="font-weight:600; margin:12px 0 8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
           <a href="https://huawei.llm-agent.cc/" target="_blank" rel="noopener noreferrer" style="color:var(--accent); text-decoration:none;">Huawei LLM (Kimi)</a>
           <span class="mono" id="huaweiSyncTime"></span>
+          <div id="huaweiWarning" style="display:none; background:rgba(251,191,36,.15); border:1px solid var(--warn); border-radius:6px; padding:4px 10px; font-size:.75rem; color:var(--warn);"></div>
+          <button onclick="openHuaweiKeysModal()" style="background:var(--panel-soft); border:1px solid var(--line); color:var(--muted); border-radius:6px; padding:3px 10px; font-size:.75rem; cursor:pointer;" type="button">Manage Keys</button>
         </div>
         <div class="ccDeck" id="huaweiCards"></div>
         <div class="mono" id="huaweiError" style="margin-top:8px"></div>
@@ -3867,6 +3869,7 @@
       const huaweiCardsEl = document.getElementById('huaweiCards');
       const huaweiSyncTimeEl = document.getElementById('huaweiSyncTime');
       const huaweiErrorEl = document.getElementById('huaweiError');
+      const huaweiWarningEl = document.getElementById('huaweiWarning');
       if (!huaweiCardsEl) return;
 
       const q = data.quota !== null ? data.quota.toLocaleString() : 'n/a';
@@ -3878,6 +3881,25 @@
       const qUsd = data.quotaUsd !== null ? `≈ $${data.quotaUsd.toFixed(2)}` : '';
       const uUsd = data.usedUsd !== null ? `≈ $${data.usedUsd.toFixed(2)}` : '';
       const rUsd = data.remainingUsd !== null ? `≈ $${data.remainingUsd.toFixed(2)}` : '';
+
+      // Show warning if balance is low
+      if (huaweiWarningEl) {
+        const lowBalance = data.lowBalanceWarning || (data.remainingUsd !== null && data.remainingUsd < 5);
+        const depleted = data.depleted || (data.remainingUsd !== null && data.remainingUsd <= 0);
+        if (depleted) {
+          huaweiWarningEl.style.display = 'block';
+          huaweiWarningEl.style.background = 'rgba(239,68,68,.15)';
+          huaweiWarningEl.style.borderColor = 'var(--err)';
+          huaweiWarningEl.textContent = '⚠️ Key depleted! Add new key to continue.';
+        } else if (lowBalance) {
+          huaweiWarningEl.style.display = 'block';
+          huaweiWarningEl.style.background = 'rgba(251,191,36,.15)';
+          huaweiWarningEl.style.borderColor = 'var(--warn)';
+          huaweiWarningEl.textContent = '⚠️ Low balance! $' + (data.remainingUsd ? data.remainingUsd.toFixed(2) : '?') + ' left. Add new key.';
+        } else {
+          huaweiWarningEl.style.display = 'none';
+        }
+      }
 
       const html = `
         <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:6px;">
@@ -3928,6 +3950,76 @@
       setTextIfChanged(huaweiErrorEl, data.lastError ? `error: ${data.lastError}` : '');
     }
 
+    // Huawei key management
+    function openHuaweiKeysModal() {
+      document.getElementById('huaweiKeysModal').style.display = 'block';
+      loadHuaweiKeys();
+    }
+    window.openHuaweiKeysModal = openHuaweiKeysModal;
+
+    function closeHuaweiKeysModal() {
+      document.getElementById('huaweiKeysModal').style.display = 'none';
+    }
+    window.closeHuaweiKeysModal = closeHuaweiKeysModal;
+
+    async function loadHuaweiKeys() {
+      const res = await fetch('/api/huawei-keys', { cache: 'no-store' });
+      const payload = await res.json();
+      if (!payload.ok) return;
+      const { keys, activeKey } = payload.data || {};
+      const listEl = document.getElementById('huaweiKeysList');
+      if (!keys || !keys.length) {
+        listEl.innerHTML = '<div class="mono" style="color:var(--muted); font-size:.8rem;">No keys added yet.</div>';
+        return;
+      }
+      listEl.innerHTML = keys.map(k => {
+        const short = k.token.length > 20 ? k.token.substring(0, 8) + '...' + k.token.substring(k.token.length - 8) : k.token;
+        const badge = k.isActive ? '<span style="background:var(--ok); color:#fff; border-radius:4px; padding:1px 6px; font-size:.65rem;">ACTIVE</span>' : '<button onclick="switchHuaweiKey(\'' + k.token + '\')" style="background:var(--panel-soft); border:1px solid var(--line); border-radius:4px; padding:1px 6px; font-size:.65rem; cursor:pointer; color:var(--muted);">Use</button>';
+        const statusBadge = k.isLowBalance ? '<span style="background:rgba(251,191,36,.2); color:var(--warn); border-radius:4px; padding:1px 6px; font-size:.65rem;">LOW $' + (k.remainingUsd ? k.remainingUsd.toFixed(2) : '?') + '</span>' : (k.isDepleted ? '<span style="background:rgba(239,68,68,.2); color:var(--err); border-radius:4px; padding:1px 6px; font-size:.65rem;">DEPLETED</span>' : '');
+        const remaining = k.remaining !== null ? k.remaining.toLocaleString() + ' tok' : (k.remainingUsd !== null ? '$' + k.remainingUsd.toFixed(2) : 'n/a');
+        return '<div style="display:flex; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); gap:8px;">' +
+          '<div style="flex:1; min-width:0;">' +
+            '<div class="mono" style="font-size:.75rem; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + short + '</div>' +
+            '<div style="font-size:.7rem; color:var(--muted); margin-top:2px;">' + remaining + ' · ' + (k.totalLogs !== null ? k.totalLogs.toLocaleString() + ' logs' : 'n/a') + '</div>' +
+            '<div style="margin-top:4px; display:flex; gap:4px; flex-wrap:wrap;">' + badge + ' ' + statusBadge + '</div>' +
+          '</div>' +
+          (k.isActive ? '' : '<button onclick="deleteHuaweiKey(\'' + k.token + '\')" style="background:none; border:1px solid var(--line); color:var(--muted); border-radius:4px; padding:4px 8px; font-size:.7rem; cursor:pointer;">Remove</button>') +
+        '</div>';
+      }).join('');
+    }
+
+    async function addHuaweiKey() {
+      const input = document.getElementById('huaweiNewKeyInput');
+      const status = document.getElementById('huaweiKeyStatus');
+      const token = input.value.trim();
+      if (!token) { status.style.color = 'var(--err)'; status.textContent = 'Token required'; return; }
+      status.style.color = 'var(--muted)'; status.textContent = 'Adding...';
+      const res = await fetch('/api/huawei-keys', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+      const data = await res.json();
+      if (data.ok) {
+        status.style.color = 'var(--ok)'; status.textContent = 'Key added!';
+        input.value = '';
+        loadHuaweiKeys();
+      } else {
+        status.style.color = 'var(--err)'; status.textContent = data.reason || 'Failed';
+      }
+    }
+    window.addHuaweiKey = addHuaweiKey;
+
+    async function switchHuaweiKey(token) {
+      await fetch('/api/huawei-keys/switch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
+      loadHuaweiKeys();
+      fetchHuaweiData();
+    }
+    window.switchHuaweiKey = switchHuaweiKey;
+
+    async function deleteHuaweiKey(token) {
+      await fetch('/api/huawei-keys/' + encodeURIComponent(token), { method: 'DELETE' });
+      loadHuaweiKeys();
+      fetchHuaweiData();
+    }
+    window.deleteHuaweiKey = deleteHuaweiKey;
+
     if (overviewUiVersionBadgeEl) overviewUiVersionBadgeEl.textContent = `Version ${OPS_HUB_VERSION_OVERVIEW} · Updated ${OPS_HUB_VERSION_UPDATED_AT}`;
     if (localScraperUiVersionBadgeEl) localScraperUiVersionBadgeEl.textContent = `Version ${OPS_HUB_VERSION_LOCAL_SCRAPER} · Updated ${OPS_HUB_VERSION_UPDATED_AT}`;
 
@@ -3956,5 +4048,25 @@
     fetchHuaweiData();
     setInterval(fetchHuaweiData, 15000);
   </script>
+
+  <!-- Huawei LLM Key Management Modal -->
+  <div id="huaweiKeysModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,.6); backdrop-filter:blur(4px);" onclick="if(event.target===this)closeHuaweiKeysModal()">
+    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:20px; width:min(90vw,440px); max-height:80vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,.4);">
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+        <div style="font-weight:700; font-size:1rem;">Huawei LLM API Keys</div>
+        <button onclick="closeHuaweiKeysModal()" style="background:none; border:none; color:var(--muted); font-size:1.2rem; cursor:pointer; padding:4px;">✕</button>
+      </div>
+      <div id="huaweiKeysList" style="margin-bottom:16px;"></div>
+      <div style="border-top:1px solid var(--line); padding-top:12px;">
+        <div style="font-size:.8rem; color:var(--muted); margin-bottom:8px;">Add new API key:</div>
+        <div style="display:flex; gap:8px;">
+          <input id="huaweiNewKeyInput" type="text" placeholder="sk-..." style="flex:1; border:1px solid var(--line); background:var(--panel-soft); color:var(--text); border-radius:8px; padding:8px 10px; font-size:.85rem;" onkeydown="if(event.key==='Enter')addHuaweiKey()" />
+          <button onclick="addHuaweiKey()" style="background:var(--accent); border:none; color:#fff; border-radius:8px; padding:8px 16px; cursor:pointer; font-size:.85rem; white-space:nowrap;">Add</button>
+        </div>
+        <div id="huaweiKeyStatus" class="mono" style="margin-top:8px; font-size:.75rem;"></div>
+      </div>
+    </div>
+  </div>
+
 </body>
 </html>
