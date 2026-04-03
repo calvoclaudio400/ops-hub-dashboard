@@ -2527,6 +2527,72 @@ app.get("/api/huawei-llm", (_req, res) => {
   res.json({ ok: true, data: getHuaweiData() });
 });
 
+// Tavily usage endpoint
+let tavilyCache = { used: 9, remaining: 991, total: 1000, pctUsed: 0.9, lastFetch: null };
+let tavilyCacheMs = 1000 * 60 * 60; // refresh once per hour
+const TAVILY_USAGE_FILE = path.join(__dirname, ".tavily-usage.json");
+
+// Load persisted Tavily usage
+try {
+  if (fs.existsSync(TAVILY_USAGE_FILE)) {
+    tavilyCache = JSON.parse(fs.readFileSync(TAVILY_USAGE_FILE, "utf8"));
+  }
+} catch {}
+
+function persistTavilyCache() {
+  try { fs.writeFileSync(TAVILY_USAGE_FILE, JSON.stringify(tavilyCache, null, 2)); } catch {}
+}
+
+app.get("/api/tavily-usage", async (_req, res) => {
+  const now = Date.now();
+  if (tavilyCache.lastFetch && (now - tavilyCache.lastFetch) < tavilyCacheMs) {
+    return res.json({ ok: true, data: tavilyCache });
+  }
+  let tavilyKey = process.env.TAVILY_API_KEY || "";
+  if (!tavilyKey) {
+    try {
+      const dotenvPath = path.join(process.env.APPDATA || "", "npm", "node_modules", "openclaw", ".env");
+      if (fs.existsSync(dotenvPath)) {
+        const lines = fs.readFileSync(dotenvPath, "utf8").split("\n");
+        for (const line of lines) {
+          if (line.startsWith("TAVILY_API_KEY=")) tavilyKey = line.split("=")[1].trim().replace(/["']/g, "");
+          if (tavilyKey) break;
+        }
+      }
+    } catch {}
+  }
+  if (!tavilyKey) {
+    return res.json({ ok: false, error: "No Tavily API key found", data: tavilyCache });
+  }
+  const endpoints = [
+    "https://api.tavily.com/usage",
+    "https://api.tavily.com/credits",
+    "https://api.tavily.com/account/usage"
+  ];
+  let success = false;
+  for (const ep of endpoints) {
+    try {
+      const { stdout } = await execFileAsync("curl.exe", [
+        "-s", "-L", "--max-time", "10",
+        "-H", "X-Api-Key: " + tavilyKey,
+        ep
+      ], { timeout: 15000, windowsHide: true });
+      const data = JSON.parse(stdout);
+      if (data && !data.error && !data.detail?.error) {
+        const used = data.search_credits_used ?? data.used ?? 0;
+        const total = 1000;
+        const remaining = Math.max(0, data.remaining_search_credits ?? data.remaining ?? (total - used));
+        const pctUsed = total > 0 ? Math.round(used / total * 1000) / 10 : 0;
+        tavilyCache = { used, remaining, total, pctUsed, lastFetch: now };
+        persistTavilyCache();
+        success = true;
+        return res.json({ ok: true, data: tavilyCache });
+      }
+    } catch {}
+  }
+  res.json({ ok: false, error: "Could not fetch Tavily usage", data: tavilyCache });
+});
+
 app.post("/api/huawei-llm/sync", async (_req, res) => {
   try {
     const data = await syncHuaweiData();
