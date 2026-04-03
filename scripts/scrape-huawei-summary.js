@@ -66,7 +66,22 @@ async function scrape() {
       () => document.body.innerText.includes('结果已加载') || document.body.innerText.includes('总额度'),
       { timeout: 15000 }
     );
-    await new Promise(r => setTimeout(r, 2500));
+    await new Promise(r => setTimeout(r, 2000));
+
+    // Try to click the refresh button if it exists (抢刷新按钮)
+    try {
+      const refreshBtn = await page.$('button');
+      const allBtns = await page.$$('button');
+      for (const btn of allBtns) {
+        const txt = await page.evaluate(el => el.innerText.trim(), btn);
+        if (txt.includes('刷新') || txt.includes('Refresh') || txt.includes('refresh')) {
+          await btn.click();
+          console.log('Clicked refresh button:', txt);
+          await new Promise(r => setTimeout(r, 3000));
+          break;
+        }
+      }
+    } catch {}
 
     const fullText = await page.evaluate(() => document.body.innerText);
 

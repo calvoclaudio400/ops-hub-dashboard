@@ -66,3 +66,8 @@ Claude sync enabled: https://cc.580ai.net/api/token/?p=1&size=10
 Huawei LLM sync enabled: https://huawei.llm-agent.cc
 Huawei LLM: Data found at /api/log/token
 Huawei scraper completed
+Ops Hub running: http://localhost:4312
+Claude sync enabled: https://cc.580ai.net/api/token/?p=1&size=10
+Huawei LLM sync enabled: https://huawei.llm-agent.cc
+Huawei LLM: Data found at /api/log/token
+Huawei scraper completed

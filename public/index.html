@@ -3857,40 +3857,40 @@
       const rUsd = data.remainingUsd !== null ? `≈ $${data.remainingUsd.toFixed(2)}` : '';
 
       const html = `
-        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:6px; margin-bottom:6px;">
-          <div style="background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 10px; text-align:center;">
-            <div style="font-size:.65rem; color:var(--muted); margin-bottom:2px;">Remaining</div>
-            <div style="font-size:.95rem; font-weight:700; color:var(--ok); line-height:1.2;">${r}</div>
-            <div style="font-size:.6rem; color:var(--muted); margin-top:2px;">${rUsd}</div>
-            <div style="margin-top:5px; height:4px; background:rgba(255,255,255,0.1); border-radius:2px; overflow:hidden;">
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:6px;">
+          <div style="background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; text-align:center;">
+            <div style="font-size:.7rem; color:var(--muted); margin-bottom:4px;">Remaining</div>
+            <div style="font-size:1.1rem; font-weight:700; color:var(--ok); line-height:1.2;">${r}</div>
+            <div style="font-size:.65rem; color:var(--muted); margin-top:4px;">${rUsd}</div>
+            <div style="margin-top:8px; height:5px; background:rgba(255,255,255,0.1); border-radius:2px; overflow:hidden;">
               <div style="width:${pct}%; height:100%; background:linear-gradient(90deg,#22c55e,#16a34a); border-radius:2px;"></div>
             </div>
-            <div style="font-size:.6rem; color:var(--muted); margin-top:2px;">${pct}% left</div>
+            <div style="font-size:.65rem; color:var(--muted); margin-top:4px;">${pct}% left</div>
           </div>
           
-          <div style="background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 10px; text-align:center;">
-            <div style="font-size:.65rem; color:var(--muted); margin-bottom:2px;">Used</div>
-            <div style="font-size:.95rem; font-weight:700; color:var(--warn); line-height:1.2;">${u}</div>
-            <div style="font-size:.6rem; color:var(--muted); margin-top:2px;">${uUsd}</div>
+          <div style="background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; text-align:center;">
+            <div style="font-size:.7rem; color:var(--muted); margin-bottom:4px;">Used</div>
+            <div style="font-size:1.1rem; font-weight:700; color:var(--warn); line-height:1.2;">${u}</div>
+            <div style="font-size:.65rem; color:var(--muted); margin-top:4px;">${uUsd}</div>
           </div>
           
-          <div style="background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 10px; text-align:center;">
-            <div style="font-size:.65rem; color:var(--muted); margin-bottom:2px;">Total Quota</div>
-            <div style="font-size:.95rem; font-weight:700; color:var(--accent); line-height:1.2;">${q}</div>
-            <div style="font-size:.6rem; color:var(--muted); margin-top:2px;">${qUsd}</div>
+          <div style="background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:12px; text-align:center;">
+            <div style="font-size:.7rem; color:var(--muted); margin-bottom:4px;">Total Quota</div>
+            <div style="font-size:1.1rem; font-weight:700; color:var(--accent); line-height:1.2;">${q}</div>
+            <div style="font-size:.65rem; color:var(--muted); margin-top:4px;">${qUsd}</div>
           </div>
         </div>
         
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:6px; padding:6px 10px; display:flex; align-items:center; gap:5px;">
-            <span style="font-size:.85rem;">📝</span>
+        <div style="display:flex; gap:6px; flex-wrap:nowrap; overflow-x:auto;">
+          <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:6px; padding:6px 12px; display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <span style="font-size:.9rem;">📝</span>
             <div>
               <div style="font-size:.6rem; color:var(--muted);">Logs</div>
               <div style="font-size:.8rem; font-weight:600;">${logs}</div>
             </div>
           </div>
-          <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:6px; padding:6px 10px; display:flex; align-items:center; gap:5px;">
-            <span style="font-size:.85rem;">🤖</span>
+          <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:6px; padding:6px 12px; display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <span style="font-size:.9rem;">🤖</span>
             <div>
               <div style="font-size:.6rem; color:var(--muted);">Model</div>
               <div style="font-size:.8rem; font-weight:600;">${escapeHtml(models)}</div>
@@ -3931,7 +3931,7 @@
     }, 4000);
 
     fetchHuaweiData();
-    setInterval(fetchHuaweiData, 30000);
+    setInterval(fetchHuaweiData, 15000);
   </script>
 </body>
 </html>
