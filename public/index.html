@@ -957,12 +957,12 @@
       <!-- Unified AI APIs Section -->
       <section class="card" style="margin-bottom:12px;">
         <div style="font-weight:700; margin-bottom:10px; font-size:.9rem;">AI APIs & Quotas</div>
-        <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:10px;">
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
           <!-- Tavily Search -->
           <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:10px; padding:12px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
               <div style="font-size:.75rem; font-weight:600; color:var(--accent);">Tavily Search</div>
-              <div style="font-size:.65rem; color:var(--ok);">Researcher</div>
+              <div style="font-size:.65rem; color:var(--ok);">Dev Key</div>
             </div>
             <div style="font-size:1.2rem; font-weight:800; color:var(--warn);" id="tavPct2">—</div>
             <div style="font-size:.65rem; color:var(--muted);">% of 1,000/mo used</div>
@@ -971,6 +971,20 @@
             </div>
             <div style="font-size:.65rem; color:var(--muted);"><span id="tavUsed2">—</span> used · <span id="tavRem2">—</span> left</div>
             <div style="font-size:.6rem; color:var(--muted); margin-top:4px;" id="tavSync2"></div>
+          </div>
+          <!-- Voyage AI -->
+          <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:10px; padding:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <div style="font-size:.75rem; font-weight:600; color:var(--accent);">Voyage AI</div>
+              <div style="font-size:.65rem; color:var(--muted);">Embeddings</div>
+            </div>
+            <div style="font-size:1.2rem; font-weight:800; color:var(--text);">—</div>
+            <div style="font-size:.65rem; color:var(--muted);">No usage endpoint</div>
+            <div style="height:4px; background:var(--line); border-radius:2px; margin:6px 0;">
+              <div style="height:100%; background:var(--line); border-radius:2px; width:100%;"></div>
+            </div>
+            <div style="font-size:.65rem; color:var(--muted);">voyage-3-lite</div>
+            <div style="font-size:.6rem; color:var(--muted); margin-top:4px;">Embeddings + Reranking</div>
           </div>
           <!-- Google Gemini -->
           <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:10px; padding:12px;">
