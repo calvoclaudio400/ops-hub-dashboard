@@ -2593,6 +2593,87 @@ app.get("/api/tavily-usage", async (_req, res) => {
   res.json({ ok: false, error: "Could not fetch Tavily usage", data: tavilyCache });
 });
 
+// GMN (Codex) usage endpoint
+let gmnCache = { valid: false, remaining: null, totalCost: 0, monthlyUsed: 0, dailyUsed: 0, models: [], lastFetch: null };
+const GMN_CACHE_MS = 1000 * 60 * 10;
+const GMN_USAGE_FILE = path.join(__dirname, ".gmn-usage.json");
+
+try {
+  if (fs.existsSync(GMN_USAGE_FILE)) {
+    gmnCache = JSON.parse(fs.readFileSync(GMN_USAGE_FILE, "utf8"));
+  }
+} catch {}
+
+function persistGmnCache() {
+  try { fs.writeFileSync(GMN_USAGE_FILE, JSON.stringify(gmnCache, null, 2)); } catch {}
+}
+
+app.get("/api/gmn-usage", async (_req, res) => {
+  const now = Date.now();
+  if (gmnCache.lastFetch && (now - gmnCache.lastFetch) < GMN_CACHE_MS) {
+    return res.json({ ok: true, data: gmnCache });
+  }
+  let gmnKey = process.env.GMN_API_KEY || "";
+  if (!gmnKey) {
+    try {
+      const dotenvPath = path.join(__dirname, ".env");
+      if (fs.existsSync(dotenvPath)) {
+        const lines = fs.readFileSync(dotenvPath, "utf8").split("\n");
+        for (const line of lines) {
+          if (line.startsWith("GMN_API_KEY=")) gmnKey = line.split("=")[1].trim().replace(/["']/g, "");
+          if (gmnKey) break;
+        }
+      }
+    } catch {}
+  }
+  if (!gmnKey) {
+    return res.json({ ok: false, error: "No GMN API key", data: gmnCache });
+  }
+  try {
+    const { stdout } = await execFileAsync("curl.exe", [
+      "-s", "-L", "--max-time", "15",
+      "-H", "Authorization: Bearer " + gmnKey,
+      "https://gmn.chuangzuoli.com/v1/usage"
+    ], { timeout: 20000, windowsHide: true });
+    const data = JSON.parse(stdout);
+    if (!data.isValid) {
+      gmnCache = { valid: false, lastFetch: now };
+      persistGmnCache();
+      return res.json({ ok: false, data: gmnCache });
+    }
+    gmnCache = {
+      valid: true,
+      remaining: data.remaining,
+      unit: data.unit,
+      planName: data.planName,
+      monthlyLimit: data.subscription?.monthly_limit_usd || null,
+      monthlyUsed: data.subscription?.monthly_usage_usd || 0,
+      dailyLimit: data.subscription?.daily_limit_usd || null,
+      dailyUsed: data.subscription?.daily_usage_usd || 0,
+      totalCost: data.usage?.total?.cost || 0,
+      totalTokens: data.usage?.total?.total_tokens || 0,
+      totalRequests: data.usage?.total?.requests || 0,
+      todayCost: data.usage?.today?.cost || 0,
+      todayTokens: data.usage?.today?.total_tokens || 0,
+      todayRequests: data.usage?.today?.requests || 0,
+      models: (data.model_stats || []).map(m => ({
+        name: m.model,
+        requests: m.requests,
+        inputTokens: m.input_tokens,
+        outputTokens: m.output_tokens,
+        cacheReadTokens: m.cache_read_tokens,
+        totalTokens: m.total_tokens,
+        cost: m.cost
+      })),
+      lastFetch: now
+    };
+    persistGmnCache();
+    res.json({ ok: true, data: gmnCache });
+  } catch (err) {
+    res.json({ ok: false, error: String(err.message || err), data: gmnCache });
+  }
+});
+
 app.post("/api/huawei-llm/sync", async (_req, res) => {
   try {
     const data = await syncHuaweiData();

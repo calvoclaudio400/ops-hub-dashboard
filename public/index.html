@@ -954,6 +954,55 @@
         </div>
       </section>
 
+      <!-- Unified AI APIs Section -->
+      <section class="card" style="margin-bottom:12px;">
+        <div style="font-weight:700; margin-bottom:10px; font-size:.9rem;">AI APIs & Quotas</div>
+        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+          <!-- GMN / Codex -->
+          <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:10px; padding:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <div style="font-size:.75rem; font-weight:600; color:var(--accent);">GMN Codex</div>
+              <div style="font-size:.65rem; color:var(--ok);" id="gmnStatus">loading</div>
+            </div>
+            <div style="font-size:1.2rem; font-weight:800; color:var(--text);" id="gmnMonthlyUsed">—</div>
+            <div style="font-size:.65rem; color:var(--muted);">/ <span id="gmnMonthlyLimit">$90</span> monthly</div>
+            <div style="height:4px; background:var(--line); border-radius:2px; margin:6px 0;">
+              <div id="gmnBar" style="height:100%; background:var(--accent); border-radius:2px; width:0%; transition:width .3s;"></div>
+            </div>
+            <div style="font-size:.65rem; color:var(--muted);">Daily: <span id="gmnDailyUsed">—</span> / <span id="gmnDailyLimit">$90</span></div>
+            <div style="font-size:.6rem; color:var(--muted); margin-top:4px;" id="gmnSync"></div>
+          </div>
+          <!-- Tavily -->
+          <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:10px; padding:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <div style="font-size:.75rem; font-weight:600; color:var(--accent);">Tavily Search</div>
+              <div style="font-size:.65rem; color:var(--ok);">Researcher</div>
+            </div>
+            <div style="font-size:1.2rem; font-weight:800; color:var(--warn);" id="tavPct2">—</div>
+            <div style="font-size:.65rem; color:var(--muted);">% of 1,000/mo used</div>
+            <div style="height:4px; background:var(--line); border-radius:2px; margin:6px 0;">
+              <div id="tavBar" style="height:100%; background:var(--warn); border-radius:2px; width:0%; transition:width .3s;"></div>
+            </div>
+            <div style="font-size:.65rem; color:var(--muted);"><span id="tavUsed2">—</span> used · <span id="tavRem2">—</span> left</div>
+            <div style="font-size:.6rem; color:var(--muted); margin-top:4px;" id="tavSync2"></div>
+          </div>
+          <!-- Google Gemini -->
+          <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:10px; padding:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <div style="font-size:.75rem; font-weight:600; color:var(--accent);">Google Gemini</div>
+              <div style="font-size:.65rem; color:var(--muted);" id="geminiStatus">—</div>
+            </div>
+            <div style="font-size:1.2rem; font-weight:800; color:var(--text);">—</div>
+            <div style="font-size:.65rem; color:var(--muted);">No usage endpoint</div>
+            <div style="height:4px; background:var(--line); border-radius:2px; margin:6px 0;">
+              <div style="height:100%; background:var(--line); border-radius:2px; width:100%;"></div>
+            </div>
+            <div style="font-size:.65rem; color:var(--muted);">Configured · Gemini 2.0 Flash</div>
+            <div style="font-size:.6rem; color:var(--muted); margin-top:4px;">Image generation only</div>
+          </div>
+        </div>
+      </section>
+
       <section class="card">
         <div style="font-weight:600; margin-bottom:8px;">Codex Metrics</div>
         <div class="metrics" id="kpis"></div>
@@ -4086,10 +4135,49 @@
         if (pctEl) pctEl.textContent = (d.pctUsed || 0) + '%';
         if (remainingEl) remainingEl.textContent = (d.remaining || 0).toLocaleString();
         if (syncEl) syncEl.textContent = d.lastFetch ? new Date(d.lastFetch).toLocaleTimeString() : '';
+        // Also update unified card
+        const pav2 = document.getElementById('tavPct2');
+        const tavUsed2El = document.getElementById('tavUsed2');
+        const tavRem2El = document.getElementById('tavRem2');
+        const tavSync2El = document.getElementById('tavSync2');
+        const tavBarEl = document.getElementById('tavBar');
+        if (pav2) pav2.textContent = (d.pctUsed || 0) + '%';
+        if (tavUsed2El) tavUsed2El.textContent = (d.used || 0).toLocaleString();
+        if (tavRem2El) tavRem2El.textContent = (d.remaining || 0).toLocaleString();
+        if (tavSync2El) tavSync2El.textContent = d.lastFetch ? 'synced ' + new Date(d.lastFetch).toLocaleTimeString() : '';
+        if (tavBarEl) tavBarEl.style.width = Math.min(100, d.pctUsed || 0) + '%';
+      } catch {}
+    }
+
+    async function fetchGmnData() {
+      try {
+        const res = await fetch('/api/gmn-usage', { cache: 'no-store' });
+        const payload = await res.json();
+        const d = payload.data || {};
+        const monthlyLimit = d.monthlyLimit || 90;
+        const monthlyUsed = d.monthlyUsed || 0;
+        const pct = monthlyLimit > 0 ? Math.round(monthlyUsed / monthlyLimit * 100) : 0;
+        const usedEl = document.getElementById('gmnMonthlyUsed');
+        const limitEl = document.getElementById('gmnMonthlyLimit');
+        const barEl = document.getElementById('gmnBar');
+        const dailyUsedEl = document.getElementById('gmnDailyUsed');
+        const dailyLimitEl = document.getElementById('gmnDailyLimit');
+        const statusEl = document.getElementById('gmnStatus');
+        const syncEl = document.getElementById('gmnSync');
+        if (usedEl) usedEl.textContent = '$' + monthlyUsed.toFixed(2);
+        if (limitEl) limitEl.textContent = '$' + monthlyLimit.toFixed(0);
+        if (barEl) barEl.style.width = Math.min(100, pct) + '%';
+        if (dailyUsedEl) dailyUsedEl.textContent = '$' + (d.dailyUsed || 0).toFixed(2);
+        if (dailyLimitEl) dailyLimitEl.textContent = '$' + (d.dailyLimit || 90).toFixed(0);
+        if (statusEl) statusEl.textContent = d.valid ? ((d.remaining !== null) ? '$' + d.remaining + ' left' : 'active') : 'invalid';
+        if (syncEl) syncEl.textContent = d.lastFetch ? 'synced ' + new Date(d.lastFetch).toLocaleTimeString() : '';
       } catch {}
     }
     fetchTavilyData();
     setInterval(fetchTavilyData, 1000 * 60 * 30); // refresh every 30 min
+
+    fetchGmnData();
+    setInterval(fetchGmnData, 1000 * 60 * 5); // refresh every 5 min
   </script>
 
   <!-- Huawei LLM Key Management Modal -->
