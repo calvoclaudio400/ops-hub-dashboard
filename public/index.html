@@ -996,11 +996,14 @@
       </section>
 
       <section class="card">
-        <div style="font-weight:600; margin-bottom:8px;">Sessions</div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+          <div style="font-weight:600;">Sessions</div>
+          <button id="toggleSessionsBtn" style="background:var(--panel-soft); border:1px solid var(--line); color:var(--muted); border-radius:6px; padding:4px 10px; font-size:.75rem; cursor:pointer;" type="button" onclick="toggleIdleSessions()">Show Idle (${sessions.filter(s => s.status !== 'running').length})</button>
+        </div>
         <table>
           <thead>
             <tr>
-              <th style="width:20%">Session</th>
+              <th style="width:20%">Agent</th>
               <th style="width:34%">Task / Prompt</th>
               <th style="width:13%">Action</th>
               <th style="width:16%">Tools</th>
@@ -3436,6 +3439,19 @@
     };
     cc580TopupCodeEl?.addEventListener('keydown', topupFieldKeydown);
 
+    let showIdleSessions = false;
+    function toggleIdleSessions() {
+      showIdleSessions = !showIdleSessions;
+      const rows = document.querySelectorAll('#sessionRows tr');
+      rows.forEach(row => {
+        const isIdle = row.querySelector('.idle') !== null;
+        if (isIdle) row.style.display = showIdleSessions ? '' : 'none';
+      });
+      const btn = document.getElementById('toggleSessionsBtn');
+      if (btn) btn.textContent = showIdleSessions ? 'Hide Idle' : `Show Idle (${sessions ? sessions.filter(s => s.status !== 'running').length : 0})`;
+    }
+    window.toggleIdleSessions = toggleIdleSessions;
+
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && cc580TopupModalEl && !cc580TopupModalEl.hidden) {
         closeCc580TopupModal();
@@ -3712,6 +3728,13 @@
         `;
       }).join('') || '<tr><td colspan="5" class="mono">No sessions yet</td></tr>';
       setHtmlIfChanged(sessionRowsEl, sessionRowsHtml);
+
+      // Update toggle button count
+      const toggleBtn = document.getElementById('toggleSessionsBtn');
+      if (toggleBtn) {
+        const idleCount = sessions.filter(s => s.status !== 'running').length;
+        toggleBtn.textContent = `Show Idle (${idleCount})`;
+      }
 
       const eventsHtml = events.slice(0, 10).map(e => `
         <div class="event">
