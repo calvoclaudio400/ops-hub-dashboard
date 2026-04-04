@@ -4,13 +4,13 @@
       "token": "sk-AmqCe0rf0aJMCBu8RdFNxdEBEQCRDqjJFUYrxwvfdPsM053Z",
       "addedAt": "2026-04-03T01:22:00.000Z",
       "status": "active",
-      "lastUsed": "2026-04-03T03:20:40.508Z",
+      "lastUsed": "2026-04-04T19:32:08.277Z",
       "quota": null,
       "used": null,
       "remaining": null,
       "remainingUsd": null,
       "usagePct": null,
-      "totalLogs": 731,
+      "totalLogs": 968,
       "models": [],
       "lastError": null
     }
