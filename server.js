@@ -1590,37 +1590,49 @@ async function fetchGs88Details() {
       state.external.gs88.lastError = "gs88_auth_missing";
       state.external.gs88.modelsCount = null;
       state.external.gs88.totalCostUsd = null;
+      state.external.gs88.todayTokens = null;
+      state.external.gs88.balance = null;
       return;
     }
 
     // Try to fetch from dashboard page for live data using Puppeteer
     const dashboardData = await fetchGs88DashboardWithPuppeteer();
     
-    if (dashboardData.error) {
-      // Fallback to models endpoint
+    // Fetch models count from API
+    let modelsCount = null;
+    try {
       const res = await fetch(`${GS88_BASE_URL.replace(/\/$/, "")}/models`, {
         headers: {
           Authorization: `Bearer ${GS88_API_KEY}`,
           "Content-Type": "application/json"
         }
       });
-
-      if (!res.ok) throw new Error(`gs88_models_http_${res.status}`);
-      const json = await res.json().catch(() => ({}));
-      const models = Array.isArray(json?.data) ? json.data : Array.isArray(json?.models) ? json.models : [];
-
+      if (res.ok) {
+        const json = await res.json().catch(() => ({}));
+        const models = Array.isArray(json?.data) ? json.data : Array.isArray(json?.models) ? json.models : [];
+        modelsCount = models.length;
+      }
+    } catch {}
+    
+    if (dashboardData.error) {
       state.external.gs88.connected = true;
-      state.external.gs88.lastError = null;
-      state.external.gs88.modelsCount = models.length;
-      state.external.gs88.totalCostUsd = dashboardData.todayCost || null;
-      state.external.gs88.todayTokens = dashboardData.todayTokens || null;
-      state.external.gs88.balance = dashboardData.balance || null;
+      state.external.gs88.lastError = dashboardData.error;
+      state.external.gs88.modelsCount = modelsCount;
+      state.external.gs88.totalCostUsd = null;
+      state.external.gs88.todayTokens = null;
+      state.external.gs88.balance = null;
+      state.external.gs88.totalCost = null;
+      state.external.gs88.totalTokens = null;
     } else {
       state.external.gs88.connected = true;
       state.external.gs88.lastError = null;
-      state.external.gs88.totalCostUsd = dashboardData.todayCost || null;
-      state.external.gs88.todayTokens = dashboardData.todayTokens || null;
-      state.external.gs88.balance = dashboardData.balance || null;
+      state.external.gs88.modelsCount = modelsCount;
+      // Use typeof check to preserve 0 values (0 is falsy but valid)
+      state.external.gs88.totalCostUsd = typeof dashboardData.todayCost === 'number' ? dashboardData.todayCost : null;
+      state.external.gs88.todayTokens = typeof dashboardData.todayTokens === 'number' ? dashboardData.todayTokens : null;
+      state.external.gs88.balance = typeof dashboardData.balance === 'number' ? dashboardData.balance : null;
+      state.external.gs88.totalCost = typeof dashboardData.totalCost === 'number' ? dashboardData.totalCost : null;
+      state.external.gs88.totalTokens = typeof dashboardData.totalTokens === 'number' ? dashboardData.totalTokens : null;
     }
   } catch (err) {
     state.external.gs88.connected = false;
@@ -1628,6 +1640,8 @@ async function fetchGs88Details() {
     state.external.gs88.lastError = String(err?.message || "gs88_probe_failed");
     state.external.gs88.modelsCount = null;
     state.external.gs88.totalCostUsd = null;
+    state.external.gs88.todayTokens = null;
+    state.external.gs88.balance = null;
   }
 }
 

@@ -133,26 +133,27 @@ async function fetchGs88DashboardWithPuppeteer() {
         result.todayCost = parseFloat(todayCostMatch[1].replace(/,/g, ''));
       }
       
-      // Total cost (lifetime) - "Total: $385.4957"
-      const totalCostMatch = text.match(/Total:\s*\$?([\d.,]+)/i);
+      // Total cost (lifetime) - "Total: $385.4957" (appears after Today Cost)
+      // Must be careful to not match "Total: 657" from Today Requests
+      const totalCostMatch = text.match(/Today Cost[\s\S]*?Total:\s*\$([\d.,]+)/i);
       if (totalCostMatch) {
         result.totalCost = parseFloat(totalCostMatch[1].replace(/,/g, ''));
       }
       
-      // Today Tokens pattern: "Today Tokens\n\nX"
-      const todayTokensMatch = text.match(/Today Tokens\s*\n+\s*([\d,.]+)/i);
+      // Today Tokens pattern: "Today Tokens\n\nX" or "Today Tokens\n\n0\n\nInput: 0 / Output: 0"
+      const todayTokensMatch = text.match(/Today Tokens\s*\n+\s*([\d,.]+)\s*\n/i);
       if (todayTokensMatch) {
         result.todayTokens = parseInt(todayTokensMatch[1].replace(/,/g, ''), 10) || 0;
       }
       
-      // Total Tokens - "Total Tokens\n\n52.4M" or "Total Tokens\n\n52,400,000"
-      const totalTokensMatch = text.match(/Total Tokens\s*\n+\s*([\d,.]+)([MK]?)/i);
+      // Total Tokens - "Total Tokens\n\n52.4M" with decimal + suffix
+      const totalTokensMatch = text.match(/Total Tokens\s*\n+\s*([\d,.]+)\s*([MK])?/i);
       if (totalTokensMatch) {
-        let tokenStr = totalTokensMatch[1].replace(/,/g, '');
+        let num = parseFloat(totalTokensMatch[1].replace(/,/g, ''));
         const suffix = totalTokensMatch[2] || '';
-        if (suffix === 'M') tokenStr += '000000';
-        if (suffix === 'K') tokenStr += '000';
-        result.totalTokens = parseInt(tokenStr, 10) || 0;
+        if (suffix === 'M') num *= 1000000;
+        if (suffix === 'K') num *= 1000;
+        result.totalTokens = Math.round(num);
       }
       
       // Balance pattern: "Balance\n\n$X.XX" (2 decimal places)
