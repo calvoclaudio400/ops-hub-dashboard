@@ -14,6 +14,9 @@ const execFileAsync = promisify(execFile);
 // Huawei LLM Agent scraper
 const { syncHuaweiData, getHuaweiData, setToken, addKey, removeKey, getAllKeys, setActiveKey, getNextAvailableKey, HUAWEI_CONFIG, LOW_BALANCE_THRESHOLD } = require("./huawei-llm-scraper");
 
+// GS88 Dashboard fetcher (Puppeteer-based for session auth)
+const { fetchGs88DashboardWithPuppeteer } = require("./gs88-puppeteer");
+
 const app = express();
 const PORT = process.env.PORT || 4312;
 const OPENCLAW_ROOT_CANDIDATES = [
@@ -240,6 +243,16 @@ const TAVILY_SYNC_INTERVAL_MS = Number(process.env.TAVILY_SYNC_INTERVAL_MS || 60
 const TAVILY_CREDITS_LEFT_PCT = Number(process.env.TAVILY_CREDITS_LEFT_PCT || "");
 const TAVILY_CREDITS_LEFT = Number(process.env.TAVILY_CREDITS_LEFT || "");
 const TAVILY_CREDITS_TOTAL = Number(process.env.TAVILY_CREDITS_TOTAL || "");
+
+const GS88_BASE_URL = process.env.GS88_BASE_URL || "";
+const GS88_API_KEY = process.env.GS88_API_KEY || "";
+const GS88_MODEL = process.env.GS88_MODEL || "gs88/gpt-5.4";
+const GS88_SYNC_INTERVAL_MS = Number(process.env.GS88_SYNC_INTERVAL_MS || 300000);
+const GS88_LOGIN_EMAIL = process.env.GS88_LOGIN_EMAIL || "";
+const GS88_LOGIN_PASSWORD = process.env.GS88_LOGIN_PASSWORD || "";
+
+const VOYAGE_API_KEY = process.env.VOYAGE_API_KEY || "";
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
 
 const OPENCODE_ENABLED = process.env.OPENCODE_ENABLED !== "0";
 const OPENCODE_SYNC_INTERVAL_MS = Number(process.env.OPENCODE_SYNC_INTERVAL_MS || 60000);
@@ -475,6 +488,32 @@ const state = {
           : null),
       creditsUsed: null,
       creditsLimit: null,
+      lastSync: new Date().toISOString(),
+      lastError: null
+    },
+    gs88: {
+      configured: Boolean(GS88_BASE_URL && GS88_API_KEY),
+      connected: false,
+      baseUrl: GS88_BASE_URL,
+      model: GS88_MODEL,
+      lastSync: null,
+      lastError: null,
+      modelsCount: null,
+      totalCostUsd: 0
+    },
+    voyage: {
+      configured: Boolean(VOYAGE_API_KEY),
+      connected: Boolean(VOYAGE_API_KEY),
+      model: "voyage-3-lite",
+      details: "Embeddings + Reranking",
+      lastSync: new Date().toISOString(),
+      lastError: null
+    },
+    gemini: {
+      configured: Boolean(GEMINI_API_KEY),
+      connected: Boolean(GEMINI_API_KEY),
+      model: "Gemini 2.0 Flash",
+      details: "Image generation only",
       lastSync: new Date().toISOString(),
       lastError: null
     },
@@ -1539,6 +1578,59 @@ async function fetchTavilyDetails() {
   state.external.tavily.lastError = String(lastErr?.message || "tavily_usage_fetch_failed");
 }
 
+async function fetchGs88Details() {
+  try {
+    state.external.gs88.configured = Boolean(GS88_BASE_URL && GS88_API_KEY);
+    state.external.gs88.baseUrl = GS88_BASE_URL;
+    state.external.gs88.model = GS88_MODEL;
+    state.external.gs88.lastSync = new Date().toISOString();
+
+    if (!(GS88_BASE_URL && GS88_API_KEY)) {
+      state.external.gs88.connected = false;
+      state.external.gs88.lastError = "gs88_auth_missing";
+      state.external.gs88.modelsCount = null;
+      state.external.gs88.totalCostUsd = null;
+      return;
+    }
+
+    // Try to fetch from dashboard page for live data using Puppeteer
+    const dashboardData = await fetchGs88DashboardWithPuppeteer();
+    
+    if (dashboardData.error) {
+      // Fallback to models endpoint
+      const res = await fetch(`${GS88_BASE_URL.replace(/\/$/, "")}/models`, {
+        headers: {
+          Authorization: `Bearer ${GS88_API_KEY}`,
+          "Content-Type": "application/json"
+        }
+      });
+
+      if (!res.ok) throw new Error(`gs88_models_http_${res.status}`);
+      const json = await res.json().catch(() => ({}));
+      const models = Array.isArray(json?.data) ? json.data : Array.isArray(json?.models) ? json.models : [];
+
+      state.external.gs88.connected = true;
+      state.external.gs88.lastError = null;
+      state.external.gs88.modelsCount = models.length;
+      state.external.gs88.totalCostUsd = dashboardData.todayCost || null;
+      state.external.gs88.todayTokens = dashboardData.todayTokens || null;
+      state.external.gs88.balance = dashboardData.balance || null;
+    } else {
+      state.external.gs88.connected = true;
+      state.external.gs88.lastError = null;
+      state.external.gs88.totalCostUsd = dashboardData.todayCost || null;
+      state.external.gs88.todayTokens = dashboardData.todayTokens || null;
+      state.external.gs88.balance = dashboardData.balance || null;
+    }
+  } catch (err) {
+    state.external.gs88.connected = false;
+    state.external.gs88.lastSync = new Date().toISOString();
+    state.external.gs88.lastError = String(err?.message || "gs88_probe_failed");
+    state.external.gs88.modelsCount = null;
+    state.external.gs88.totalCostUsd = null;
+  }
+}
+
 async function fetchOpenCodeDetails() {
   try {
     openCodeTrialConfig = readOpenCodeTrialConfig();
@@ -1629,10 +1721,12 @@ setInterval(mutateState, 2400);
 setInterval(syncClaudeFrom580, CC580_SYNC_INTERVAL_MS);
 setInterval(fetchJnmRouterDetails, JNM_SYNC_INTERVAL_MS);
 setInterval(fetchTavilyDetails, TAVILY_SYNC_INTERVAL_MS);
+setInterval(fetchGs88Details, GS88_SYNC_INTERVAL_MS);
 setInterval(fetchOpenCodeDetails, OPENCODE_SYNC_INTERVAL_MS);
 syncClaudeFrom580();
 fetchJnmRouterDetails();
 fetchTavilyDetails();
+fetchGs88Details();
 fetchOpenCodeDetails();
 
 app.post("/api/cc580/topup", async (req, res) => {

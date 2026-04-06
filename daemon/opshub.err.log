@@ -5050,3 +5050,393 @@ Emitted 'error' event on Server instance at:
 }
 
 Node.js v24.14.0
+node:internal/modules/cjs/loader:1459
+  throw err;
+  ^
+
+Error: Cannot find module 'puppeteer'
+Require stack:
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)
+    at Module._load (node:internal/modules/cjs/loader:1242:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1556:12)
+    at require (node:internal/modules/helpers:152:16)
+    at Object.<anonymous> (C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js:2:19)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\gs88-puppeteer.js',
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\server.js'
+  ]
+}
+
+Node.js v24.14.0
+node:internal/modules/cjs/loader:1459
+  throw err;
+  ^
+
+Error: Cannot find module 'puppeteer'
+Require stack:
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)
+    at Module._load (node:internal/modules/cjs/loader:1242:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1556:12)
+    at require (node:internal/modules/helpers:152:16)
+    at Object.<anonymous> (C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js:2:19)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\gs88-puppeteer.js',
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\server.js'
+  ]
+}
+
+Node.js v24.14.0
+node:internal/modules/cjs/loader:1459
+  throw err;
+  ^
+
+Error: Cannot find module 'puppeteer'
+Require stack:
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)
+    at Module._load (node:internal/modules/cjs/loader:1242:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1556:12)
+    at require (node:internal/modules/helpers:152:16)
+    at Object.<anonymous> (C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js:2:19)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\gs88-puppeteer.js',
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\server.js'
+  ]
+}
+
+Node.js v24.14.0
+node:internal/modules/cjs/loader:1459
+  throw err;
+  ^
+
+Error: Cannot find module 'puppeteer'
+Require stack:
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)
+    at Module._load (node:internal/modules/cjs/loader:1242:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1556:12)
+    at require (node:internal/modules/helpers:152:16)
+    at Object.<anonymous> (C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js:2:19)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\gs88-puppeteer.js',
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\server.js'
+  ]
+}
+
+Node.js v24.14.0
+node:internal/modules/cjs/loader:1459
+  throw err;
+  ^
+
+Error: Cannot find module 'puppeteer'
+Require stack:
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)
+    at Module._load (node:internal/modules/cjs/loader:1242:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1556:12)
+    at require (node:internal/modules/helpers:152:16)
+    at Object.<anonymous> (C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js:2:19)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\gs88-puppeteer.js',
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\server.js'
+  ]
+}
+
+Node.js v24.14.0
+node:internal/modules/cjs/loader:1459
+  throw err;
+  ^
+
+Error: Cannot find module 'puppeteer'
+Require stack:
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)
+    at Module._load (node:internal/modules/cjs/loader:1242:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1556:12)
+    at require (node:internal/modules/helpers:152:16)
+    at Object.<anonymous> (C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js:2:19)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\gs88-puppeteer.js',
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\server.js'
+  ]
+}
+
+Node.js v24.14.0
+node:internal/modules/cjs/loader:1459
+  throw err;
+  ^
+
+Error: Cannot find module 'puppeteer'
+Require stack:
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)
+    at Module._load (node:internal/modules/cjs/loader:1242:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1556:12)
+    at require (node:internal/modules/helpers:152:16)
+    at Object.<anonymous> (C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js:2:19)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\gs88-puppeteer.js',
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\server.js'
+  ]
+}
+
+Node.js v24.14.0
+node:internal/modules/cjs/loader:1459
+  throw err;
+  ^
+
+Error: Cannot find module 'puppeteer'
+Require stack:
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)
+    at Module._load (node:internal/modules/cjs/loader:1242:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1556:12)
+    at require (node:internal/modules/helpers:152:16)
+    at Object.<anonymous> (C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js:2:19)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\gs88-puppeteer.js',
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\server.js'
+  ]
+}
+
+Node.js v24.14.0
+node:internal/modules/cjs/loader:1459
+  throw err;
+  ^
+
+Error: Cannot find module 'puppeteer'
+Require stack:
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)
+    at Module._load (node:internal/modules/cjs/loader:1242:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1556:12)
+    at require (node:internal/modules/helpers:152:16)
+    at Object.<anonymous> (C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js:2:19)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\gs88-puppeteer.js',
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\server.js'
+  ]
+}
+
+Node.js v24.14.0
+node:internal/modules/cjs/loader:1459
+  throw err;
+  ^
+
+Error: Cannot find module 'puppeteer'
+Require stack:
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)
+    at Module._load (node:internal/modules/cjs/loader:1242:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1556:12)
+    at require (node:internal/modules/helpers:152:16)
+    at Object.<anonymous> (C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js:2:19)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\gs88-puppeteer.js',
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\server.js'
+  ]
+}
+
+Node.js v24.14.0
+node:internal/modules/cjs/loader:1459
+  throw err;
+  ^
+
+Error: Cannot find module 'puppeteer'
+Require stack:
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)
+    at Module._load (node:internal/modules/cjs/loader:1242:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1556:12)
+    at require (node:internal/modules/helpers:152:16)
+    at Object.<anonymous> (C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js:2:19)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\gs88-puppeteer.js',
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\server.js'
+  ]
+}
+
+Node.js v24.14.0
+node:internal/modules/cjs/loader:1459
+  throw err;
+  ^
+
+Error: Cannot find module 'puppeteer'
+Require stack:
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)
+    at Module._load (node:internal/modules/cjs/loader:1242:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1556:12)
+    at require (node:internal/modules/helpers:152:16)
+    at Object.<anonymous> (C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js:2:19)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\gs88-puppeteer.js',
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\server.js'
+  ]
+}
+
+Node.js v24.14.0
+node:internal/modules/cjs/loader:1459
+  throw err;
+  ^
+
+Error: Cannot find module 'puppeteer'
+Require stack:
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)
+    at Module._load (node:internal/modules/cjs/loader:1242:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1556:12)
+    at require (node:internal/modules/helpers:152:16)
+    at Object.<anonymous> (C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js:2:19)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\gs88-puppeteer.js',
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\server.js'
+  ]
+}
+
+Node.js v24.14.0
+node:internal/modules/cjs/loader:1459
+  throw err;
+  ^
+
+Error: Cannot find module 'puppeteer'
+Require stack:
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)
+    at Module._load (node:internal/modules/cjs/loader:1242:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1556:12)
+    at require (node:internal/modules/helpers:152:16)
+    at Object.<anonymous> (C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js:2:19)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\gs88-puppeteer.js',
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\server.js'
+  ]
+}
+
+Node.js v24.14.0
+node:internal/modules/cjs/loader:1459
+  throw err;
+  ^
+
+Error: Cannot find module 'puppeteer'
+Require stack:
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js
+- C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\server.js
+    at Module._resolveFilename (node:internal/modules/cjs/loader:1456:15)
+    at defaultResolveImpl (node:internal/modules/cjs/loader:1066:19)
+    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1071:22)
+    at Module._load (node:internal/modules/cjs/loader:1242:25)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)
+    at Module.require (node:internal/modules/cjs/loader:1556:12)
+    at require (node:internal/modules/helpers:152:16)
+    at Object.<anonymous> (C:\Users\Administrator\.openclaw\workspace\github-backups\calvoclaudio400\ops-hub\gs88-puppeteer.js:2:19)
+    at Module._compile (node:internal/modules/cjs/loader:1812:14)
+    at Object..js (node:internal/modules/cjs/loader:1943:10) {
+  code: 'MODULE_NOT_FOUND',
+  requireStack: [
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\gs88-puppeteer.js',
+    'C:\\Users\\Administrator\\.openclaw\\workspace\\github-backups\\calvoclaudio400\\ops-hub\\server.js'
+  ]
+}
+
+Node.js v24.14.0
