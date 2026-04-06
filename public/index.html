@@ -522,14 +522,14 @@
     }
 
     .main {
-      padding: 8px 12px 12px;
+      padding: 6px 10px 10px;
       display: grid;
-      gap: 10px;
+      gap: 8px;
     }
 
     .dashboardStack {
       display: grid;
-      gap: 16px;
+      gap: 10px;
     }
 
     .card {
@@ -1356,73 +1356,9 @@
 
     <main class="main">
       <div id="dashboardView" class="dashboardStack">
-      <section class="heroCard viewHeaderCard">
-        <div class="heroRow">
-          <div>
-            <div class="sectionEyebrow">Ops Hub control center</div>
-            <div class="heroTitle">Premium SaaS-style command view for Dashboard, Local Scraper, and agent operations.</div>
-            <div class="heroText">I?ve now switched the direction toward a Lovable / Bolt / Framer-style UI: cleaner hierarchy, clearer actions, tighter cards, and less raw internal-tool feel. This pass prioritizes faster scanning, safer scraper flow, and more polished operator UX.</div>
-            <div class="heroPills">
-              <span class="heroPill">Dashboard polish enabled</span>
-              <span class="heroPill">Local Scraper flow tightened</span>
-              <span class="heroPill">Skills surfaced for real use</span>
-            </div>
-            <div class="premiumActions">
-              <button class="premiumActionBtn" type="button" onclick="setTab('dashboard')">Open Dashboard</button>
-              <button class="premiumActionBtn ghost" type="button" onclick="setTab('local-scraper')">Go to Local Scraper</button>
-            </div>
-          </div>
-          <div class="heroStats">
-            <div class="heroStat">
-              <div class="heroStatLabel">Current priority</div>
-              <div class="heroStatValue">Ops Hub UI uplift</div>
-              <div class="heroStatSub">Applying premium SaaS layout patterns to the highest-traffic screens first.</div>
-            </div>
-            <div class="heroStat">
-              <div class="heroStatLabel">Focus area</div>
-              <div class="heroStatValue">Dashboard + Scraper</div>
-              <div class="heroStatSub">These are the screens that most need fast scanability and confidence.</div>
-            </div>
-            <div class="heroStat">
-              <div class="heroStatLabel">Mode</div>
-              <div class="heroStatValue">Live operator UI</div>
-              <div class="heroStatSub">Designed to feel like a real product, not just a dev panel.</div>
-            </div>
-            <div class="heroStat">
-              <div class="heroStatLabel">Design stack</div>
-              <div class="heroStatValue">ui-craft + saas-ui-master</div>
-              <div class="heroStatSub">Using the new skill direction as guidance for this repo now.</div>
-            </div>
-          </div>
-        </div>
-      </section>
 
-      <section class="card">
-        <div class="sectionHeader">
-          <div class="sectionTitleBlock">
-            <div class="sectionEyebrow">Operator summary</div>
-            <div class="sectionTitle">What matters right now</div>
-            <div class="sectionSub">Short, human-readable summaries for the things that matter before diving into detailed cards.</div>
-          </div>
-        </div>
-        <div class="statusMatrix">
-          <div class="statusMatrixCard">
-            <div class="statusMatrixTitle">Platform health</div>
-            <div class="statusMatrixText">OpenClaw version, gateway health, and update visibility in one place.</div>
-            <div class="statusMatrixValue">Runtime + gateway</div>
-          </div>
-          <div class="statusMatrixCard">
-            <div class="statusMatrixTitle">Model stack</div>
-            <div class="statusMatrixText">Token usage, quotas, and provider availability across your active model paths.</div>
-            <div class="statusMatrixValue">Cost-aware routing</div>
-          </div>
-          <div class="statusMatrixCard">
-            <div class="statusMatrixTitle">Execution queue</div>
-            <div class="statusMatrixText">Sessions, running actions, alerts, and work-in-progress without noisy clutter.</div>
-            <div class="statusMatrixValue">Fast scan view</div>
-          </div>
-        </div>
-      </section>
+
+
 
       <section class="topBar card">
         <div class="topBadges">
@@ -1448,7 +1384,7 @@
       <!-- Unified AI APIs Section -->
       <section class="card" style="margin-bottom:12px;">
         <div style="font-weight:700; margin-bottom:10px; font-size:.9rem;">AI APIs & Quotas</div>
-        <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:10px;">
+        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:10px;">
           <!-- Tavily Search -->
           <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:10px; padding:12px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
@@ -1467,29 +1403,46 @@
           <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:10px; padding:12px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
               <div style="font-size:.75rem; font-weight:600; color:var(--accent);">Voyage AI</div>
-              <div style="font-size:.65rem; color:var(--muted);">Embeddings</div>
+              <div style="font-size:.65rem; color:var(--ok);" id="voyageState">Configured</div>
             </div>
-            <div style="font-size:1.2rem; font-weight:800; color:var(--text);">—</div>
-            <div style="font-size:.65rem; color:var(--muted);">No usage endpoint</div>
+            <div style="font-size:1.2rem; font-weight:800; color:var(--text);" id="voyageModel">voyage-3-lite</div>
+            <div style="font-size:.65rem; color:var(--muted);" id="voyageStatus">Embeddings + Reranking</div>
             <div style="height:4px; background:var(--line); border-radius:2px; margin:6px 0;">
-              <div style="height:100%; background:var(--line); border-radius:2px; width:100%;"></div>
+              <div id="voyageBar" style="height:100%; background:var(--ok); border-radius:2px; width:100%; transition:width .3s;"></div>
             </div>
-            <div style="font-size:.65rem; color:var(--muted);">voyage-3-lite</div>
-            <div style="font-size:.6rem; color:var(--muted); margin-top:4px;">Embeddings + Reranking</div>
+            <div style="font-size:.65rem; color:var(--muted);" id="voyageDetail">API key detected</div>
+            <div style="font-size:.6rem; color:var(--muted); margin-top:4px;" id="voyageSync">—</div>
           </div>
           <!-- Google Gemini -->
           <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:10px; padding:12px;">
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
               <div style="font-size:.75rem; font-weight:600; color:var(--accent);">Google Gemini</div>
-              <div style="font-size:.65rem; color:var(--muted);">Image Gen</div>
+              <div style="font-size:.65rem; color:var(--ok);" id="geminiState">Configured</div>
             </div>
-            <div style="font-size:1.2rem; font-weight:800; color:var(--text);">—</div>
-            <div style="font-size:.65rem; color:var(--muted);">No usage endpoint</div>
+            <div style="font-size:1.2rem; font-weight:800; color:var(--text);" id="geminiModel">Gemini 2.0 Flash</div>
+            <div style="font-size:.65rem; color:var(--muted);" id="geminiStatus">Image generation only</div>
             <div style="height:4px; background:var(--line); border-radius:2px; margin:6px 0;">
-              <div style="height:100%; background:var(--line); border-radius:2px; width:100%;"></div>
+              <div id="geminiBar" style="height:100%; background:var(--accent); border-radius:2px; width:100%; transition:width .3s;"></div>
             </div>
-            <div style="font-size:.65rem; color:var(--muted);">Gemini 2.0 Flash</div>
-            <div style="font-size:.6rem; color:var(--muted); margin-top:4px;">Image generation only</div>
+            <div style="font-size:.65rem; color:var(--muted);" id="geminiDetail">API key detected</div>
+            <div style="font-size:.6rem; color:var(--muted); margin-top:4px;" id="geminiSync">—</div>
+          </div>
+          <!-- GS88 -->
+          <div style="background:var(--panel-soft); border:1px solid var(--line); border-radius:10px; padding:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;">
+              <div style="font-size:.75rem; font-weight:600; color:var(--accent);">GS88</div>
+              <div style="font-size:.65rem; color:var(--ok);" id="gs88State">Connected</div>
+            </div>
+            <div style="font-size:1.2rem; font-weight:800; color:var(--text);" id="gs88CostDisplay">—</div>
+            <div style="font-size:.65rem; color:var(--muted);" id="gs88Status">Today's cost</div>
+            <div style="height:4px; background:var(--line); border-radius:2px; margin:6px 0;">
+              <div id="gs88Bar" style="height:100%; background:var(--accent-2); border-radius:2px; width:100%; transition:width .3s;"></div>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <input type="number" id="gs88CostInput" placeholder="0.00" step="0.01" style="flex:1; padding:4px 8px; font-size:.7rem; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--text);">
+              <button id="gs88CostBtn" style="padding:4px 10px; font-size:.7rem; background:var(--accent); color:#fff; border:none; border-radius:6px; cursor:pointer;">Set</button>
+            </div>
+            <div style="font-size:.6rem; color:var(--muted); margin-top:4px;" id="gs88Sync">—</div>
           </div>
         </div>
       </section>
@@ -4067,6 +4020,28 @@
     cc580TopupSubmitBtn?.addEventListener('click', submitCc580TopupCode);
     cc580TopupCloseBtn?.addEventListener('click', closeCc580TopupModal);
 
+    // GS88 manual cost input
+    const gs88CostBtn = document.getElementById('gs88CostBtn');
+    const gs88CostInput = document.getElementById('gs88CostInput');
+    const gs88CostDisplay = document.getElementById('gs88CostDisplay');
+    const gs88Sync = document.getElementById('gs88Sync');
+    
+    if (gs88CostBtn && gs88CostInput) {
+      gs88CostBtn.addEventListener('click', () => {
+        const cost = parseFloat(gs88CostInput.value);
+        if (!isNaN(cost) && cost >= 0) {
+          localStorage.setItem('gs88TodayCost', cost.toString());
+          if (gs88CostDisplay) gs88CostDisplay.textContent = `$${cost.toFixed(2)}`;
+          if (gs88Sync) gs88Sync.textContent = `set ${new Date().toLocaleTimeString()}`;
+          gs88CostInput.value = '';
+        }
+      });
+      
+      gs88CostInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') gs88CostBtn.click();
+      });
+    }
+
     const topupFieldKeydown = (event) => {
       if (event.key === 'Enter') {
         event.preventDefault();
@@ -4320,6 +4295,58 @@
         : (tavilyUsed !== null && tavilyLimit !== null && tavilyLimit > 0
             ? `${Math.max(0, tavilyLimit - tavilyUsed).toLocaleString()} / ${tavilyLimit.toLocaleString()} left`
             : (tavilyPct === 0 ? 'depleted' : (tavilyPct !== null ? `${tavilyPct}% left` : 'n/a')));
+
+      const voyage = external.voyage || {};
+      const gemini = external.gemini || {};
+
+      const voyageStateEl = document.getElementById('voyageState');
+      const voyageModelEl = document.getElementById('voyageModel');
+      const voyageStatusEl = document.getElementById('voyageStatus');
+      const voyageDetailEl = document.getElementById('voyageDetail');
+      const voyageSyncEl = document.getElementById('voyageSync');
+      const voyageBarEl = document.getElementById('voyageBar');
+      if (voyageStateEl) voyageStateEl.textContent = voyage.configured ? 'Configured' : 'Missing Key';
+      if (voyageModelEl) voyageModelEl.textContent = voyage.model || 'voyage-3-lite';
+      if (voyageStatusEl) voyageStatusEl.textContent = voyage.details || 'Embeddings + Reranking';
+      if (voyageDetailEl) voyageDetailEl.textContent = voyage.details || 'Embeddings + Reranking';
+      if (voyageSyncEl) voyageSyncEl.textContent = voyage.lastSync ? `synced ${new Date(voyage.lastSync).toLocaleTimeString()}` : '—';
+      if (voyageBarEl) voyageBarEl.style.width = voyage.configured ? '100%' : '18%';
+
+      const geminiStateEl = document.getElementById('geminiState');
+      const geminiModelEl = document.getElementById('geminiModel');
+      const geminiStatusEl = document.getElementById('geminiStatus');
+      const geminiDetailEl = document.getElementById('geminiDetail');
+      const geminiSyncEl = document.getElementById('geminiSync');
+      const geminiBarEl = document.getElementById('geminiBar');
+      if (geminiStateEl) geminiStateEl.textContent = gemini.configured ? 'Configured' : 'Missing Key';
+      if (geminiModelEl) geminiModelEl.textContent = gemini.model || 'Gemini 2.0 Flash';
+      if (geminiStatusEl) geminiStatusEl.textContent = gemini.details || 'Image generation only';
+      if (geminiDetailEl) geminiDetailEl.textContent = gemini.details || 'Image generation only';
+      if (geminiSyncEl) geminiSyncEl.textContent = gemini.lastSync ? `synced ${new Date(gemini.lastSync).toLocaleTimeString()}` : '—';
+      if (geminiBarEl) geminiBarEl.style.width = gemini.configured ? '100%' : '18%';
+
+      const gs88StateEl = document.getElementById('gs88State');
+      const gs88CostDisplayEl = document.getElementById('gs88CostDisplay');
+      const gs88SyncEl = document.getElementById('gs88Sync');
+      const gs88BarEl = document.getElementById('gs88Bar');
+      
+      // Use live GS88 data from API
+      const gs88 = external.gs88 || {};
+      const gs88Connected = gs88.connected === true;
+      const gs88TodayCost = gs88.totalCostUsd ?? gs88.todayCost ?? null;
+      const gs88LastSync = gs88.lastSync;
+      
+      if (gs88CostDisplayEl) {
+        gs88CostDisplayEl.textContent = gs88TodayCost !== null ? `$${parseFloat(gs88TodayCost).toFixed(4)}` : '—';
+      }
+      if (gs88StateEl) {
+        gs88StateEl.textContent = gs88Connected ? 'Connected' : (gs88.configured ? 'Error' : 'Not Configured');
+        gs88StateEl.style.color = gs88Connected ? 'var(--ok)' : (gs88.configured ? 'var(--err)' : 'var(--muted)');
+      }
+      if (gs88SyncEl) {
+        gs88SyncEl.textContent = gs88LastSync ? `synced ${new Date(gs88LastSync).toLocaleTimeString()}` : (gs88.lastError || '—');
+      }
+      if (gs88BarEl) gs88BarEl.style.width = gs88Connected ? '100%' : (gs88.configured ? '50%' : '18%');
 
       const modelDist = modelAnalytics.distribution || [];
       const maxUsd = Math.max(...modelDist.map(d => Number(d.usd || 0)), 0.001);
