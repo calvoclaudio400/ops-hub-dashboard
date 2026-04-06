@@ -1596,7 +1596,9 @@ async function fetchGs88Details() {
     }
 
     // Try to fetch from dashboard page for live data using Puppeteer
+    console.log('[GS88] Starting Puppeteer fetch...');
     const dashboardData = await fetchGs88DashboardWithPuppeteer();
+    console.log('[GS88] Puppeteer result:', JSON.stringify(dashboardData).slice(0, 200));
     
     // Fetch models count from API
     let modelsCount = null;
@@ -1737,11 +1739,15 @@ setInterval(fetchJnmRouterDetails, JNM_SYNC_INTERVAL_MS);
 setInterval(fetchTavilyDetails, TAVILY_SYNC_INTERVAL_MS);
 setInterval(fetchGs88Details, GS88_SYNC_INTERVAL_MS);
 setInterval(fetchOpenCodeDetails, OPENCODE_SYNC_INTERVAL_MS);
-syncClaudeFrom580();
-fetchJnmRouterDetails();
-fetchTavilyDetails();
-fetchGs88Details();
-fetchOpenCodeDetails();
+
+// Immediate sync on startup (don't wait for first interval)
+(async () => {
+  await syncClaudeFrom580();
+  await fetchJnmRouterDetails();
+  await fetchTavilyDetails();
+  await fetchGs88Details();
+  await fetchOpenCodeDetails();
+})();
 
 app.post("/api/cc580/topup", async (req, res) => {
   const rateCheck = checkTopupRateLimit(req);

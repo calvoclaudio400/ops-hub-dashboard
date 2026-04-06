@@ -31,10 +31,14 @@ async function fetchGs88DashboardWithPuppeteer() {
     return { error: 'gs88_login_credentials_missing' };
   }
 
+  // Chrome executable path for Puppeteer
+  const chromePath = 'C:\\Users\\Administrator\\.cache\\puppeteer\\chrome\\win64-146.0.7680.153\\chrome-win64\\chrome.exe';
+  
   let browser;
   try {
     browser = await puppeteer.launch({
       headless: 'new',
+      executablePath: chromePath,
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
